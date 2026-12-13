@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+@import 'boxicons/css/boxicons.min.css';
+
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:where(:not([data-mode=light] *)));
+
+:root {
+    --primary: #22d3ee; --secondary: #0e7490; --accent: #5eead4; --on-primary: #05242b;
+    --bg: #070b12; --panel: #0e1521; --panel2: #131c2b; --line: rgba(148, 184, 204, .13); --text: #e6f1f5; --muted: #8aa0ad;
+    color-scheme: dark;
+}
+[data-mode='light'] {
+    --bg: #f4f7f9; --panel: #ffffff; --panel2: #eef3f6; --line: rgba(15, 45, 60, .13); --text: #0f1d26; --muted: #566a76;
+    color-scheme: light;
+}
+
+@theme inline {
+    --color-primary: var(--primary); --color-accent: var(--accent); --color-bg: var(--bg); --color-panel: var(--panel);
+    --color-panel2: var(--panel2); --color-line: var(--line); --color-ink: var(--text); --color-muted: var(--muted);
+}
+
+@layer base {
+    body { background: var(--bg); color: var(--text); font-family: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif; }
+    body.font-serif { font-family: ui-serif, Georgia, serif; }
+    body.font-mono { font-family: ui-monospace, 'Cascadia Code', Menlo, monospace; }
+    body.font-rounded { font-family: ui-rounded, 'Nunito', 'Segoe UI', system-ui, sans-serif; }
+    body::before {
+        content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+        background:
+            radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%),
+            linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 48px 48px,
+            linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 48px 48px;
+        mask-image: linear-gradient(#000, transparent 75%);
+    }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    [x-cloak] { display: none !important; }
+    h1 { font-size: 1.6rem; font-weight: 650; letter-spacing: -.02em; }
+    h2 { font-size: 1.05rem; font-weight: 600; }
+    a { transition: color .15s; }
+}
+
+@layer components {
+    .card { @apply rounded-2xl border border-line bg-panel p-5; box-shadow: 0 1px 0 rgba(255,255,255,.03) inset; }
+    .card-hover { transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s, box-shadow .25s; }
+    .card-hover:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--primary) 45%, transparent); box-shadow: 0 14px 40px -18px color-mix(in oklab, var(--primary) 55%, transparent); }
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-medium cursor-pointer; transition: background .2s, border-color .2s, box-shadow .2s, color .2s; }
+    .btn:hover { border-color: color-mix(in oklab, var(--primary) 55%, transparent); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { @apply border-transparent font-semibold; background: var(--primary); color: var(--on-primary); }
+    .btn-primary:hover { box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 22%, transparent); border-color: transparent; }
+    .btn-danger { @apply text-red-400; }
+    .btn-danger:hover { border-color: #f87171; background: rgba(248,113,113,.08); }
+    .btn-sm { @apply px-2.5 py-1 text-xs rounded-lg; }
+    .input { @apply w-full rounded-xl border border-line bg-panel2 px-3 py-2 text-sm text-ink placeholder:text-muted; transition: border-color .2s, box-shadow .2s; }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 20%, transparent); outline: none; }
+    input[type=color].input { @apply h-10 p-1; }
+    .label { @apply mb-1 block text-xs font-medium text-muted; }
+    .table { @apply w-full text-left text-sm; }
+    .table th { @apply border-b border-line px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted; }
+    .table td { @apply border-b border-line px-3 py-2.5 align-middle; }
+    .table tbody tr { transition: background .15s; }
+    .table tbody tr:hover { background: color-mix(in oklab, var(--primary) 5%, transparent); }
+    .badge { @apply inline-block rounded-full border border-line px-2 py-0.5 text-xs text-muted; }
+    .badge-on { color: var(--primary); border-color: color-mix(in oklab, var(--primary) 45%, transparent); }
+    .nav-link { @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted; transition: background .2s, color .2s, padding .2s; }
+    .nav-link:hover { @apply bg-panel2 text-ink; padding-left: 1rem; }
+    .nav-link[aria-current=page] { background: color-mix(in oklab, var(--primary) 13%, transparent); color: var(--primary); }
+    .prose-lite :is(h1,h2,h3) { margin: 1.2em 0 .5em; font-weight: 650; }
+    .prose-lite h1 { font-size: 1.5rem } .prose-lite h2 { font-size: 1.2rem }
+    .prose-lite :is(p,ul,ol,pre,table) { margin: .7em 0; }
+    .prose-lite ul { list-style: disc; padding-left: 1.3em } .prose-lite ol { list-style: decimal; padding-left: 1.3em }
+    .prose-lite a { color: var(--primary); text-decoration: underline; }
+    .prose-lite code, .prose-lite pre { background: var(--panel2); border-radius: .5rem; padding: .1em .35em; font-size: .85em; overflow-x: auto; }
+    .prose-lite pre { padding: .9rem; }
+    .prose-lite td, .prose-lite th { border: 1px solid var(--line); padding: .35rem .6rem; }
+}
+
+@view-transition { navigation: auto; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.page > * { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+.page > *:nth-child(2) { animation-delay: .06s } .page > *:nth-child(3) { animation-delay: .12s } .page > *:nth-child(n+4) { animation-delay: .18s }
+.toast { animation: rise .35s both; }
+.sortable-ghost { opacity: .35; outline: 2px dashed var(--primary); }
+.spinner { width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    @view-transition { navigation: none; }
+}
