@@ -30,7 +30,7 @@ $include = ['app', 'bootstrap/app.php', 'bootstrap/providers.php', 'config', 'da
     // Shared hosting without a configurable document root.
     '.htaccess',
     // Docker.
-    'install.sh', 'Dockerfile', 'docker', 'docker-compose.yml', 'docker-compose.https.yml', '.dockerignore', '.env.docker.example',
+    'install.sh', 'Dockerfile', 'docker', 'docker-compose.yml', 'docker-compose.https.yml', 'docker-compose.proxy.yml', '.dockerignore', '.env.docker.example',
     'package.json', 'package-lock.json', '.npmrc', 'vite.config.js'];
 $files = [];
 foreach ($include as $path) {

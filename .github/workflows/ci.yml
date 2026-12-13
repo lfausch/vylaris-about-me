@@ -80,6 +80,11 @@ jobs:
           ./install.sh --yes
           curl -fsS http://127.0.0.1:8080/install | grep -q 'name="setup_token"'
           ./install.sh
+          # Behind a reverse proxy in its own network (Nginx Proxy Manager).
+          docker network create ci-proxy
+          ./install.sh --npm about.example.test --npm-network ci-proxy
+          docker run --rm --network ci-proxy --entrypoint curl vylaris-about-me:latest -fsS http://vylaris-about-me/up >/dev/null
+          test -z "$(docker compose port app 80 2>/dev/null)"
       - uses: actions/upload-artifact@v4
         with:
           name: vylaris-about-me

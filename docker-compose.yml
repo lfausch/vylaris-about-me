@@ -7,7 +7,7 @@ x-app: &app
   env_file: .env
   environment:
     DB_CONNECTION: mariadb
-    DB_HOST: db
+    DB_HOST: vam-db
     DB_PORT: 3306
     DB_DATABASE: ${DB_DATABASE:-vam}
     DB_USERNAME: ${DB_USERNAME:-vam}
@@ -43,6 +43,10 @@ services:
   db:
     image: mariadb:11
     restart: unless-stopped
+    networks:
+      default:
+        aliases:
+          - vam-db
     environment:
       MARIADB_DATABASE: ${DB_DATABASE:-vam}
       MARIADB_USER: ${DB_USERNAME:-vam}

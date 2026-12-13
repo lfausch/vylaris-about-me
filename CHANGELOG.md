@@ -3,6 +3,7 @@
 ## 1.1.0
 
 - `install.sh` richtet die Docker-Installation ein und aktualisiert sie, auf Wunsch mit automatischem HTTPS.
+- Betrieb hinter Nginx Proxy Manager mit `install.sh --npm`, ohne offenen Port auf dem Server.
 - Ein gemeinsames Paket für Docker und Shared Hosting.
 - Shared Hosting: läuft auch ohne anpassbaren Document Root; Logos ohne `storage:link`; Cron ohne `proc_open`, als Befehl `platform cron` oder als geheime Adresse.
 - Behoben: Statusseite und Plattform-Übersicht brachen mit Fehler 500 ab, sobald Cron einmal gelaufen war.

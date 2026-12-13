@@ -7,6 +7,7 @@ Plattform für digitale Präsenzen: Profile und Landingpages mit visuellem Build
 ```sh
 sh install.sh                              # fragt nach der Domain
 sh install.sh --domain about.example.ch    # mit automatischem HTTPS
+sh install.sh --npm about.example.ch       # hinter Nginx Proxy Manager
 ```
 
 Danach den Installer im Browser ausfüllen.

@@ -21,6 +21,7 @@ sh install.sh
 | Aufruf | Wirkung |
 |---|---|
 | `sh install.sh --domain about.example.ch` | mit automatischem HTTPS (Caddy, Ports 80 und 443 frei, DNS zeigt auf den Server) |
+| `sh install.sh --npm about.example.ch` | hinter Nginx Proxy Manager, siehe unten |
 | `sh install.sh --url https://about.example.ch` | hinter dem eigenen Reverse Proxy, lauscht auf `127.0.0.1:8080` |
 | `sh install.sh --url http://192.168.1.20:8080` | im lokalen Netz ohne HTTPS |
 | `sh install.sh --port 9000` | anderer lokaler Port |
@@ -29,6 +30,30 @@ sh install.sh
 Das Skript erzeugt beim ersten Mal die `.env` mit zufälligem Datenbankpasswort und Setup-Token, baut das Image, startet die Dienste und zeigt Adresse und Token. Danach `/install` im Browser ausfüllen. Ein erneuter Aufruf ändert die vorhandene `.env` nur bei den angegebenen Optionen.
 
 E-Mails landen zuerst nur im Protokoll. Für den Versand in der `.env` `MAIL_MAILER=smtp` und die `MAIL_*`-Werte setzen und `sh install.sh` erneut ausführen.
+
+## Nginx Proxy Manager
+
+Läuft der Proxy Manager als Container auf demselben Server:
+
+```sh
+sh install.sh --npm about.example.ch
+```
+
+Das Skript findet den Container, hängt die App in dessen Docker-Netzwerk und öffnet keinen Port auf dem Server. Beim ersten Aufruf ohne Optionen fragt es direkt nach der Domain. Danach im Proxy Manager unter «Hosts > Proxy Hosts > Add Proxy Host»:
+
+| Feld | Wert |
+|---|---|
+| Domain Names | `about.example.ch` |
+| Scheme | `http` |
+| Forward Hostname / IP | `vylaris-about-me` |
+| Forward Port | `80` |
+| SSL | Zertifikat anfordern, «Force SSL» |
+
+Das Skript zeigt diese Werte am Ende an; bei abweichendem Aufbau stehen dort andere (`Forward Hostname / IP` und `Port`).
+
+- Netzwerk nicht erkannt: `sh install.sh --npm about.example.ch --npm-network npm_default` (Namen mit `docker network ls` nachsehen).
+- Proxy Manager auf einem anderen Server: zusätzlich `--npm-remote`. Die App lauscht dann auf Port 8080 (`--port` ändert das). Den Port mit der Firewall auf den Proxy beschränken.
+- Nicht zusammen mit `--domain` verwenden, sonst streiten sich Caddy und der Proxy Manager um die Ports 80 und 443.
 
 ## Shared Hosting, Plesk, cPanel, HestiaCP
 

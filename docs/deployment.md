@@ -2,7 +2,7 @@
 
 ## Reverse Proxy und TLS
 
-Die Plattform stellt selbst keine Zertifikate aus. In Docker übernimmt das `install.sh --domain` mit Caddy (`docker-compose.https.yml`). Sonst übernimmt der Proxy (Caddy, Nginx Proxy Manager, Traefik) oder das Hosting-Panel übernimmt TLS. Hinter einem Proxy `TRUSTED_PROXIES` setzen, sonst stimmen Client-IP und `https`-Links nicht.
+Für Nginx Proxy Manager siehe [installation.md](installation.md#nginx-proxy-manager). Die Plattform stellt selbst keine Zertifikate aus. In Docker übernimmt das `install.sh --domain` mit Caddy (`docker-compose.https.yml`). Sonst übernimmt der Proxy (Caddy, Nginx Proxy Manager, Traefik) oder das Hosting-Panel übernimmt TLS. Hinter einem Proxy `TRUSTED_PROXIES` setzen, sonst stimmen Client-IP und `https`-Links nicht.
 
 Beispiel mit Caddy:
 
