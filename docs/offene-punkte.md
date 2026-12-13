@@ -1,4 +1,4 @@
-# Offene Punkte zu 1.0.0
+# Offene Punkte zu 1.1.0
 
 Die Anforderungen wurden in der Breite umgesetzt. Folgendes fehlt, ist vereinfacht oder ungeprüft.
 
@@ -11,7 +11,8 @@ Die Anforderungen wurden in der Breite umgesetzt. Folgendes fehlt, ist vereinfac
 - Kostenpflichtige Plugins und Auszahlungen an Entwickler.
 - Mehrwertsteuer auf Rechnungen, anteilige Verrechnung beim Tarifwechsel, automatischer Einzug für Reseller-Kunden.
 - Verlauf auf der Statusseite (sie zeigt nur den aktuellen Zustand).
-- Ein veröffentlichtes Release-Paket; das Skript dafür ist vorhanden.
+- Signierte Release-Pakete: die ZIP ist ohne Schlüssel unsigniert, der Updater nimmt sie dann nicht an.
+- Installation in einem Unterordner einer Domain.
 
 ## Abhängigkeiten
 
@@ -33,6 +34,7 @@ Die Anforderungen wurden in der Breite umgesetzt. Folgendes fehlt, ist vereinfac
 - Passkeys mit einem echten Authenticator.
 - Verifizierung eigener Domains und SSL-Prüfung gegen echtes DNS.
 - Update-Installation auf einem echten Server (getestet ist die Paketprüfung).
-- Shared-Hosting-Panels (Plesk, cPanel, HestiaCP) und MySQL (getestet: MariaDB und SQLite).
+- Echte Shared-Hosting-Panels (Plesk, cPanel, HestiaCP) und LiteSpeed. Getestet ist die entpackte ZIP auf Apache ohne angepassten Document Root, mit MySQL 8 und ohne `proc_open`.
+- `install.sh` mit einer echten Domain und öffentlichem Zertifikat (getestet mit `localhost`).
 - Last- und Performance-Tests, Penetrationstest, formale Prüfung nach WCAG 2.2 AA.
 - Automatische Tests decken CMS, Reseller, Domains, Passkeys, externe Anmeldung und die schreibende API nur am Rand oder gar nicht ab.

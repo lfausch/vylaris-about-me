@@ -15,5 +15,11 @@
             @endforeach
         </div>
     @endif
+    <div class="card mt-4 text-sm"><h2 class="mb-2">Cron</h2>
+        <p>{{ __('Einen der beiden Aufrufe als Cronjob einrichten, am besten jede Minute:') }}</p>
+        <code class="mt-2 block select-all break-all">php {{ base_path('artisan') }} platform cron</code>
+        <code class="mt-2 block select-all break-all">{{ $cronUrl }}</code>
+        <p class="mt-2 text-xs text-muted">{{ __('Die Adresse ist geheim: wer sie kennt, kann die Hintergrundaufgaben anstossen.') }}</p>
+    </div>
     <p class="mt-3 text-xs text-muted">{{ __('Externe Überwachung:') }} <code>/up</code>, <code>/status</code> (JSON)</p>
 </x-layout>

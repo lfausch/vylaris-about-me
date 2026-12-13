@@ -19,20 +19,24 @@ use App\Models\Notice;
 use App\Models\Organization;
 use App\Models\Submission;
 use App\Models\WebhookDelivery;
+use Carbon\Carbon;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Artisan;
+use Laravel\Sanctum\PersonalAccessToken;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 /** php artisan platform {task} – everything the cron job drives. */
 class PlatformCommands extends Command
 {
-    protected $signature = 'platform {task : tick|hourly|daily|keys}';
+    protected $signature = 'platform {task : cron|tick|hourly|daily|keys}';
 
     protected $description = 'Scheduled platform maintenance';
 
     public function handle(): int
     {
         match ($this->argument('task')) {
+            'cron' => $this->cron(),
             'tick' => $this->tick(),
             'hourly' => $this->hourly(),
             'daily' => $this->daily(),
@@ -42,9 +46,44 @@ class PlatformCommands extends Command
         return self::SUCCESS;
     }
 
+    /** Everything that is due. Safe to call every minute or only now and then. */
+    private function cron(): void
+    {
+        $lock = Cache::lock('platform.cron', 600);
+        if (! $lock->get()) {
+            return;
+        }
+        try {
+            // Hosts without a permanent worker drain the database queue here.
+            if (! config('platform.queue_worker') && config('queue.default') !== 'sync') {
+                Artisan::call('queue:work', ['--stop-when-empty' => true, '--max-time' => 50, '--tries' => 3]);
+            }
+            $this->tick();
+
+            $settings = app(Settings::class);
+            $last = fn (string $task) => Carbon::parse($settings->get("cron.$task") ?: '2000-01-01');
+            if ($last('hourly')->lte(now()->subHour())) {
+                $settings->set('cron.hourly', now()->toIso8601String());
+                $this->hourly();
+            }
+            // Once a day from 03:00, or at any hour if a day was missed.
+            $daily = $last('daily');
+            if ((! $daily->isSameDay(now()) && now()->hour >= 3) || $daily->lte(now()->subHours(26))) {
+                $settings->set('cron.daily', now()->toIso8601String());
+                $this->daily();
+                // Not `sanctum:prune-expired`: package commands are unknown to web requests.
+                PersonalAccessToken::where('expires_at', '<', now()->subDay())->delete();
+                Artisan::call('auth:clear-resets');
+            }
+        } finally {
+            $lock->release();
+        }
+    }
+
     private function tick(): void
     {
-        Cache::put('metrics.cron', now(), 3600);
+        // Scalars only: the file and database caches do not restore objects.
+        Cache::put('metrics.cron', now()->toIso8601String(), 3600);
         WebhookDelivery::whereNull('delivered_at')->where('next_attempt_at', '<=', now()->subMinute())->limit(50)->pluck('id')
             ->each(fn ($id) => DeliverWebhook::dispatch($id));
         AutomationRun::where('status', 'waiting')->where('resume_at', '<=', now())->limit(50)->pluck('id')

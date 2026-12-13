@@ -73,7 +73,7 @@ class OperationsTest extends TestCase
             return $updater->inspect($zip);
         };
 
-        $this->assertSame('9.0.0', $inspect($this->package(sodium_crypto_sign_secretkey($pair), ['app/x.php' => 'x']))['version']);
+        $this->assertSame('9.0.0', $inspect($this->package(sodium_crypto_sign_secretkey($pair), ['app/x.php' => 'x', '.env.example' => 'x', '.htaccess' => 'x']))['version']);
         foreach ([
             $this->package(sodium_crypto_sign_secretkey(sodium_crypto_sign_keypair()), ['app/x.php' => 'x']),
             $this->package(sodium_crypto_sign_secretkey($pair), ['.env' => 'x']),

@@ -29,6 +29,10 @@ Route::get('/', [Visitor::class, 'home']);
 Route::get('sitemap.xml', [Site::class, 'sitemap']);
 Route::get('robots.txt', [Site::class, 'robots']);
 Route::get('status', [DashboardController::class, 'status']);
+// Uploaded branding files, for hosts where `storage:link` is not possible.
+Route::get('storage/{path}', [DashboardController::class, 'brandFile'])->where('path', '.*');
+// Cron for hosts that can only call a URL.
+Route::get('cron/{token}', [DashboardController::class, 'cron'])->middleware('throttle:12,1');
 Route::get('legal/{doc}', [DashboardController::class, 'legal'])->whereIn('doc', ['imprint', 'privacy', 'terms']);
 Route::get('media/{uuid}', [Visitor::class, 'media'])->whereUuid('uuid')->name('media.show');
 Route::get('developers', [Developer::class, 'index'])->name('developers');

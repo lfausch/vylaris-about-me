@@ -1,17 +1,20 @@
 <?php
 
 /*
- * Builds a signed release archive for shared hosting and the built-in updater.
+ * Builds the one archive for Docker (install.sh) and shared hosting.
  *   composer install --no-dev && npm ci && npm run build
- *   UPDATE_PRIVATE_KEY=... php scripts/release.php [stable|beta|staging]
+ *   php scripts/release.php [stable|beta|staging]
+ * With UPDATE_PRIVATE_KEY set the archive is signed for the built-in updater.
  */
 
 $root = dirname(__DIR__);
 $key = base64_decode((string) getenv('UPDATE_PRIVATE_KEY'), true);
-if (strlen((string) $key) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
-    fwrite(STDERR, "UPDATE_PRIVATE_KEY is missing (php artisan platform keys).\n");
+$signed = getenv('UPDATE_PRIVATE_KEY') !== false && getenv('UPDATE_PRIVATE_KEY') !== '';
+if ($signed && strlen((string) $key) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
+    fwrite(STDERR, "UPDATE_PRIVATE_KEY is invalid (php artisan platform keys).\n");
     exit(1);
 }
+is_dir("$root/vendor/phpunit") && exit("Dev dependencies installed: run composer install --no-dev first\n");
 foreach (['vendor/autoload.php', 'public/build/manifest.json'] as $needed) {
     is_file("$root/$needed") || exit("Missing $needed\n");
 }
@@ -23,10 +26,16 @@ $zip = new ZipArchive;
 $zip->open("$root/dist/vylaris-about-me-$version.zip", ZipArchive::CREATE | ZipArchive::OVERWRITE) === true || exit("Cannot write archive\n");
 
 $include = ['app', 'bootstrap/app.php', 'bootstrap/providers.php', 'config', 'database/migrations', 'database/seeders', 'docs', 'lang', 'public', 'resources', 'routes', 'vendor',
-    'artisan', 'composer.json', 'composer.lock', '.env.example', 'VERSION', 'CHANGELOG.md', 'LICENSE', 'README.md'];
+    'artisan', 'composer.json', 'composer.lock', '.env.example', 'VERSION', 'CHANGELOG.md', 'LICENSE', 'README.md',
+    // Shared hosting without a configurable document root.
+    '.htaccess',
+    // Docker.
+    'install.sh', 'Dockerfile', 'docker', 'docker-compose.yml', 'docker-compose.https.yml', '.dockerignore', '.env.docker.example',
+    'package.json', 'package-lock.json', '.npmrc', 'vite.config.js'];
 $files = [];
 foreach ($include as $path) {
     $full = "$root/$path";
+    file_exists($full) || exit("Missing $path\n");
     $list = is_dir($full)
         ? new RecursiveIteratorIterator(new RecursiveDirectoryIterator($full, FilesystemIterator::SKIP_DOTS))
         : (is_file($full) ? [new SplFileInfo($full)] : []);
@@ -42,7 +51,10 @@ foreach ($include as $path) {
 
 $release = json_encode(['version' => $version, 'channel' => $channel, 'requires' => ['php' => '8.3'], 'files' => $files], JSON_UNESCAPED_SLASHES);
 $zip->addFromString('release.json', $release);
-$zip->addFromString('release.sig', base64_encode(sodium_crypto_sign_detached($release, $key)));
+if ($signed) {
+    $zip->addFromString('release.sig', base64_encode(sodium_crypto_sign_detached($release, $key)));
+}
+$zip->setExternalAttributesName('install.sh', ZipArchive::OPSYS_UNIX, 0100755 << 16);
 // Empty writable directories for a fresh upload.
 foreach (['storage/app/private', 'storage/app/public', 'storage/framework/cache/data', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs', 'bootstrap/cache'] as $dir) {
     $zip->addEmptyDir($dir);

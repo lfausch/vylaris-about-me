@@ -16,7 +16,7 @@ use ZipArchive;
  */
 class Updater
 {
-    private const PROTECTED = '#^(\.env|storage/|\.git/|public/storage)#';
+    private const PROTECTED = '#^(\.env$|storage/|\.git/|public/storage)#';
 
     public function __construct(private Backups $backups) {}
 

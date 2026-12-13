@@ -1,0 +1,9 @@
+# For hosts whose document root cannot be pointed at public/.
+# Every request is mapped into public/, so .env, storage and code stay unreachable.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

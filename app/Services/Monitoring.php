@@ -41,7 +41,7 @@ class Monitoring
             'disk_percent' => round((1 - disk_free_space(storage_path()) / max(1, disk_total_space(storage_path()))) * 100, 1),
             'queued_jobs' => $db ? DB::table('jobs')->count() : 0,
             'failed_jobs' => $db ? DB::table('failed_jobs')->count() : 0,
-            'cron_ok' => $heartbeat && now()->diffInMinutes($heartbeat, true) < 10,
+            'cron_ok' => is_string($heartbeat) && now()->diffInMinutes($heartbeat, true) < 10,
             'avg_response_ms' => $requests ? round($time / $requests) : 0,
             'error_rate' => $requests ? round($errors / $requests * 100, 2) : 0,
             'api_requests_24h' => $db ? LogEntry::where('channel', 'api')->where('created_at', '>', now()->subDay())->count() : 0,

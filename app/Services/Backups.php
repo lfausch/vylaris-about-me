@@ -48,7 +48,7 @@ class Backups
             // One transaction, so all tables reflect the same moment.
             DB::transaction(function () use ($zip, &$counts, &$temp) {
                 foreach ($this->tables() as $table) {
-                    $file = tempnam(sys_get_temp_dir(), 'bk');
+                    $file = tempnam($this->directory(), 'bk');
                     $temp[] = $file;
                     $handle = fopen($file, 'w');
                     $counts[$table] = 0;

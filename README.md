@@ -5,11 +5,15 @@ Plattform für digitale Präsenzen: Profile und Landingpages mit visuellem Build
 ## Schnellstart mit Docker
 
 ```sh
-cp .env.docker.example .env   # DB_PASSWORD, SETUP_TOKEN, APP_URL
-docker compose up -d --build
+sh install.sh                              # fragt nach der Domain
+sh install.sh --domain about.example.ch    # mit automatischem HTTPS
 ```
 
 Danach den Installer im Browser ausfüllen.
+
+## Shared Hosting
+
+Die Release-ZIP hochladen, entpacken, `/install` aufrufen. Details: [Installation](docs/installation.md).
 
 ## Dokumentation
 

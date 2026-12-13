@@ -102,7 +102,7 @@ return [
     'reserved_slugs' => [
         'admin', 'api', 'app', 'login', 'logout', 'register', 'install', 'dashboard', 'media', 'r', 'm', 'p', 'e', 'pages',
         'blog', 'site', 'status', 'up', 'developers', 'build', 'storage', 'password', 'email', 'invite', 'two-factor',
-        'auth', 'webauthn', 'billing', 'legal', 'sitemap', 'robots', 'help', 'support', 'www',
+        'auth', 'webauthn', 'cron', 'billing', 'legal', 'sitemap', 'robots', 'help', 'support', 'www',
     ],
 
     'kinds' => [

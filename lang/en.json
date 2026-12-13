@@ -668,5 +668,7 @@
  "Über uns": "About us",
  "Überschrift": "Heading",
  "Übersicht": "Overview",
- "Leerer Block": "Empty block"
+ "Leerer Block": "Empty block",
+ "Einen der beiden Aufrufe als Cronjob einrichten, am besten jede Minute:": "Set up one of these two calls as a cron job, ideally every minute:",
+ "Die Adresse ist geheim: wer sie kennt, kann die Hintergrundaufgaben anstossen.": "The address is secret: anyone who knows it can trigger the background tasks."
 }

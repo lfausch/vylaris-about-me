@@ -1,3 +1,5 @@
+name: vylaris-about-me
+
 x-app: &app
   build: .
   image: vylaris-about-me:latest

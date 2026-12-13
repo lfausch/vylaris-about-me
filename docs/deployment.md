@@ -2,7 +2,7 @@
 
 ## Reverse Proxy und TLS
 
-Die Plattform stellt selbst keine Zertifikate aus. Der Proxy (Caddy, Nginx Proxy Manager, Traefik) oder das Hosting-Panel übernimmt TLS. Hinter einem Proxy `TRUSTED_PROXIES` setzen, sonst stimmen Client-IP und `https`-Links nicht.
+Die Plattform stellt selbst keine Zertifikate aus. In Docker übernimmt das `install.sh --domain` mit Caddy (`docker-compose.https.yml`). Sonst übernimmt der Proxy (Caddy, Nginx Proxy Manager, Traefik) oder das Hosting-Panel übernimmt TLS. Hinter einem Proxy `TRUSTED_PROXIES` setzen, sonst stimmen Client-IP und `https`-Links nicht.
 
 Beispiel mit Caddy:
 
@@ -22,7 +22,7 @@ about.example.ch {
 
 | Betrieb | Einstellung |
 |---|---|
-| Nur Cron | `QUEUE_CONNECTION=database`, `schedule:run` jede Minute |
+| Nur Cron | `QUEUE_CONNECTION=database`, `artisan platform cron` oder die Cron-Adresse, möglichst jede Minute |
 | Ohne Warteschlange | `QUEUE_CONNECTION=sync` |
 | Worker | `QUEUE_WORKER=1` und `php artisan queue:work` |
 | Redis | `QUEUE_CONNECTION=redis`, optional `CACHE_STORE=redis` |

@@ -44,6 +44,7 @@ class AdminController extends Controller
 
         return view('admin.index', [
             'metrics' => $now,
+            'cronUrl' => url('cron/'.DashboardController::cronToken()),
             'alerts' => $monitoring->alerts($now),
             'history' => Metric::latest('created_at')->limit(96)->get()->reverse()->values(),
             'counts' => [

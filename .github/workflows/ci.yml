@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        db: [sqlite, mariadb]
+        db: [sqlite, mariadb, mysql]
     services:
       mariadb:
         image: mariadb:11
@@ -22,6 +22,14 @@ jobs:
         ports: ["3306:3306"]
         options: >-
           --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-retries=10
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: vamtest
+          MYSQL_ROOT_PASSWORD: root
+        ports: ["3307:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot" --health-interval=10s --health-retries=10
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -40,15 +48,39 @@ jobs:
         if: matrix.db == 'mariadb'
         run: |
           sed -i 's|<env name="DB_CONNECTION" value="sqlite"/>|<env name="DB_CONNECTION" value="mariadb"/><env name="DB_HOST" value="127.0.0.1"/><env name="DB_USERNAME" value="root"/><env name="DB_PASSWORD" value="root"/>|; s|value=":memory:"|value="vamtest"|' phpunit.xml
+      - name: Use MySQL
+        if: matrix.db == 'mysql'
+        run: |
+          sed -i 's|<env name="DB_CONNECTION" value="sqlite"/>|<env name="DB_CONNECTION" value="mysql"/><env name="DB_HOST" value="127.0.0.1"/><env name="DB_PORT" value="3307"/><env name="DB_USERNAME" value="root"/><env name="DB_PASSWORD" value="root"/>|; s|value=":memory:"|value="vamtest"|' phpunit.xml
       - run: php artisan test
 
-  docker:
+  package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build image and check the installer answers
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, intl, zip, sodium
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build the release ZIP
         run: |
-          printf 'DB_PASSWORD=ci-password\nAPP_URL=http://localhost:8080\n' > .env
-          docker compose up -d --build --wait app
-          curl -fsS http://127.0.0.1:8080/install | grep -q 'name="db_connection"'
-          docker compose logs app
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+          npm ci && npm run build
+          php scripts/release.php
+      - name: Install with Docker from the unpacked ZIP
+        run: |
+          mkdir "$RUNNER_TEMP/unpacked"
+          unzip -q dist/*.zip -d "$RUNNER_TEMP/unpacked"
+          cd "$RUNNER_TEMP/unpacked"
+          ./install.sh --yes
+          curl -fsS http://127.0.0.1:8080/install | grep -q 'name="setup_token"'
+          ./install.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vylaris-about-me
+          path: dist/*.zip

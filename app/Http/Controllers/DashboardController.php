@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Profile;
 use App\Models\Submission;
 use App\Services\Access;
@@ -32,6 +34,28 @@ class DashboardController extends Controller
         return request()->expectsJson()
             ? response()->json(['status' => in_array(false, $services, true) ? 'degraded' : 'ok', 'services' => $services])
             : view('status', ['services' => $services]);
+    }
+
+    public function brandFile(string $path)
+    {
+        abort_unless(str_starts_with($path, 'brand/') && ! str_contains($path, '..') && Storage::disk('public')->exists($path), 404);
+
+        return Storage::disk('public')->response($path);
+    }
+
+    public static function cronToken(): string
+    {
+        return substr(hash_hmac('sha256', 'web-cron', (string) config('app.key')), 0, 40);
+    }
+
+    public function cron(string $token)
+    {
+        abort_unless(hash_equals(self::cronToken(), $token), 404);
+        ignore_user_abort(true);
+        @set_time_limit(120);
+        Artisan::call('platform', ['task' => 'cron']);
+
+        return response('ok', 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
     }
 
     public function legal(string $doc, Branding $branding)
