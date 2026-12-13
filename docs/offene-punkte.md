@@ -1,0 +1,34 @@
+# Offene Punkte zu 1.0.0
+
+Die Anforderungen wurden in der Breite umgesetzt. Folgendes fehlt, ist vereinfacht oder ungeprüft.
+
+## Nicht umgesetzt
+
+- SAML und SCIM (SSO nur über OpenID Connect); die Plattform ist selbst kein OAuth-Server.
+- Web Push: Browser-Meldungen erscheinen nur, solange die Plattform in einem Tab offen ist.
+- Fertige Konnektoren für Zapier, Make, n8n, WordPress, GitHub, Google Workspace (nur Webhooks und API).
+- Zertifikatsausstellung für eigene Domains und ein Abfrage-Endpunkt für On-Demand-TLS.
+- Kostenpflichtige Plugins und Auszahlungen an Entwickler.
+- Mehrwertsteuer auf Rechnungen, anteilige Verrechnung beim Tarifwechsel, automatischer Einzug für Reseller-Kunden.
+- Verlauf auf der Statusseite (sie zeigt nur den aktuellen Zustand).
+- Ein veröffentlichtes Release-Paket; das Skript dafür ist vorhanden.
+
+## Vereinfacht
+
+- Builder: freie Positionierung nur für Desktop; geräteabhängig sind Breite und Sichtbarkeit, nicht Typografie; keine verschachtelten Blöcke; Animationen aus einer festen Auswahl; einige Auswahlwerte sind nicht übersetzt.
+- Workflow-Builder als Formular mit Schritten, keine Zeichenfläche; höchstens zwei Verzweigungsebenen.
+- CMS mit Markdown-Editor ohne WYSIWYG; flache Navigation.
+- Medienrechte gelten pro Organisation, nicht pro Ordner.
+- Länderstatistik nur, wenn der Proxy `CF-IPCountry` oder `X-Country-Code` setzt.
+- Eigenes HTML ohne JavaScript.
+- Sprachpakete: Deutsch und Englisch.
+
+## Nicht geprüft
+
+- Stripe (nur Signatur und Ablauf mit simulierten Antworten), PayPal, Mollie, echter E-Mail-Versand, GitHub-, Google- und OIDC-Anmeldung.
+- Passkeys mit einem echten Authenticator.
+- Verifizierung eigener Domains und SSL-Prüfung gegen echtes DNS.
+- Update-Installation auf einem echten Server (getestet ist die Paketprüfung).
+- Shared-Hosting-Panels (Plesk, cPanel, HestiaCP) und MySQL (getestet: MariaDB und SQLite).
+- Last- und Performance-Tests, Penetrationstest, formale Prüfung nach WCAG 2.2 AA.
+- Automatische Tests decken CMS, Reseller, Domains, Passkeys, externe Anmeldung und die schreibende API nur am Rand oder gar nicht ab.

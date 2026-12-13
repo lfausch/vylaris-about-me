@@ -1,0 +1,54 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        db: [sqlite, mariadb]
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_DATABASE: vamtest
+          MARIADB_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, intl, zip, sodium, pdo_mysql, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci && npm run build
+      - run: composer audit
+      - name: Use MariaDB
+        if: matrix.db == 'mariadb'
+        run: |
+          sed -i 's|<env name="DB_CONNECTION" value="sqlite"/>|<env name="DB_CONNECTION" value="mariadb"/><env name="DB_HOST" value="127.0.0.1"/><env name="DB_USERNAME" value="root"/><env name="DB_PASSWORD" value="root"/>|; s|value=":memory:"|value="vamtest"|' phpunit.xml
+      - run: php artisan test
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image and check the installer answers
+        run: |
+          printf 'DB_PASSWORD=ci-password\nAPP_URL=http://localhost:8080\n' > .env
+          docker compose up -d --build --wait app
+          curl -fsS http://127.0.0.1:8080/install | grep -q 'name="db_connection"'
+          docker compose logs app
