@@ -13,6 +13,10 @@ Die Anforderungen wurden in der Breite umgesetzt. Folgendes fehlt, ist vereinfac
 - Verlauf auf der Statusseite (sie zeigt nur den aktuellen Zustand).
 - Ein veröffentlichtes Release-Paket; das Skript dafür ist vorhanden.
 
+## Abhängigkeiten
+
+- `laragear/webauthn` (Passkeys) wird nicht mehr gepflegt; als Ersatz ist `laravel/passkeys` genannt. Keine bekannten Sicherheitslücken, der Wechsel steht noch aus.
+
 ## Vereinfacht
 
 - Builder: freie Positionierung nur für Desktop; geräteabhängig sind Breite und Sichtbarkeit, nicht Typografie; keine verschachtelten Blöcke; Animationen aus einer festen Auswahl; einige Auswahlwerte sind nicht übersetzt.
