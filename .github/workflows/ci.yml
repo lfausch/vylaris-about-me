@@ -84,7 +84,8 @@ jobs:
           docker network create ci-proxy
           ./install.sh --npm about.example.test --npm-network ci-proxy
           docker run --rm --network ci-proxy --entrypoint curl vylaris-about-me:latest -fsS http://vylaris-about-me/up >/dev/null
-          test -z "$(docker compose port app 80 2>/dev/null)"
+          # No port is published on the host.
+          if docker compose ps app --format '{{.Ports}}' | grep -q -- '->'; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: vylaris-about-me
