@@ -1,0 +1,413 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Backup;
+use App\Models\Invoice;
+use App\Models\License;
+use App\Models\LogEntry;
+use App\Models\Metric;
+use App\Models\ModerationAction;
+use App\Models\ModerationRule;
+use App\Models\NoticeTemplate;
+use App\Models\Organization;
+use App\Models\Plan;
+use App\Models\Plugin;
+use App\Models\Profile;
+use App\Models\Report;
+use App\Models\UpdateRecord;
+use App\Models\User;
+use App\Services\Audit;
+use App\Services\Backups;
+use App\Services\Billing;
+use App\Services\BrandForm;
+use App\Services\Licensing;
+use App\Services\Moderation;
+use App\Services\Monitoring;
+use App\Services\PlanForm;
+use App\Services\Settings;
+use App\Services\Updater;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Throwable;
+
+/** Platform wide administration, strictly separate from organisation admin. */
+class AdminController extends Controller
+{
+    public function __construct(private Settings $settings) {}
+
+    public function index(Monitoring $monitoring)
+    {
+        $now = $monitoring->measure();
+
+        return view('admin.index', [
+            'metrics' => $now,
+            'alerts' => $monitoring->alerts($now),
+            'history' => Metric::latest('created_at')->limit(96)->get()->reverse()->values(),
+            'counts' => [
+                'Benutzer' => User::count(), 'Organisationen' => Organization::count(), 'Profile' => Profile::count(),
+                'Offene Meldungen' => Report::whereIn('status', ['open', 'escalated'])->count(),
+            ],
+        ]);
+    }
+
+    public function users(Request $request)
+    {
+        return view('admin.users', ['users' => User::when($request->query('q'), fn ($q, $v) => $q->where('email', 'like', "%$v%")->orWhere('name', 'like', "%$v%"))->latest('id')->paginate(30)->withQueryString()]);
+    }
+
+    public function updateUser(Request $request, User $user)
+    {
+        abort_if($user->is($request->user()), 422, __('Du kannst dein eigenes Konto hier nicht ändern.'));
+        $action = $request->validate(['action' => 'required|in:suspend,unsuspend,promote,demote,verify,reset2fa'])['action'];
+        match ($action) {
+            'suspend' => $user->forceFill(['suspended_at' => now()]),
+            'unsuspend' => $user->forceFill(['suspended_at' => null]),
+            'promote' => $user->forceFill(['is_super_admin' => true]),
+            'demote' => $user->forceFill(['is_super_admin' => false]),
+            'verify' => $user->forceFill(['email_verified_at' => now()]),
+            'reset2fa' => $user->forceFill(['totp_secret' => null, 'recovery_codes' => null]),
+        };
+        $user->save();
+        if (in_array($action, ['suspend', 'demote', 'reset2fa'], true)) {
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+            $user->tokens()->delete();
+        }
+        $this->audit("admin.user.$action", ['user' => $user->id], 'security');
+
+        return $this->ok('Gespeichert.');
+    }
+
+    public function organizations(Request $request)
+    {
+        return view('admin.organizations', [
+            'items' => Organization::with('plan', 'parent', 'reseller')->withCount('memberships')
+                ->when($request->query('q'), fn ($q, $v) => $q->where('name', 'like', "%$v%"))->latest('id')->paginate(30)->withQueryString(),
+            'plans' => Plan::whereNull('reseller_id')->get(),
+        ]);
+    }
+
+    public function updateOrganization(Request $request, Organization $organization)
+    {
+        $data = $request->validate(['plan_id' => ['nullable', Rule::exists('plans', 'id')->where('reseller_id', $organization->reseller_id)]]);
+        $organization->forceFill([
+            'plan_id' => $data['plan_id'] ?? null,
+            'is_reseller' => $request->boolean('is_reseller') && ! $organization->reseller_id && ! $organization->is_personal,
+            'suspended_at' => $request->boolean('suspended') ? ($organization->suspended_at ?? now()) : null,
+        ])->save();
+        $this->audit('admin.organization', ['id' => $organization->id]);
+
+        return $this->ok('Gespeichert.');
+    }
+
+    public function plans()
+    {
+        return view('admin.plans', ['plans' => Plan::whereNull('reseller_id')->orderBy('price_monthly')->get()]);
+    }
+
+    public function savePlan(Request $request, PlanForm $form, ?Plan $plan = null)
+    {
+        abort_if($plan && $plan->reseller_id, 404);
+        $form->save($request, $plan, null);
+        $this->audit('admin.plan', [], 'billing');
+
+        return $this->ok('Gespeichert.');
+    }
+
+    public function billing()
+    {
+        return view('admin.billing', ['invoices' => Invoice::with('organization')->latest('id')->paginate(40)]);
+    }
+
+    public function invoiceAction(Request $request, Invoice $invoice, Billing $billing)
+    {
+        if ($request->input('action') === 'paid') {
+            $billing->markPaid($invoice);
+        } elseif ($request->input('action') === 'refund' && $invoice->status === 'paid') {
+            $done = rescue(fn () => $billing->provider($invoice->provider)->refund($invoice), false);
+            if (! $done) {
+                return back()->withErrors(['invoice' => __('Die Rückerstattung wurde vom Anbieter abgelehnt. Bitte im Anbieter-Portal ausführen.')]);
+            }
+            $invoice->update(['status' => 'refunded', 'refunded_at' => now()]);
+        }
+        $this->audit('admin.invoice', ['number' => $invoice->number, 'action' => $request->input('action')], 'billing');
+
+        return $this->ok('Gespeichert.');
+    }
+
+    public function licenses(Licensing $licensing)
+    {
+        return view('admin.licenses', [
+            'status' => $licensing->status(),
+            'installation' => $licensing->installationId(),
+            'history' => json_decode($this->settings->get('license_history', '[]'), true),
+            'licenses' => License::latest('id')->get(),
+            'canIssue' => (bool) config('platform.license_private_key'),
+            'plans' => Plan::whereNull('reseller_id')->get(),
+        ]);
+    }
+
+    public function activateLicense(Request $request, Licensing $licensing)
+    {
+        $key = $request->validate(['key' => 'required|string|max:4000'])['key'];
+        if (! $licensing->activate($key)) {
+            return back()->withErrors(['key' => __('Der Lizenzschlüssel ist ungültig oder gehört zu einer anderen Installation.')]);
+        }
+        rescue(fn () => $licensing->check());
+        $this->audit('license.activated');
+
+        return $this->ok('Lizenz aktiviert.');
+    }
+
+    public function issueLicense(Request $request)
+    {
+        abort_unless($private = config('platform.license_private_key'), 404);
+        $data = $request->validate(['customer' => 'required|string|max:100', 'plan' => 'required|string|max:60', 'expires_at' => 'nullable|date|after:today', 'installation_id' => 'nullable|uuid', 'renew' => 'nullable|integer']);
+        $old = empty($data['renew']) ? null : License::findOrFail($data['renew']);
+        unset($data['renew']);
+        $uuid = $old?->uuid ?? (string) Str::uuid();
+        $key = Licensing::issue(array_filter([
+            'id' => $uuid, 'customer' => $data['customer'], 'plan' => $data['plan'],
+            'expires' => isset($data['expires_at']) ? substr($data['expires_at'], 0, 10) : null, 'installation' => $data['installation_id'] ?? null,
+        ]), $private);
+        $history = array_merge($old?->history ?? [], [['at' => now()->toDateString(), 'expires' => $data['expires_at'] ?? null, 'plan' => $data['plan']]]);
+        License::updateOrCreate(['uuid' => $uuid], $data + ['key' => $key, 'history' => $history, 'revoked_at' => null]);
+        $this->audit('license.issued', ['customer' => $data['customer']], 'billing');
+
+        return $this->ok('Lizenz ausgestellt.');
+    }
+
+    public function revokeLicense(License $license)
+    {
+        $license->update(['revoked_at' => now()]);
+
+        return $this->ok('Widerrufen.');
+    }
+
+    public function settings(Request $request)
+    {
+        return view('admin.settings', [
+            'brand' => app(\App\Services\Branding::class)->for(),
+            'registration' => $this->settings->get('registration', '1') === '1',
+            'blocked' => $this->settings->get('security.blocked_ips'),
+            'admins' => $this->settings->get('security.admin_ips'),
+            'keep' => $this->settings->get('backup.keep_days', '14'),
+            'schedule' => $this->settings->get('backup.schedule', 'daily'),
+            'templates' => NoticeTemplate::all(),
+            'themes' => \App\Models\Theme::whereNull('organization_id')->get(),
+            'integrations' => [
+                'Stripe' => config('services.stripe.secret'), 'PayPal' => config('services.paypal.client_id'), 'Mollie' => config('services.mollie.key'),
+                'GitHub Login' => config('services.github.client_id'), 'Google Login' => config('services.google.client_id'),
+                'OpenID Connect' => config('platform.sso.issuer'), 'SMTP' => config('mail.default') === 'smtp',
+                'Redis' => config('cache.default') === 'redis',
+            ],
+        ]);
+    }
+
+    public function saveBranding(Request $request, BrandForm $form)
+    {
+        $form->save($request, 0);
+        $this->audit('admin.branding');
+
+        return $this->ok('Gespeichert.');
+    }
+
+    public function saveSettings(Request $request)
+    {
+        $data = $request->validate([
+            'blocked_ips' => 'nullable|string|max:5000', 'admin_ips' => 'nullable|string|max:2000',
+            'backup_keep_days' => 'required|integer|min:1|max:365', 'backup_schedule' => 'required|in:off,daily,weekly',
+        ]);
+        foreach (['blocked_ips', 'admin_ips'] as $key) {
+            foreach (preg_split('/[\s,]+/', (string) ($data[$key] ?? ''), -1, PREG_SPLIT_NO_EMPTY) as $ip) {
+                if (! preg_match('#^[0-9a-f.:]+(/\d{1,3})?$#i', $ip)) {
+                    return back()->withErrors([$key => __('Ungültige IP-Adresse: :ip', ['ip' => $ip])]);
+                }
+            }
+        }
+        $own = (string) $request->ip();
+        $list = fn (string $k) => preg_split('/[\s,]+/', (string) ($data[$k] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
+        if (\Symfony\Component\HttpFoundation\IpUtils::checkIp($own, $list('blocked_ips')) || ($list('admin_ips') && ! \Symfony\Component\HttpFoundation\IpUtils::checkIp($own, $list('admin_ips')))) {
+            return back()->withErrors(['admin_ips' => __('Diese Regeln würden dich selbst aussperren.')]);
+        }
+        $this->settings->set('registration', $request->boolean('registration') ? '1' : '0');
+        $this->settings->set('security.blocked_ips', $data['blocked_ips'] ?? null);
+        $this->settings->set('security.admin_ips', $data['admin_ips'] ?? null);
+        $this->settings->set('backup.keep_days', (string) $data['backup_keep_days']);
+        $this->settings->set('backup.schedule', $data['backup_schedule']);
+        $this->audit('admin.settings', [], 'security');
+
+        return $this->ok('Gespeichert.');
+    }
+
+    public function saveTemplate(Request $request)
+    {
+        $data = $request->validate([
+            'event' => ['required', Rule::in(array_keys(config('platform.events')))], 'locale' => ['required', Rule::in(array_keys(config('platform.locales')))],
+            'title' => 'required|string|max:200', 'body' => 'required|string|max:1000',
+        ]);
+        NoticeTemplate::updateOrCreate(['event' => $data['event'], 'locale' => $data['locale']], $data);
+
+        return $this->ok('Gespeichert.');
+    }
+
+    public function logs(Request $request)
+    {
+        $query = LogEntry::with('user')
+            ->when($request->query('channel'), fn ($q, $v) => $q->where('channel', $v))
+            ->when($request->query('q'), fn ($q, $v) => $q->where(fn ($w) => $w->where('action', 'like', "%$v%")->orWhere('context', 'like', "%$v%")))
+            ->latest('id');
+        if ($request->query('export') === 'csv') {
+            return response()->streamDownload(function () use ($query) {
+                $out = fopen('php://output', 'w');
+                fputcsv($out, ['time', 'channel', 'action', 'user', 'ip', 'context'], ';', '"', '');
+                foreach ($query->limit(50000)->get() as $row) {
+                    $context = (string) json_encode($row->context);
+                    fputcsv($out, [$row->created_at, $row->channel, $row->action, $row->user_id, $row->ip, $context], ';', '"', '');
+                }
+            }, 'logs.csv', ['Content-Type' => 'text/csv']);
+        }
+
+        return view('admin.logs', ['logs' => $query->paginate(50)->withQueryString(), 'channels' => Audit::CHANNELS]);
+    }
+
+    public function backups()
+    {
+        return view('admin.backups', ['backups' => Backup::latest('id')->get()]);
+    }
+
+    public function createBackup(Backups $backups)
+    {
+        $backup = $backups->create();
+        $this->audit('backup.created', ['status' => $backup->status], 'system');
+
+        return $backup->status === 'complete' ? $this->ok('Backup erstellt.') : back()->withErrors(['backup' => $backup->error]);
+    }
+
+    public function backupAction(Request $request, Backup $backup, Backups $backups)
+    {
+        $action = $request->validate(['action' => 'required|in:verify,restore,delete,download'])['action'];
+        if ($action === 'download') {
+            abort_unless(is_file($backups->path($backup)), 404);
+            $this->audit('backup.downloaded', ['file' => $backup->file], 'security');
+
+            return response()->download($backups->path($backup));
+        }
+        if ($action === 'verify') {
+            return $backups->verify($backup) ? $this->ok('Prüfsumme stimmt.') : back()->withErrors(['backup' => __('Das Backup ist beschädigt oder fehlt.')]);
+        }
+        if ($action === 'delete') {
+            @unlink($backups->path($backup));
+            $backup->delete();
+
+            return $this->ok('Gelöscht.');
+        }
+        abort_unless($request->input('confirm') === 'RESTORE', 422, __('Bitte RESTORE eintippen.'));
+        try {
+            \Illuminate\Support\Facades\Artisan::call('down', ['--retry' => 30]);
+            $backups->restore($backup);
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->withErrors(['backup' => __('Wiederherstellung fehlgeschlagen, die Daten wurden nicht verändert: :e', ['e' => $e->getMessage()])]);
+        } finally {
+            \Illuminate\Support\Facades\Artisan::call('up');
+        }
+        $this->audit('backup.restored', ['file' => $backup->file], 'system');
+
+        return $this->ok('Wiederhergestellt.');
+    }
+
+    public function moderation()
+    {
+        return view('admin.moderation', [
+            'reports' => Report::with('profile')->orderByRaw("case status when 'escalated' then 0 when 'open' then 1 else 2 end")->orderByDesc('level')->latest('id')->paginate(30),
+            'actions' => ModerationAction::with('profile', 'moderator', 'target')->latest('id')->limit(40)->get(),
+            'rules' => ModerationRule::all(),
+        ]);
+    }
+
+    public function moderate(Request $request, Report $report, Moderation $moderation)
+    {
+        $data = $request->validate(['action' => ['required', Rule::in(Moderation::ACTIONS)], 'note' => 'nullable|string|max:2000', 'days' => 'nullable|integer|min:1|max:365']);
+        $moderation->act($data['action'], $request->user(), $report->profile, $report, $data['note'] ?? null, $data['days'] ?? null);
+
+        return $this->ok('Gespeichert.');
+    }
+
+    public function revert(ModerationAction $action, Moderation $moderation)
+    {
+        abort_if($action->reverted_at, 422);
+        $moderation->revert($action);
+
+        return $this->ok('Massnahme aufgehoben.');
+    }
+
+    public function storeRule(Request $request)
+    {
+        ModerationRule::create($request->validate(['term' => 'required|string|min:3|max:190', 'action' => 'required|in:flag,block']));
+
+        return $this->ok('Gespeichert.');
+    }
+
+    public function deleteRule(ModerationRule $rule)
+    {
+        $rule->delete();
+
+        return $this->ok('Gelöscht.');
+    }
+
+    public function verifyProfile(int $profile)
+    {
+        $profile = Profile::findOrFail($profile);
+        $profile->update(['verified_at' => $profile->verified_at ? null : now()]);
+        $this->audit('profile.verification', ['profile' => $profile->id]);
+
+        return $this->ok('Gespeichert.');
+    }
+
+    public function updates()
+    {
+        return view('admin.updates', [
+            'history' => UpdateRecord::latest('id')->get(),
+            'channel' => $this->settings->get('update.channel', 'stable'),
+            'available' => json_decode($this->settings->get('update.available', 'null'), true),
+            'configured' => (bool) config('platform.update_public_key'),
+            'changelog' => Str::markdown((string) @file_get_contents(base_path('CHANGELOG.md')), ['html_input' => 'strip']),
+        ]);
+    }
+
+    public function update(Request $request, Updater $updater)
+    {
+        $data = $request->validate(['channel' => 'required|in:stable,beta,staging', 'package' => 'nullable|file|mimes:zip|max:204800']);
+        $this->settings->set('update.channel', $data['channel']);
+        if (! $request->hasFile('package')) {
+            return $this->ok('Gespeichert.');
+        }
+        try {
+            $record = $updater->install($request->file('package')->getRealPath(), $data['channel']);
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->withErrors(['package' => $e->getMessage()]);
+        }
+        $this->audit('update.'.$record->status, ['to' => $record->to_version], 'system');
+
+        return $record->status === 'installed' ? $this->ok('Update installiert.') : back()->withErrors(['package' => __('Update fehlgeschlagen und zurückgerollt.')]);
+    }
+
+    public function plugins()
+    {
+        return view('admin.plugins', ['plugins' => Plugin::latest('id')->get()]);
+    }
+
+    public function reviewPlugin(Request $request, Plugin $plugin)
+    {
+        $plugin->update($request->validate(['status' => 'required|in:approved,rejected,review']));
+        $this->audit('plugin.review', ['slug' => $plugin->slug, 'status' => $plugin->status], 'security');
+
+        return $this->ok('Gespeichert.');
+    }
+}

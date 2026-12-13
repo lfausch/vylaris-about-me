@@ -1,0 +1,266 @@
+<?php
+
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AdminController as Admin;
+use App\Http\Controllers\AnalyticsController as Stats;
+use App\Http\Controllers\AuthController as Auth;
+use App\Http\Controllers\BillingController as Billing;
+use App\Http\Controllers\ContentController as Content;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeveloperController as Developer;
+use App\Http\Controllers\InstallController;
+use App\Http\Controllers\IntegrationController as Integration;
+use App\Http\Controllers\LibraryController as Library;
+use App\Http\Controllers\OrganizationController as Org;
+use App\Http\Controllers\ProfileController as Profiles;
+use App\Http\Controllers\PublicController as Visitor;
+use App\Http\Controllers\ResellerController as Reseller;
+use App\Http\Controllers\SiteController as Site;
+use Illuminate\Support\Facades\Route;
+use Laragear\WebAuthn\Http\Requests\AssertedRequest;
+use Laragear\WebAuthn\Http\Requests\AssertionRequest;
+use Laragear\WebAuthn\Http\Requests\AttestationRequest;
+use Laragear\WebAuthn\Http\Requests\AttestedRequest;
+
+Route::get('install', [InstallController::class, 'show']);
+Route::post('install', [InstallController::class, 'store'])->middleware('throttle:10,1');
+
+Route::get('/', [Visitor::class, 'home']);
+Route::get('sitemap.xml', [Site::class, 'sitemap']);
+Route::get('robots.txt', [Site::class, 'robots']);
+Route::get('status', [DashboardController::class, 'status']);
+Route::get('legal/{doc}', [DashboardController::class, 'legal'])->whereIn('doc', ['imprint', 'privacy', 'terms']);
+Route::get('media/{uuid}', [Visitor::class, 'media'])->whereUuid('uuid')->name('media.show');
+Route::get('developers', [Developer::class, 'index'])->name('developers');
+Route::post('payments/webhook/{provider}', [Billing::class, 'webhook'])->name('payments.webhook');
+
+Route::get('site/{org}/{path?}', [Site::class, 'show'])->where('path', '[A-Za-z0-9\-\/]*')->name('site');
+
+Route::middleware('guest')->group(function () {
+    Route::get('login', [Auth::class, 'showLogin'])->name('login');
+    Route::post('login', [Auth::class, 'login'])->middleware('throttle:login');
+    Route::get('two-factor', [Auth::class, 'showTwoFactor'])->name('two-factor');
+    Route::post('two-factor', [Auth::class, 'twoFactor'])->middleware('throttle:6,1');
+    Route::get('register', [Auth::class, 'showRegister'])->name('register');
+    Route::post('register', [Auth::class, 'register'])->middleware('throttle:6,1');
+    Route::view('password/forgot', 'auth.forgot')->name('password.request');
+    Route::post('password/forgot', [Auth::class, 'sendReset'])->middleware('throttle:4,1')->name('password.email');
+    Route::get('password/reset/{token}', fn (string $token) => view('auth.reset', ['token' => $token]))->name('password.reset');
+    Route::post('password/reset', [Auth::class, 'reset'])->middleware('throttle:6,1')->name('password.update');
+    Route::post('webauthn/login/options', fn (AssertionRequest $r) => $r->toVerify($r->validate(['email' => 'sometimes|email'])))->middleware('throttle:20,1');
+    // A passkey with user verification is already two factors.
+    Route::post('webauthn/login', function (AssertedRequest $r) {
+        $user = $r->login();
+
+        return response()->noContent($user && ! $user->suspended_at ? 204 : 422);
+    })->middleware('throttle:10,1');
+});
+
+Route::get('auth/{provider}', [Auth::class, 'redirectSocial'])->name('social');
+Route::get('auth/{provider}/callback', [Auth::class, 'callback'])->name('social.callback');
+Route::get('invite/{token}', [Org::class, 'showInvitation'])->name('invite.show');
+
+Route::middleware('auth')->group(function () {
+    Route::post('logout', [Auth::class, 'logout'])->name('logout');
+    Route::view('email/verify', 'auth.verify')->name('verification.notice');
+    Route::get('email/verify/{id}/{hash}', [Auth::class, 'verify'])->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::post('email/resend', [Auth::class, 'resend'])->middleware('throttle:4,1');
+    Route::post('invite/{token}', [Org::class, 'accept']);
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('account', [AccountController::class, 'show'])->name('account');
+    Route::put('account', [AccountController::class, 'update']);
+    Route::put('account/password', [AccountController::class, 'password'])->middleware('throttle:6,1');
+    Route::post('account/sessions', [AccountController::class, 'logoutOthers'])->middleware('throttle:6,1');
+    Route::post('account/2fa', [AccountController::class, 'totpStart']);
+    Route::post('account/2fa/confirm', [AccountController::class, 'totpConfirm'])->middleware('throttle:6,1');
+    Route::delete('account/2fa', [AccountController::class, 'totpDisable'])->middleware('throttle:6,1');
+    Route::delete('account/passkeys/{id}', [AccountController::class, 'deletePasskey']);
+    Route::post('webauthn/register/options', fn (AttestationRequest $r) => $r->secureRegistration()->userless()->toCreate());
+    Route::post('webauthn/register', function (AttestedRequest $r) {
+        $r->save();
+
+        return response()->noContent();
+    });
+    Route::get('account/export', [AccountController::class, 'export']);
+    Route::delete('account', [AccountController::class, 'destroy'])->middleware('throttle:6,1');
+    Route::get('notifications', [AccountController::class, 'notices'])->name('notices');
+    Route::post('notifications/read', [AccountController::class, 'readNotices']);
+    Route::get('notifications/unread', [AccountController::class, 'unread']);
+    Route::put('notifications/preferences', [AccountController::class, 'preferences']);
+
+    Route::post('organizations', [Org::class, 'store'])->middleware('throttle:10,1');
+    Route::post('organizations/{id}/switch', [Org::class, 'switch']);
+
+    Route::controller(Profiles::class)->prefix('profiles')->group(function () {
+        Route::middleware('perm:profiles.view')->group(function () {
+            Route::get('/', 'index')->name('profiles.index');
+        });
+        Route::middleware('perm:profiles.edit')->group(function () {
+            Route::post('/', 'store');
+            Route::get('{profile}/edit', 'edit')->name('profiles.edit');
+            Route::get('{profile}/preview', 'preview');
+            Route::put('{profile}/draft', 'draft');
+            Route::put('{profile}', 'settings');
+            Route::post('{profile}/versions/{version}', 'restore');
+            Route::post('{profile}/template', 'saveTemplate');
+            Route::delete('{profile}', 'destroy');
+        });
+        Route::middleware('perm:profiles.publish')->group(function () {
+            Route::post('{profile}/publish', 'publish');
+            Route::delete('{profile}/publish', 'unpublish');
+        });
+    });
+
+    Route::controller(Library::class)->group(function () {
+        Route::middleware('perm:media.manage')->group(function () {
+            Route::get('library', 'media')->name('media.index');
+            Route::post('library', 'upload');
+            Route::put('library/{media}', 'updateMedia');
+            Route::post('library/{media}/replace', 'replaceMedia');
+            Route::delete('library/{id}', 'deleteMedia');
+            Route::post('library/{id}/restore', 'restoreMedia');
+        });
+        Route::middleware('perm:profiles.edit')->group(function () {
+            Route::get('themes', 'themes')->name('themes');
+            Route::post('themes', 'storeTheme');
+            Route::put('themes/{theme}', 'updateTheme');
+            Route::post('themes/{theme}/duplicate', 'duplicateTheme');
+            Route::delete('themes/{theme}', 'deleteTheme');
+        });
+        Route::middleware('perm:domains.manage')->group(function () {
+            Route::get('domains', 'domains')->name('domains');
+            Route::post('domains', 'storeDomain');
+            Route::put('domains/{domain}', 'updateDomain');
+            Route::post('domains/{domain}/verify', 'verifyDomain')->middleware('throttle:10,1');
+            Route::delete('domains/{domain}', 'deleteDomain');
+        });
+    });
+
+    Route::controller(Content::class)->prefix('content')->middleware('perm:content.manage')->group(function () {
+        Route::get('/', 'index')->name('content.index');
+        Route::get('create', 'form')->name('content.create');
+        Route::post('/', 'save');
+        Route::post('navigation', 'storeNavigation');
+        Route::delete('navigation/{item}', 'deleteNavigation');
+        Route::post('redirects', 'storeRedirect');
+        Route::delete('redirects/{redirect}', 'deleteRedirect');
+        Route::get('{page}', 'form')->name('content.edit');
+        Route::put('{page}', 'save');
+        Route::get('{page}/preview', 'preview');
+        Route::post('{page}/versions/{version}', 'restore');
+        Route::delete('{page}', 'destroy');
+    });
+
+    Route::controller(Stats::class)->middleware('perm:analytics.view')->group(function () {
+        Route::get('analytics', 'index')->name('analytics');
+        Route::get('analytics/live', 'live');
+        Route::get('analytics/export/{format}', 'export');
+        Route::post('analytics/goals', 'storeGoal');
+        Route::delete('analytics/goals/{goal}', 'deleteGoal');
+    });
+    Route::get('inbox', [Stats::class, 'inbox'])->middleware('perm:profiles.edit')->name('inbox');
+    Route::delete('inbox/{submission}', [Stats::class, 'deleteSubmission'])->middleware('perm:profiles.edit');
+
+    Route::controller(Org::class)->prefix('organization')->group(function () {
+        Route::get('/', 'show')->name('organization')->middleware('perm:members.manage');
+        Route::put('/', 'update')->middleware('perm:settings.manage');
+        Route::delete('/', 'destroy')->middleware('perm:billing.manage');
+        Route::post('domain/verify', 'verifyDomain')->middleware('perm:settings.manage');
+        Route::middleware('perm:members.manage')->group(function () {
+            Route::post('invitations', 'invite')->middleware('throttle:20,1');
+            Route::delete('invitations/{invitation}', 'revoke');
+            Route::put('members/{membership}', 'updateMember');
+            Route::delete('members/{membership}', 'removeMember');
+        });
+        Route::post('roles', 'storeRole')->middleware('perm:roles.manage');
+        Route::delete('roles/{role}', 'deleteRole')->middleware('perm:roles.manage');
+    });
+
+    Route::controller(Billing::class)->prefix('billing')->middleware('perm:billing.manage')->group(function () {
+        Route::get('/', 'index')->name('billing');
+        Route::post('subscribe', 'subscribe');
+        Route::delete('subscriptions/{subscription}', 'cancel');
+        Route::get('invoices/{invoice}', 'invoice');
+    });
+
+    Route::controller(Reseller::class)->prefix('reseller')->middleware('perm:billing.manage')->group(function () {
+        Route::get('/', 'index')->name('reseller');
+        Route::post('customers', 'storeCustomer');
+        Route::put('customers/{customer}', 'updateCustomer');
+        Route::post('invoices/{invoice}/paid', 'markPaid');
+        Route::post('plans', 'storePlan');
+        Route::post('branding', 'branding');
+    });
+
+    Route::controller(Integration::class)->middleware('perm:integrations.manage')->group(function () {
+        Route::get('integrations', 'index')->name('integrations');
+        Route::post('integrations/keys', 'createToken');
+        Route::post('integrations/keys/{id}/rotate', 'rotateToken');
+        Route::delete('integrations/keys/{id}', 'revokeToken');
+        Route::post('integrations/webhooks', 'storeWebhook');
+        Route::delete('integrations/webhooks/{webhook}', 'deleteWebhook');
+        Route::post('integrations/webhooks/{webhook}/deliveries/{delivery}', 'redeliver');
+        Route::post('integrations/plugins/{plugin}', 'installPlugin');
+        Route::put('integrations/installations/{installation}', 'configurePlugin');
+        Route::delete('integrations/installations/{installation}', 'uninstallPlugin');
+        Route::get('automations', 'automations')->name('automations');
+        Route::post('automations', 'saveAutomation');
+        Route::put('automations/{automation}', 'saveAutomation');
+        Route::post('automations/{automation}/test', 'testAutomation')->middleware('throttle:10,1');
+        Route::delete('automations/{automation}', 'deleteAutomation');
+    });
+
+    Route::post('developers/join', [Developer::class, 'join']);
+    Route::post('developers/plugins', [Developer::class, 'submit']);
+
+    Route::controller(Admin::class)->prefix('admin')->middleware('super')->group(function () {
+        Route::get('/', 'index')->name('admin');
+        Route::get('users', 'users');
+        Route::put('users/{user}', 'updateUser');
+        Route::get('organizations', 'organizations');
+        Route::put('organizations/{organization}', 'updateOrganization');
+        Route::get('plans', 'plans');
+        Route::post('plans', 'savePlan');
+        Route::put('plans/{plan}', 'savePlan');
+        Route::get('billing', 'billing');
+        Route::put('billing/{invoice}', 'invoiceAction');
+        Route::get('licenses', 'licenses');
+        Route::post('licenses/activate', 'activateLicense');
+        Route::post('licenses/issue', 'issueLicense');
+        Route::delete('licenses/{license}', 'revokeLicense');
+        Route::get('settings', 'settings');
+        Route::post('branding', 'saveBranding');
+        Route::post('settings', 'saveSettings');
+        Route::post('templates', 'saveTemplate');
+        Route::get('logs', 'logs');
+        Route::get('backups', 'backups');
+        Route::post('backups', 'createBackup');
+        Route::post('backups/{backup}', 'backupAction');
+        Route::get('moderation', 'moderation');
+        Route::post('moderation/reports/{report}', 'moderate');
+        Route::post('moderation/actions/{action}/revert', 'revert');
+        Route::post('moderation/rules', 'storeRule');
+        Route::delete('moderation/rules/{rule}', 'deleteRule');
+        Route::post('profiles/{profile}/verify', 'verifyProfile');
+        Route::get('updates', 'updates');
+        Route::post('updates', 'update');
+        Route::get('plugins', 'plugins');
+        Route::put('plugins/{plugin}', 'reviewPlugin');
+    });
+});
+
+// Public profile routes come last: the slug is the catch all.
+Route::where(['slug' => '[a-z0-9][a-z0-9-]*'])->group(function () {
+    Route::get('r/{slug}/{uid}/{index}', [Visitor::class, 'click'])->whereNumber('index')->name('click');
+    Route::post('e/{slug}', [Visitor::class, 'beacon'])->middleware('throttle:beacon');
+    Route::get('{slug}', [Visitor::class, 'show'])->name('profile.public');
+    Route::post('{slug}/unlock', [Visitor::class, 'unlock'])->middleware('throttle:login');
+    Route::post('{slug}/send/{uid}', [Visitor::class, 'submit'])->middleware('throttle:forms');
+    Route::post('{slug}/vote/{uid}', [Visitor::class, 'vote'])->middleware('throttle:forms');
+    Route::get('{slug}/vcard/{uid}', [Visitor::class, 'vcard']);
+    Route::match(['get', 'post'], '{slug}/report', [Visitor::class, 'report'])->middleware('throttle:forms');
+});

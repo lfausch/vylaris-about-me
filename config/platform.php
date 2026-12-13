@@ -1,0 +1,113 @@
+<?php
+
+return [
+    'setup_token' => env('SETUP_TOKEN'),
+    'db_preset' => (bool) env('DB_PRESET'),
+    'queue_worker' => (bool) env('QUEUE_WORKER'),
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+    'clamav' => env('CLAMAV_BIN'),
+
+    'version' => trim((string) @file_get_contents(__DIR__.'/../VERSION')) ?: '0.0.0',
+    'installed_marker' => storage_path('app/installed'),
+    'require_verification' => (bool) env('REQUIRE_EMAIL_VERIFICATION', true),
+    'locales' => ['de' => 'Deutsch', 'en' => 'English'],
+
+    // self-hosted | saas
+    'mode' => env('PLATFORM_MODE', 'saas'),
+    'license_public_key' => env('LICENSE_PUBLIC_KEY'),
+    'license_private_key' => env('LICENSE_PRIVATE_KEY'), // only on the vendor's licence server
+    'license_server' => env('LICENSE_SERVER'),
+    'license_grace_days' => 14,
+    'update_public_key' => env('UPDATE_PUBLIC_KEY'),
+    'update_feed' => env('UPDATE_FEED'),
+
+    'sso' => [
+        'issuer' => env('OIDC_ISSUER'),
+        'client_id' => env('OIDC_CLIENT_ID'),
+        'client_secret' => env('OIDC_CLIENT_SECRET'),
+        'label' => env('OIDC_LABEL', 'SSO'),
+    ],
+
+    'branding' => [
+        'name' => 'Vylaris About Me',
+        'primary' => '#22d3ee',
+        'secondary' => '#0e7490',
+        'accent' => '#5eead4',
+        'font' => 'sans',
+        'footer' => '',
+        'support_email' => '',
+        'support_url' => '',
+        'imprint' => '',
+        'privacy' => '',
+        'terms' => '',
+        'logo' => '',
+        'favicon' => '',
+        'default_theme' => '',
+        'mail_from_name' => '',
+    ],
+
+    'permissions' => [
+        'profiles.view' => 'Profile ansehen',
+        'profiles.edit' => 'Profile bearbeiten',
+        'profiles.publish' => 'Profile veröffentlichen',
+        'media.manage' => 'Medien verwalten',
+        'content.manage' => 'Inhalte verwalten',
+        'analytics.view' => 'Analytics ansehen',
+        'members.manage' => 'Mitglieder verwalten',
+        'roles.manage' => 'Rollen verwalten',
+        'billing.manage' => 'Abrechnung verwalten',
+        'domains.manage' => 'Domains verwalten',
+        'integrations.manage' => 'Integrationen verwalten',
+        'settings.manage' => 'Einstellungen verwalten',
+    ],
+
+    'system_roles' => [
+        'owner' => ['name' => 'Inhaber', 'permissions' => ['*']],
+        'admin' => ['name' => 'Administrator', 'permissions' => [
+            'profiles.view', 'profiles.edit', 'profiles.publish', 'media.manage', 'content.manage', 'analytics.view',
+            'members.manage', 'roles.manage', 'domains.manage', 'integrations.manage', 'settings.manage',
+        ]],
+        'editor' => ['name' => 'Redakteur', 'permissions' => [
+            'profiles.view', 'profiles.edit', 'profiles.publish', 'media.manage', 'content.manage', 'analytics.view',
+        ]],
+        'viewer' => ['name' => 'Betrachter', 'permissions' => ['profiles.view', 'analytics.view']],
+    ],
+
+    // null = unlimited
+    'limits' => [
+        'profiles' => 'Anzahl Profile',
+        'members' => 'Anzahl Mitglieder',
+        'storage_mb' => 'Speicherplatz (MB)',
+        'domains' => 'Eigene Domains',
+        'analytics_days' => 'Analytics-Historie (Tage)',
+    ],
+    'features' => [
+        'custom_html' => 'Eigenes HTML/CSS',
+        'api' => 'API-Zugriff',
+        'integrations' => 'Webhooks, Plugins und Automationen',
+        'organizations' => 'Unterorganisationen und eigene Rollen',
+        'remove_branding' => 'Plattform-Hinweis ausblenden',
+    ],
+
+    'events' => [
+        'profile.published' => 'Profil veröffentlicht',
+        'form.submitted' => 'Kontaktanfrage erhalten',
+        'booking.requested' => 'Buchungsanfrage erhalten',
+        'member.joined' => 'Mitglied beigetreten',
+        'domain.verified' => 'Domain verifiziert',
+        'payment.succeeded' => 'Zahlung eingegangen',
+        'report.created' => 'Profil gemeldet',
+    ],
+
+    'reserved_slugs' => [
+        'admin', 'api', 'app', 'login', 'logout', 'register', 'install', 'dashboard', 'media', 'r', 'm', 'p', 'e', 'pages',
+        'blog', 'site', 'status', 'up', 'developers', 'build', 'storage', 'password', 'email', 'invite', 'two-factor',
+        'auth', 'webauthn', 'billing', 'legal', 'sitemap', 'robots', 'help', 'support', 'www',
+    ],
+
+    'kinds' => [
+        'personal' => 'Visitenkarte', 'creator' => 'Creator-Profil', 'business' => 'Unternehmensprofil',
+        'club' => 'Vereinsprofil', 'product' => 'Produktseite', 'event' => 'Eventseite',
+        'portfolio' => 'Portfolio', 'landing' => 'Landingpage', 'site' => 'Mini-Website',
+    ],
+];
