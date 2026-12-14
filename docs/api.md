@@ -24,8 +24,6 @@ Listen kennen `page`, `per_page` (max. 100) und `sort` (mit `-` absteigend).
 | `DELETE /profiles/{id}` | profiles:write | |
 | `GET /analytics` | analytics:read | `from`, `to`, `profile_id` |
 | `POST /events` | events:write | `profile_id`, `name`, `type` (`custom`, `conversion`) |
-| `GET /pages` | pages:read | `type`, `status`, `locale` |
-| `POST /pages` | pages:write | `title`, `body`, `type`, `status`, `locale`, `slug` |
 | `GET /media` | media:read | `mime`, `folder` |
 | `POST /media` | media:write | `file` (multipart) |
 

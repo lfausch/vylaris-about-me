@@ -27,6 +27,18 @@ Kann keine E-Mail zugestellt werden, zeigt die Oberfläche den Einladungslink ei
 
 In den ersten beiden Fällen wirken Änderungen an Firmen-Links und Design sofort auf allen Seiten.
 
+## Anmeldung und eigene Domain
+
+Jede Firma und jeder Verein hat eine eigene Anmeldeseite unter `/{firma}/login`; die Verwaltung liegt unter `/{firma}/verwaltung`.
+
+Auf Wunsch läuft beides auf einer eigenen Domain, zum Beispiel `team.firma.ch`:
+
+1. Unter «Domains» die Domain erfassen, als Ziel «Anmeldung und Verwaltung» wählen und per DNS-Eintrag bestätigen.
+2. Die Domain per CNAME oder A-Record auf die Plattform zeigen lassen.
+3. Der Betreiber nimmt die Domain zusätzlich im Reverse Proxy auf (Nginx Proxy Manager: beim Proxy Host als weiteren Domain-Namen, mit Zertifikat).
+
+Auf einer eigenen Domain meldet man sich nur mit E-Mail und Passwort an (kein SSO, keine Passkeys, keine Anmeldung über GitHub oder Google).
+
 ## Freischaltung
 
 Neue Firmenseiten sind erst öffentlich, wenn die Domain per DNS-Eintrag bestätigt ist oder ein Super-Admin sie unter «Plattform → Organisationen» freischaltet. Unter «Plattform → Einstellungen» lässt sich stattdessen «Sofort öffentlich» wählen.

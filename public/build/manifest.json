@@ -20,7 +20,7 @@
     "src": "../../home/claude/vam-base/node_modules/boxicons/fonts/boxicons.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app--I6aPdDD.css",
+    "file": "assets/app-CQgUN2Zf.css",
     "name": "app",
     "names": [
       "app.css"
@@ -36,7 +36,7 @@
     ]
   },
   "resources/css/public.css": {
-    "file": "assets/public-CxO6mpWD.css",
+    "file": "assets/public-BZWtk5pw.css",
     "name": "public",
     "names": [
       "public.css"
@@ -52,13 +52,13 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-CapZsnit.js",
+    "file": "assets/app-D-xeTr25.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true
   },
   "resources/js/public.js": {
-    "file": "assets/public-C6iLAxRB.js",
+    "file": "assets/public-CSbguDcj.js",
     "name": "public",
     "src": "resources/js/public.js",
     "isEntry": true

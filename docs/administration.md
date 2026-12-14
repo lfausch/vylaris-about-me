@@ -29,4 +29,6 @@ Ein Anbieter erscheint, sobald seine Schlüssel in `.env` stehen. Webhook-Adress
 
 ## Anmeldung mit externen Diensten
 
-GitHub und Google über `*_CLIENT_ID`/`*_CLIENT_SECRET`, Rückruf `/auth/{anbieter}/callback`. Enterprise-SSO über OpenID Connect (`OIDC_*`), Rückruf `/auth/sso/callback`. SAML wird nicht unterstützt.
+GitHub und Google über `*_CLIENT_ID`/`*_CLIENT_SECRET`, Rückruf `/auth/{anbieter}/callback`. Enterprise-SSO über OpenID Connect, Rückruf `/auth/sso/callback`. Am einfachsten richtet man es unter «Plattform → Einstellungen → Anmeldung und Zahlung» ein: Anbieter wählen (Microsoft Entra ID, Google Workspace, Keycloak, authentik, Okta, andere), Rückruf-Adresse beim Anbieter eintragen, Angaben übernehmen, Verbindung testen, speichern. SAML wird nicht unterstützt.
+
+Neue Verknüpfungen brauchen eine bestätigte E-Mail-Adresse. Microsoft Entra ID liefert diese Angabe nicht; dafür gibt es `OIDC_TRUST_EMAIL` («E-Mail-Adressen des Anbieters gelten als bestätigt»). Nur für ein selbst verwaltetes Verzeichnis einschalten, denn wer dort Adressen vergibt, kann sich damit anmelden. Konten der Plattform-Administration sind davon ausgenommen.

@@ -209,7 +209,7 @@ class Navigation
                 $selfHosted || config('platform.license_private_key') ? ['admin/licenses', 'bx-key', 'Lizenzen'] : null,
             ],
             'Einstellungen' => [
-                ['admin/themes', 'bx-palette', 'Themes'], ['admin/settings', 'bx-palette', 'Aussehen'],
+                ['admin/themes', 'bx-brush', 'Themes'], ['admin/settings', 'bx-palette', 'Aussehen'],
                 ['admin/settings/legal', 'bx-file', 'Rechtstexte'],
                 ['admin/settings/access', 'bx-shield', 'Zugang und Backups'],
                 ['admin/settings/mail', 'bx-envelope', 'E-Mail'],

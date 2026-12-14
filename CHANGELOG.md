@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## 1.8.0
+
+- Neue Seite «Design»: Themes wählen und anpassen (Schrift, Knöpfe, Karten, Ecken, Kacheln, Hintergrundbild, Effekte). Einzelne Themes sind bezahlten Tarifen vorbehalten. Themes selbst pflegt nur noch die Plattform-Verwaltung.
+- Seiten-Editor neu aufgebaut, mit Live-Vorschau, Sortieren per Ziehen und Rückgängig beim Löschen. Frei positionierte Layouts lassen sich nicht mehr bearbeiten, nur noch auf eine Liste umstellen.
+- Firmen und Vereine melden sich unter `/{firma}/login` an und verwalten unter `/{firma}/verwaltung`, auf Wunsch auf der eigenen Domain.
+- SSO-Einrichtung als Assistent mit Anbieterwahl und Verbindungstest.
+- E-Mail-Signatur neu: drei Varianten, Foto, Kopie als HTML, Anleitung.
+- Domains gibt es nur noch für Unternehmen und Vereine; «Tarif und Rechnungen» liegt unter «Mein Konto».
+- Entfernt: das Modul «Inhalte» (Website und Blog) samt API-Endpunkten `/pages`. Vorhandene Daten bleiben in der Datenbank.
+
 ## 1.7.0
 
 - Die Werte aus der `.env` lassen sich in der Plattform-Verwaltung ändern: E-Mail, Zahlungsanbieter, Anmeldedienste und Server-Einstellungen. Geheimnisse werden verschlüsselt gespeichert, zum Speichern braucht es das Passwort.
