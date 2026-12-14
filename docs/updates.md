@@ -5,7 +5,7 @@ Die Plattform sucht neue Versionen in den [GitHub-Releases](https://github.com/l
 - Geprüft wird einmal täglich ab 03:00 Uhr (Cron), ausserdem beim Öffnen der Seite und mit «Jetzt suchen».
 - Automatisches Installieren ist eingeschaltet und dort abschaltbar.
 - Installiert wird nur ein Paket mit gültiger Signatur. Vorher entsteht ein Backup; schlägt etwas fehl, werden Code und Datenbank zurückgerollt. Eine fehlgeschlagene Version wird nicht von selbst erneut versucht.
-- Der Kanal «Stable» ignoriert Vorabversionen.
+- Der Kanal «Stable» ignoriert Vorabversionen. «Beta» und «Staging» verhalten sich gleich und erhalten auch Vorabversionen. Die Kanäle sind keine Git-Branches: veröffentlicht wird immer von `main`, eine Vorabversion entsteht mit dem Haken «Vorabversion» im Workflow (Version zum Beispiel `1.5.0-beta.1`).
 
 ## Einmalige Einrichtung: der Signierschlüssel
 
@@ -24,7 +24,7 @@ Geht der Schlüssel verloren, nehmen bestehende Installationen keine Updates meh
 1. `VERSION` erhöhen und in `CHANGELOG.md` einen Abschnitt `## <Version>` schreiben, beides nach `main` pushen.
 2. GitHub: «Actions > Release > Run workflow». Mit «Testlauf» wird nur gebaut, nichts veröffentlicht.
 
-Der Workflow prüft Version, Changelog und Secret, führt die komplette CI aus, baut die ZIP, signiert sie und legt das Release `v<Version>` mit ZIP und Prüfsumme an.
+Der Workflow prüft Version, Changelog und Secret, führt ein paar Smoke-Tests aus (Installer, alle Seiten, Updater), baut die ZIP, signiert sie und legt das Release `v<Version>` mit ZIP und Prüfsumme an.
 
 ## Erstinstallation
 

@@ -43,12 +43,22 @@ jobs:
             fail "v$version ist schon veröffentlicht. Zuerst VERSION und CHANGELOG.md erhöhen."
           fi
 
-  test:
+  # Only a quick check: the full tests and the Docker installation already run on every push (CI).
+  smoke:
     needs: check
-    uses: ./.github/workflows/ci.yml
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, intl, zip, sodium, pdo_sqlite
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: php artisan test --filter='InstallTest|PagesRenderTest|UpdateTest'
 
   release:
-    needs: test
+    needs: smoke
     runs-on: ubuntu-latest
     permissions:
       contents: write
