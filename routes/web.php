@@ -156,6 +156,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('{profile}/edit', 'edit')->name('profiles.edit');
             Route::get('{profile}/preview', 'preview');
             Route::put('{profile}/draft', 'draft');
+
+            Route::post('{profile}/upload', 'upload');
             Route::put('{profile}', 'settings');
             Route::post('{profile}/versions/{version}', 'restore');
             Route::post('{profile}/template', 'saveTemplate');

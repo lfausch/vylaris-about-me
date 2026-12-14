@@ -6,20 +6,45 @@ const csrf = () => document.querySelector('meta[name=csrf-token]')?.content;
 const uid = () => Math.random().toString(36).slice(2, 12).padEnd(10, '0');
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
+// Which fields of a block are shown right away; the rest sits behind "more".
+const MAIN_FIELDS = {
+    header: ['avatar', 'display_name', 'name', 'description'],
+    links: ['items'],
+    social: ['items'],
+    media: ['items', 'embed', 'layout'],
+    text: ['heading', 'body', 'align'],
+    contact: ['title', 'email', 'phone', 'form'],
+    business: ['company', 'about', 'hours', 'services'],
+    commerce: ['products', 'donation_url'],
+    widget: ['mode', 'title'],
+};
+const WIDGET_FIELD = { countdown: 'target', calendar: 'events', poll: 'options', faq: 'faq' };
+const MAIN_ROW_FIELDS = { links: ['title', 'url'], social: ['url'] };
+const ICONS = ['bx-globe', 'bx-link', 'bx-envelope', 'bx-phone', 'bx-map', 'bx-calendar', 'bx-shopping-bag', 'bx-store', 'bx-heart', 'bx-star',
+    'bx-camera', 'bx-music', 'bx-video', 'bx-microphone', 'bx-book', 'bx-briefcase', 'bx-code-alt', 'bx-file', 'bx-download', 'bx-coffee', 'bx-gift',
+    'bxl-instagram', 'bxl-youtube', 'bxl-tiktok', 'bxl-linkedin', 'bxl-github', 'bxl-facebook', 'bxl-spotify', 'bxl-whatsapp', 'bxl-twitch', 'bxl-discord-alt'];
+
+const NAMES = { github: 'GitHub', youtube: 'YouTube', linkedin: 'LinkedIn', tiktok: 'TikTok', whatsapp: 'WhatsApp', 'discord-alt': 'Discord' };
+const host = (url) => { try { return new URL(url.includes('://') ? url : `https://${url}`).hostname.replace(/^www\./, ''); } catch { return ''; } };
+
 Alpine.data('builder', (initial) => ({
     schema: initial.schema,
     media: initial.media,
     components: initial.components,
     design: { layout: 'flow', width: 720, gap: 16, height: 1200, ...(initial.design || {}) },
-    selected: initial.components[0]?.uid ?? null,
-    tab: 'content',
-    device: 'desktop',
+    icons: ICONS,
+    open: initial.components.length === 1 ? initial.components[0].uid : null,
+    tab: location.hash === '#settings' ? 'settings' : 'content',
+    adding: false,
+    removed: null,
+    unpublished: initial.unpublished,
     status: 'saved',
     error: '',
     history: [],
     index: 0,
     timer: null,
     applying: false,
+    queue: Promise.resolve(),
 
     init() {
         this.components.forEach((c) => this.normalise(c));
@@ -30,9 +55,13 @@ Alpine.data('builder', (initial) => ({
             animation: 180,
             handle: '[data-handle]',
             draggable: '[data-uid]',
-            onEnd: () => {
-                const order = [...this.$refs.list.querySelectorAll('[data-uid]')].map((el) => el.dataset.uid);
-                this.components = order.map((id) => this.components.find((c) => c.uid === id));
+            onEnd: ({ item, oldIndex, oldDraggableIndex, newDraggableIndex }) => {
+                // Put the element back and let Alpine move it, so both agree on the order.
+                item.remove();
+                this.$refs.list.insertBefore(item, this.$refs.list.children[oldIndex] ?? null);
+                const list = [...this.components];
+                list.splice(newDraggableIndex, 0, ...list.splice(oldDraggableIndex, 1));
+                this.components = list;
             },
         });
         window.addEventListener('beforeunload', (e) => { if (this.status !== 'saved') e.preventDefault(); });
@@ -75,72 +104,151 @@ Alpine.data('builder', (initial) => ({
         this.$nextTick(() => { this.applying = false; this.save(); });
     },
 
-    async save() {
+    // One request after the other, so an older state never overwrites a newer one.
+    save() {
         this.status = 'saving';
-        try {
-            const response = await fetch(initial.saveUrl, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf() },
-                body: this.serialise(),
-            });
-            if (!response.ok) throw new Error((await response.json()).message || response.statusText);
-            this.status = 'saved';
-            this.error = '';
-            this.reload();
-        } catch (e) {
-            this.status = 'dirty';
-            this.error = e.message;
-        }
+        const body = this.serialise();
+        this.queue = this.queue.then(async () => {
+            try {
+                const response = await fetch(initial.saveUrl, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf() },
+                    body,
+                });
+                if (!response.ok) throw new Error((await response.json()).message || response.statusText);
+                this.status = body === this.serialise() ? 'saved' : 'dirty';
+                this.unpublished = true;
+                this.error = '';
+                window.dispatchEvent(new CustomEvent('preview-reload'));
+            } catch (e) {
+                this.status = 'dirty';
+                this.error = e.message;
+            }
+        });
     },
 
-    reload() { this.$refs.preview.contentWindow?.location.reload(); },
+    async upload(event, target, key) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const data = new FormData();
+        data.append('file', file);
+        this.status = 'saving';
+        try {
+            const response = await fetch(initial.uploadUrl, { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf() }, body: data });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message);
+            this.media.unshift(result);
+            target[key] = result.uuid;
+            this.error = '';
+        } catch (e) {
+            this.status = 'saved';
+            this.error = e.message;
+        }
+        event.target.value = '';
+    },
 
-    get current() { return this.components.find((c) => c.uid === this.selected); },
+    isImage(uuid) { return !!this.media.find((m) => m.uuid === uuid && m.mime.startsWith('image/')); },
+    mediaName(uuid) { return this.media.find((m) => m.uuid === uuid)?.name ?? ''; },
+    optionLabel(value) { return initial.options[value] ?? value; },
+    platformName(value) { return value === 'custom' ? this.schema.social.label : NAMES[value] ?? value.replace(/^./, (c) => c.toUpperCase()); },
+
+    title(c) { return c.config.title || c.config.heading || c.config.display_name || c.config.name || this.schema[c.type]?.label || c.type; },
+    summary(c) {
+        const items = c.config.items ?? c.config.products;
+        const label = this.schema[c.type]?.label ?? '';
+        if (c.type === 'links' || c.type === 'social') return `${label} · ${items.length}`;
+        return this.title(c) === label ? (c.config.description || c.config.body || c.config.email || '') : label;
+    },
+
+    mainFields(c) {
+        const all = Object.keys(this.schema[c.type]?.fields ?? {});
+        const main = [...(MAIN_FIELDS[c.type] ?? all)];
+        if (c.type === 'widget' && WIDGET_FIELD[c.config.mode]) main.push(WIDGET_FIELD[c.config.mode]);
+        return main.filter((name) => all.includes(name));
+    },
+    extraFields(c) {
+        // Fields of the other widget kinds would only confuse.
+        if (c.type === 'widget') return [];
+        const main = this.mainFields(c);
+        return Object.keys(this.schema[c.type]?.fields ?? {}).filter((name) => !main.includes(name));
+    },
+    rowFields(c, name, main) {
+        const keys = Object.keys(this.schema[c.type].fields[name][2]).filter((k) => k !== 'active' && !(c.type === 'social' && k === 'platform'));
+        const first = MAIN_ROW_FIELDS[c.type] ?? keys;
+        return keys.filter((k) => first.includes(k) === main);
+    },
+    rowTitle(c, row, i) {
+        if (c.type === 'social') return row.label || this.platformName(row.platform);
+        return row.title || row.name || row.label || row.q || row.day || host(row.url ?? '') || `${i + 1}.`;
+    },
+
+    show(tab) {
+        this.tab = tab;
+        history.replaceState(null, '', tab === 'settings' ? '#settings' : location.pathname);
+    },
+
+    toggle(uid) { this.open = this.open === uid ? null : uid; },
+
+    // A click into the preview opens the block that was clicked.
+    picked(event) {
+        const uid = event.origin === location.origin ? event.data?.block : null;
+        if (!uid || !this.components.some((c) => c.uid === uid)) return;
+        this.show('content');
+        this.open = uid;
+        this.$nextTick(() => document.getElementById(`block-${uid}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    },
 
     add(type) {
         const component = { uid: uid(), type, config: {}, style: {}, active: true };
         this.normalise(component);
         this.components.push(component);
-        this.selected = component.uid;
-        this.tab = 'content';
+        this.adding = false;
+        this.open = component.uid;
+        this.$nextTick(() => document.getElementById(`block-${component.uid}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
     },
 
     duplicate(c) {
         const copy = { ...clone(c), uid: uid() };
         this.components.splice(this.components.indexOf(c) + 1, 0, copy);
-        this.selected = copy.uid;
+        this.open = copy.uid;
     },
 
     remove(c) {
-        this.components = this.components.filter((x) => x !== c);
-        this.selected = this.components[0]?.uid ?? null;
+        const index = this.components.indexOf(c);
+        this.removed = { block: clone(c), index };
+        this.components.splice(index, 1);
+        clearTimeout(this.removedTimer);
+        this.removedTimer = setTimeout(() => { this.removed = null; }, 8000);
     },
 
-    addRow(name, fields) {
-        this.current.config[name].push(Object.fromEntries(Object.entries(fields).map(([k, f]) => [
-            k, f[0] === 'bool' ? k === 'active' : f[0] === 'select' ? f[2][0] : '',
-        ])));
+    restore() {
+        this.components.splice(this.removed.index, 0, this.removed.block);
+        this.removed = null;
     },
+
+    emptyRow(c, name) {
+        return Object.fromEntries(Object.entries(this.schema[c.type].fields[name][2]).map(([k, f]) => [
+            k, f[0] === 'bool' ? k === 'active' || k === 'new_tab' : f[0] === 'select' ? f[2][0] : '',
+        ]));
+    },
+
+    addRow(c, name) { c.config[name].push(this.emptyRow(c, name)); },
+
+    addLink(c, input) {
+        const url = input.value.trim();
+        if (!url) return;
+        const domain = host(url);
+        const brand = ICONS.find((icon) => icon.startsWith('bxl-') && domain.startsWith(icon.slice(4).replace('-alt', '') + '.'));
+        const name = domain.split('.').slice(-2, -1)[0] ?? '';
+        c.config.items.push({ ...this.emptyRow(c, 'items'), url, title: NAMES[name] ?? name.replace(/^./, (l) => l.toUpperCase()), icon: brand ?? '' });
+        input.value = '';
+    },
+
+    addChannel(c, platform) { c.config.items.push({ ...this.emptyRow(c, 'items'), platform }); },
 
     move(list, i, by) {
         const [row] = list.splice(i, 1);
         list.splice(i + by, 0, row);
-    },
-
-    // Free layout: drag blocks on a scaled canvas; x and w are percentages.
-    drag(event, component) {
-        const canvas = this.$refs.canvas.getBoundingClientRect();
-        const scale = canvas.width / this.design.width;
-        const start = { x: event.clientX, y: event.clientY, left: component.style.x ?? 0, top: component.style.y ?? 0 };
-        this.selected = component.uid;
-        const move = (e) => {
-            const dx = ((e.clientX - start.x) / canvas.width) * 100;
-            component.style.x = Math.round(Math.min(100 - (component.style.w ?? 100), Math.max(0, start.left + dx)));
-            component.style.y = Math.round(Math.max(0, start.top + (e.clientY - start.y) / scale) / 8) * 8;
-        };
-        const stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); };
-        window.addEventListener('pointermove', move);
-        window.addEventListener('pointerup', stop);
     },
 }));
 

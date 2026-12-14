@@ -31,7 +31,7 @@
                 $empty = trim(strip_tags($inner)) === '' && ! preg_match('/<(img|iframe|form|a|video|audio)[\s>]/', $inner);
             @endphp
             @continue($empty && ! $preview)
-            <section class="cell d-{{ $s['device'] ?? 'all' }}" data-animation="{{ $s['animation'] ?? 'none' }}"
+            <section @if($preview) data-block="{{ $c['uid'] }}" @endif class="cell d-{{ $s['device'] ?? 'all' }}" data-animation="{{ $s['animation'] ?? 'none' }}"
                 style="--span: {{ $s['span'] ?? 12 }}; --mspan: {{ $s['mobile_span'] ?? 12 }}; --x: {{ $s['x'] ?? 0 }}%; --y: {{ $s['y'] ?? 0 }}px; --w: {{ $s['w'] ?? 100 }}%; {{ isset($s['margin']) ? 'margin-top:'.$s['margin'].'px' : '' }}">
                 <div class="card {{ isset($s['shadow']) ? 'sh-'.$s['shadow'] : '' }}" style="@if(isset($s['padding']))padding:{{ $s['padding'] }}px;@endif @if(isset($s['radius']))border-radius:{{ $s['radius'] }}px;@endif @if(!empty($s['border']))border:{{ $s['border'] }}px solid var(--t-primary);@endif @if(isset($s['size']))font-size:{{ $s['size'] }}px;@endif @if(isset($s['background']))background:{{ $s['background'] }};@endif @if(isset($s['color']))color:{{ $s['color'] }};--t-text:{{ $s['color'] }};@endif">
                     @if($empty)<p class="muted center">{{ __('Leerer Block') }}: {{ __(config("components.{$c['type']}.label")) }}</p>@else{!! $inner !!}@endif

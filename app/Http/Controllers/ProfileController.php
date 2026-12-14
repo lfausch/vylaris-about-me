@@ -7,6 +7,7 @@ use App\Models\PluginInstallation;
 use App\Models\Profile;
 use App\Models\ProfileVersion;
 use App\Models\Template;
+use App\Services\MediaLibrary;
 use App\Services\Profiles;
 use App\Services\PublicPage;
 use App\Services\Slugs;
@@ -51,8 +52,13 @@ class ProfileController extends Controller
     {
         $allowed = array_filter(config('components'), fn ($c) => empty($c['feature']) || $this->limits()->has($this->org(), $c['feature']));
 
+        // Both sides as arrays, so only real differences count.
+        $published = $profile->publishedVersion?->snapshot;
+        $current = json_decode(json_encode($this->profiles->snapshot($profile)), true);
+
         return view('profiles.builder', [
             'profile' => $profile,
+            'unpublished' => $published !== null && $published != $current,
             'state' => [
                 'components' => $profile->components()->get()->map(fn ($c) => $c->only('uid', 'type', 'config', 'style', 'active'))->all(),
                 'design' => $profile->design,
@@ -85,9 +91,21 @@ class ProfileController extends Controller
                 $this->limits()->ensureFeature($this->org(), $feature);
             }
         }
-        $this->profiles->saveDraft($profile, $data['components'], $data['design']);
+        // The editor owns the layout; the look belongs to the design page.
+        $layout = array_flip(['layout', 'width', 'gap', 'height']);
+        $this->profiles->saveDraft($profile, $data['components'], array_intersect_key($data['design'], $layout) + array_diff_key($profile->design ?? [], $layout));
 
         return response()->json(['saved' => true]);
+    }
+
+    /** Pictures and files straight from the editor. */
+    public function upload(Request $request, Profile $profile, MediaLibrary $library)
+    {
+        $request->validate(['file' => 'required|file|max:'.MediaLibrary::MAX_KB]);
+        $media = $library->store($this->org(), $request->file('file'));
+        $this->audit('media.uploaded', ['profile' => $profile->id]);
+
+        return response()->json($media->only('uuid', 'name', 'mime'));
     }
 
     public function settings(Request $request, Profile $profile)

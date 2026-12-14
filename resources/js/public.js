@@ -24,6 +24,15 @@ document.querySelectorAll('[data-countdown]').forEach((el) => {
     setInterval(tick, 1000);
 });
 
+// In the editor's preview a click selects the block instead of following a link.
+if (window.parent !== window && document.querySelector('[data-block]')) {
+    document.addEventListener('click', (event) => {
+        const block = event.target.closest('[data-block]');
+        if (event.target.closest('a, button, input, textarea')) event.preventDefault();
+        if (block) window.parent.postMessage({ block: block.dataset.block }, window.location.origin);
+    });
+}
+
 const effect = document.body.dataset.effect;
 if (effect && effect !== 'none') {
     const layer = document.createElement('div');
