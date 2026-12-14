@@ -49,6 +49,22 @@ class UpdateTest extends TestCase
         $this->assertNotNull(app(Settings::class)->get('update.error'));
     }
 
+    public function test_the_download_asks_for_the_file_and_reports_a_broken_one(): void
+    {
+        $release = $this->release('9.0.0');
+        Http::fake([
+            'api.github.com/assets/*' => Http::response('{"name":"not a zip"}'),
+            'api.github.com/*' => Http::response([$release]),
+        ]);
+        try {
+            app(Releases::class)->install();
+            $this->fail('A broken package must not install.');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('ZIP', $e->getMessage());
+        }
+        Http::assertSent(fn ($request) => str_contains($request->url(), '/assets/') && $request->header('Accept') === ['application/octet-stream']);
+    }
+
     public function test_install_removes_files_the_new_release_no_longer_has(): void
     {
         $pair = sodium_crypto_sign_keypair();

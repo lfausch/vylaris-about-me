@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## 1.6.1
+
+- Behoben: Updates aus der Oberfläche brachen mit «Invalid or uninitialized Zip object» ab, weil statt der ZIP nur die Beschreibung der Datei heruntergeladen wurde.
+
 ## 1.6.0
 
 - Jede Person sieht nur, was auf sie zutrifft. Selten gebrauchte Werkzeuge liegen unter «Erweitert», Statistik und Nachrichten erscheinen erst, wenn es etwas zu zeigen gibt.

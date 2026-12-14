@@ -80,7 +80,8 @@ class Releases
             // The asset address comes from the API answer; only ever talk to that host.
             str_starts_with($release['asset'], rtrim(config('platform.update_api'), '/').'/') || throw new RuntimeException('Unexpected download address');
             // GitHub redirects to its file storage; the token is not sent along to another host.
-            $this->client()->withHeaders(['Accept' => 'application/octet-stream'])->timeout(600)
+            // replaceHeaders: withHeaders would add a second Accept value and GitHub would answer with JSON.
+            $this->client()->replaceHeaders(['Accept' => 'application/octet-stream'])->timeout(600)
                 ->sink($archive)->get($release['asset'])->throw();
 
             return $this->updater->install($archive, $this->channel());

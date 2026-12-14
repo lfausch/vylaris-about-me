@@ -65,13 +65,16 @@ class Updater
         // Keep going when the browser or a proxy gives up waiting.
         ignore_user_abort(true);
         @set_time_limit(0);
-        $zip = new ZipArchive;
         try {
-            $zip->open($archive) === true || throw new RuntimeException('Cannot read archive');
-
-            return $this->apply($zip, $channel, $root);
+            $zip = new ZipArchive;
+            // Closing an archive that never opened throws and would hide this message.
+            $zip->open($archive) === true || throw new RuntimeException(__('Das heruntergeladene Paket ist keine lesbare ZIP-Datei.'));
+            try {
+                return $this->apply($zip, $channel, $root);
+            } finally {
+                $zip->close();
+            }
         } finally {
-            @$zip->close();
             $lock->release();
         }
     }
