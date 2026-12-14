@@ -91,7 +91,7 @@ class Navigation
         return Profile::withoutGlobalScope('tenant')->where('organization_id', $organization->id)->whereNotNull('published_version_id')->exists();
     }
 
-    private function billing(Organization $organization): bool
+    public function billing(Organization $organization): bool
     {
         if (Invoice::where('organization_id', $organization->id)->exists()) {
             return true;
@@ -110,8 +110,7 @@ class Navigation
         return [
             $can('profiles.edit') ? ['themes', 'bx-palette', 'Themes'] : null,
             $can('media.manage') ? ['library', 'bx-images', 'Medien'] : null,
-            $can('content.manage') ? ['content', 'bx-news', 'Inhalte'] : null,
-            $can('domains.manage') && $this->limits->limit($organization, 'domains') !== 0 ? ['domains', 'bx-globe', 'Domains'] : null,
+            $organization->isCompany() && $can('domains.manage') && $this->limits->limit($organization, 'domains') !== 0 ? ['domains', 'bx-globe', 'Domains'] : null,
             $integrations ? ['integrations', 'bx-plug', 'Integrationen'] : null,
             $integrations ? ['automations', 'bx-git-branch', 'Automationen'] : null,
             $user->is_developer ? ['developers', 'bx-code-alt', 'Entwickler'] : null,
@@ -155,7 +154,6 @@ class Navigation
         $more = [
             ...$this->extras($user, $organization),
             $can('members.manage') && $team ? ['organization', 'bx-group', 'Team'] : null,
-            $can('billing.manage') && $this->billing($organization) ? ['billing', 'bx-credit-card', 'Tarif und Rechnungen'] : null,
             $organization->is_reseller && $can('billing.manage') ? ['reseller', 'bx-store', 'Reseller'] : null,
         ];
 
@@ -185,7 +183,6 @@ class Navigation
         $more = [
             ['company/access', 'bx-lock-open-alt', 'Rollen und Zugriffe'],
             $organization->approved_at ? $domain : null,
-            $can('billing.manage') && $this->billing($organization) ? ['company/billing', 'bx-credit-card', 'Tarif und Rechnungen'] : null,
             $can('profiles.view') ? ['profiles', 'bx-id-card', 'Alle Profile'] : null,
             ...$this->extras($user, $organization),
             $organization->is_reseller && $can('billing.manage') ? ['reseller', 'bx-store', 'Reseller'] : null,

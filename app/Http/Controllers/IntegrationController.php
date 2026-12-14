@@ -23,7 +23,7 @@ use Laravel\Sanctum\PersonalAccessToken;
 class IntegrationController extends Controller
 {
     public const SCOPES = [
-        'profiles:read', 'profiles:write', 'analytics:read', 'pages:read', 'pages:write', 'media:read', 'media:write', 'events:write',
+        'profiles:read', 'profiles:write', 'analytics:read', 'media:read', 'media:write', 'events:write',
     ];
 
     public function index(Request $request)

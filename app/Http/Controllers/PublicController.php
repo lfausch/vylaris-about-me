@@ -28,7 +28,8 @@ class PublicController extends Controller
 
     public function home(Request $request)
     {
-        $domain = Domain::withoutGlobalScope('tenant')->where('host', $request->getHost())->whereNotNull('verified_at')->whereNotNull('profile_id')->first();
+        $domain = Domain::withoutGlobalScope('tenant')->where('host', $request->getHost())->whereNotNull('verified_at')->whereNotNull('profile_id')
+            ->whereHas('organization', fn ($q) => $q->whereIn('type', ['company', 'club']))->first();
         if ($domain) {
             return $this->show($request, Profile::withoutGlobalScope('tenant')->findOrFail($domain->profile_id)->path());
         }
@@ -329,7 +330,6 @@ class PublicController extends Controller
             }
         }
 
-        return \App\Models\Page::withoutGlobalScope('tenant')->live()->where('organization_id', $media->organization_id)
-            ->where(fn ($q) => $q->where('media_id', $media->id)->orWhere('body', 'like', "%{$media->uuid}%"))->exists();
+        return false;
     }
 }

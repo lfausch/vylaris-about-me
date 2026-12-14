@@ -1016,5 +1016,7 @@
  "GitHub-Repository (besitzer/name)": "GitHub repository (owner/name)",
  "GitHub-Token (nur bei privatem Repository)": "GitHub token (private repository only)",
  "Deutsch": "German",
- "English": "English"
+ "English": "English",
+ "Eigene Domains gibt es für Unternehmen und Vereine.": "Custom domains are for companies and clubs.",
+ "Konto": "Account"
 }

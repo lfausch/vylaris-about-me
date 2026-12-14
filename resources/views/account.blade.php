@@ -1,4 +1,5 @@
 <x-layout :title="__('Mein Konto')">
+    @include('partials.account-tabs')
     <div class="grid gap-4 lg:grid-cols-2">
         <form method="post" action="/account" class="card">@csrf @method('PUT')
             <h2 class="mb-3">{{ __('Profil') }}</h2>

@@ -155,11 +155,6 @@ class MediaLibrary
                 $used[] = $profile->title;
             }
         }
-        foreach (\App\Models\Page::where('organization_id', $media->organization_id)->get() as $page) {
-            if ($page->media_id === $media->id || str_contains((string) $page->body, $media->uuid)) {
-                $used[] = $page->title;
-            }
-        }
 
         return $used;
     }

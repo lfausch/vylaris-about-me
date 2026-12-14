@@ -56,7 +56,6 @@ return [
         'profiles.edit' => 'Profile bearbeiten',
         'profiles.publish' => 'Profile veröffentlichen',
         'media.manage' => 'Medien verwalten',
-        'content.manage' => 'Inhalte verwalten',
         'analytics.view' => 'Analytics ansehen',
         'members.manage' => 'Mitglieder verwalten',
         'roles.manage' => 'Rollen verwalten',
@@ -69,11 +68,11 @@ return [
     'system_roles' => [
         'owner' => ['name' => 'Inhaber', 'permissions' => ['*']],
         'admin' => ['name' => 'Administrator', 'permissions' => [
-            'profiles.view', 'profiles.edit', 'profiles.publish', 'media.manage', 'content.manage', 'analytics.view',
+            'profiles.view', 'profiles.edit', 'profiles.publish', 'media.manage', 'analytics.view',
             'members.manage', 'roles.manage', 'domains.manage', 'integrations.manage', 'settings.manage',
         ]],
         'editor' => ['name' => 'Redakteur', 'permissions' => [
-            'profiles.view', 'profiles.edit', 'profiles.publish', 'media.manage', 'content.manage', 'analytics.view',
+            'profiles.view', 'profiles.edit', 'profiles.publish', 'media.manage', 'analytics.view',
         ]],
         'viewer' => ['name' => 'Betrachter', 'permissions' => ['profiles.view', 'analytics.view']],
         // Employees only manage their own page, through /my-page.

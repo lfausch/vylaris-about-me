@@ -6,7 +6,6 @@ use App\Http\Controllers\AnalyticsController as Stats;
 use App\Http\Controllers\AuthController as Auth;
 use App\Http\Controllers\BillingController as Billing;
 use App\Http\Controllers\CompanyController as Company;
-use App\Http\Controllers\ContentController as Content;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeveloperController as Developer;
 use App\Http\Controllers\EmployeeController as Employees;
@@ -42,8 +41,6 @@ Route::get('legal/{doc}', [DashboardController::class, 'legal'])->whereIn('doc',
 Route::get('media/{uuid}', [Visitor::class, 'media'])->whereUuid('uuid')->name('media.show');
 Route::get('developers', [Developer::class, 'index'])->name('developers');
 Route::post('payments/webhook/{provider}', [Billing::class, 'webhook'])->name('payments.webhook');
-
-Route::get('site/{org}/{path?}', [Site::class, 'show'])->where('path', '[A-Za-z0-9\-\/]*')->name('site');
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [Auth::class, 'showLogin'])->name('login');
@@ -191,21 +188,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('domains/{domain}/verify', 'verifyDomain')->middleware('throttle:10,1');
             Route::delete('domains/{domain}', 'deleteDomain');
         });
-    });
-
-    Route::controller(Content::class)->prefix('content')->middleware('perm:content.manage')->group(function () {
-        Route::get('/', 'index')->name('content.index');
-        Route::get('create', 'form')->name('content.create');
-        Route::post('/', 'save');
-        Route::post('navigation', 'storeNavigation');
-        Route::delete('navigation/{item}', 'deleteNavigation');
-        Route::post('redirects', 'storeRedirect');
-        Route::delete('redirects/{redirect}', 'deleteRedirect');
-        Route::get('{page}', 'form')->name('content.edit');
-        Route::put('{page}', 'save');
-        Route::get('{page}/preview', 'preview');
-        Route::post('{page}/versions/{version}', 'restore');
-        Route::delete('{page}', 'destroy');
     });
 
     Route::controller(Stats::class)->middleware('perm:analytics.view')->group(function () {

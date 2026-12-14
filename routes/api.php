@@ -19,8 +19,6 @@ Route::prefix('v1')->group(function () {
         Route::delete('profiles/{profile}', [ApiController::class, 'deleteProfile'])->middleware($t('profiles:write', 'profiles.edit'));
         Route::get('analytics', [ApiController::class, 'analytics'])->middleware($t('analytics:read', 'analytics.view'));
         Route::post('events', [ApiController::class, 'track'])->middleware($t('events:write', 'profiles.edit'));
-        Route::get('pages', [ApiController::class, 'pages'])->middleware($t('pages:read', 'content.manage'));
-        Route::post('pages', [ApiController::class, 'createPage'])->middleware($t('pages:write', 'content.manage'));
         Route::get('media', [ApiController::class, 'media'])->middleware($t('media:read', 'media.manage'));
         Route::post('media', [ApiController::class, 'upload'])->middleware($t('media:write', 'media.manage'));
     });

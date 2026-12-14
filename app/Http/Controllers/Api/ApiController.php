@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\License;
 use App\Models\Media;
-use App\Models\Page;
 use App\Models\Profile;
 use App\Services\Analytics;
 use App\Services\Events;
@@ -47,11 +46,6 @@ class ApiController extends Controller
     private function presentProfile(Profile $p): array
     {
         return $p->only('id', 'slug', 'title', 'kind', 'visibility') + ['url' => url($p->path()), 'published_at' => $p->published_at?->toIso8601String(), 'updated_at' => $p->updated_at->toIso8601String()];
-    }
-
-    private function presentPage(Page $p): array
-    {
-        return $p->only('id', 'type', 'locale', 'slug', 'title', 'status', 'excerpt') + ['updated_at' => $p->updated_at->toIso8601String()];
     }
 
     public function me(Request $request)
@@ -135,25 +129,6 @@ class ApiController extends Controller
         ]);
 
         return $this->item(['accepted' => true], 202);
-    }
-
-    public function pages(Request $request)
-    {
-        return $this->list($request, Page::query(), ['type', 'status', 'locale'], ['title', 'created_at', 'updated_at'], fn ($p) => $this->presentPage($p));
-    }
-
-    public function createPage(Request $request)
-    {
-        $data = $request->validate([
-            'title' => 'required|string|max:200', 'body' => 'nullable|string|max:200000', 'type' => 'nullable|in:page,post,landing',
-            'status' => 'nullable|in:draft,published', 'locale' => ['nullable', Rule::in(array_keys(config('platform.locales')))],
-            'slug' => 'nullable|string|max:120',
-        ]);
-        $data['slug'] = Str::slug($data['slug'] ?? $data['title']);
-        $data += ['locale' => 'de', 'type' => 'page', 'status' => 'draft'];
-        abort_if(Page::where('slug', $data['slug'])->where('locale', $data['locale'])->exists(), 422, 'Slug already exists');
-
-        return $this->item($this->presentPage(Page::create($data + ['author_id' => $request->user()->id])), 201);
     }
 
     public function media(Request $request)

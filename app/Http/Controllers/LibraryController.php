@@ -145,13 +145,23 @@ class LibraryController extends Controller
         return $this->ok('Gelöscht.');
     }
 
+    /** Own domains belong to companies and clubs. */
+    private function forCompanies(): void
+    {
+        abort_unless($this->org()->isCompany(), 403, __('Eigene Domains gibt es für Unternehmen und Vereine.'));
+    }
+
     public function domains()
     {
+        $this->forCompanies();
+
         return view('domains', ['domains' => Domain::with('profile')->get(), 'profiles' => Profile::orderBy('title')->get()]);
     }
 
     public function storeDomain(Request $request)
     {
+        $this->forCompanies();
+
         $request->merge(['host' => strtolower(trim((string) $request->input('host')))]);
         $data = $request->validate([
             'host' => ['required', 'max:190', 'regex:/^(?=.{4,190}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/', 'unique:domains,host',
@@ -166,6 +176,8 @@ class LibraryController extends Controller
 
     public function updateDomain(Request $request, Domain $domain)
     {
+        $this->forCompanies();
+
         $domain->update($request->validate(['profile_id' => ['nullable', Rule::exists('profiles', 'id')->where('organization_id', $this->org()->id)]]));
 
         return $this->ok('Gespeichert.');
@@ -173,6 +185,8 @@ class LibraryController extends Controller
 
     public function verifyDomain(Domain $domain, Domains $domains)
     {
+        $this->forCompanies();
+
         return $domains->verify($domain)
             ? $this->ok('Domain verifiziert.')
             : back()->withErrors(['domain' => __('TXT-Eintrag noch nicht gefunden. DNS-Änderungen können dauern.')]);
@@ -180,6 +194,8 @@ class LibraryController extends Controller
 
     public function deleteDomain(Domain $domain)
     {
+        $this->forCompanies();
+
         $domain->delete();
 
         return $this->ok('Gelöscht.');
