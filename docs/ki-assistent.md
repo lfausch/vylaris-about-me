@@ -1,4 +1,4 @@
-# KI-Profil-Assistent
+# KI-Assistent
 
 Eine Person lässt nach sich selbst suchen und bekommt Vorschläge für ihre Seite: Kurzbeschreibung, «Über mich», Werdegang, Projekte und Links, jeweils mit Quelle.
 
@@ -6,7 +6,7 @@ Eine Person lässt nach sich selbst suchen und bekommt Vorschläge für ihre Sei
 
 1. «Plattform → KI-Assistent»: Basis-Adresse eines OpenAI-kompatiblen Endpunkts (die Plattform ruft `/chat/completions` darunter auf), Modell und gegebenenfalls Schlüssel eintragen.
 2. Websuche wählen (siehe unten), speichern, «Gespeicherte Einstellungen testen».
-3. Unter «Plattform → Tarife» beim gewünschten Tarif «KI-Profil-Assistent» anhaken und «KI-Vorschläge pro Person und Monat» setzen. Leer bedeutet unbegrenzt, was bei bezahlten Endpunkten Kosten ohne Deckel bedeutet.
+3. Unter «Plattform → Tarife» beim gewünschten Tarif «KI-Assistent» anhaken und «KI-Vorschläge pro Person und Monat» setzen. Leer bedeutet unbegrenzt, was bei bezahlten Endpunkten Kosten ohne Deckel bedeutet.
 
 ## Websuche
 

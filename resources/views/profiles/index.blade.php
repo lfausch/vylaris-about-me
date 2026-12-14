@@ -1,6 +1,6 @@
-<x-layout :title="__('Profile')">
-    <div x-data="{ open: {{ $errors->any() || $profiles->total() === 0 ? 'true' : 'false' }} }">
-        <button type="button" class="btn btn-primary mb-4" @click="open = !open"><i class="bx bx-plus"></i> {{ __('Neues Profil') }}</button>
+<x-layout :title="__($organization->is_personal ? 'Meine Seiten' : 'Seiten')">
+    <div x-data="{ open: {{ $errors->any() || $profiles->total() === 0 || request()->boolean('new') ? 'true' : 'false' }} }">
+        <button type="button" class="btn btn-primary mb-4" @click="open = !open"><i class="bx bx-plus"></i> {{ __('Neue Seite') }}</button>
         <form method="post" action="/profiles" class="card mb-4 grid gap-x-3 sm:grid-cols-2" x-show="open" x-cloak x-transition>@csrf
             <x-field name="title" :label="__('Titel')" required />
             <x-field name="slug" :label="__('Adresse (:url…)', ['url' => url('/').'/'])" required pattern="[a-z0-9][a-z0-9\-]+[a-z0-9]" />

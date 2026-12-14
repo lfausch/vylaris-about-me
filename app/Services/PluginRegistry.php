@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 class PluginRegistry
 {
     public const PERMISSIONS = [
-        'widget' => 'Widget auf Profilen anzeigen',
+        'widget' => 'Widget auf Seiten anzeigen',
         'widget:script' => 'Im isolierten Widget JavaScript ausführen',
         'events:profile.published' => 'Bei Veröffentlichungen benachrichtigt werden',
         'events:form.submitted' => 'Kontaktanfragen empfangen',

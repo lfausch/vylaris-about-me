@@ -7,7 +7,7 @@
  */
 
 return [
-    'header' => ['label' => 'Profilkopf', 'icon' => 'bx-user-circle', 'fields' => [
+    'header' => ['label' => 'Seitenkopf', 'icon' => 'bx-user-circle', 'fields' => [
         'avatar' => ['media', 'Profilbild'], 'cover' => ['media', 'Titelbild'], 'name' => ['text', 'Name'],
         'display_name' => ['text', 'Anzeigename'], 'description' => ['textarea', 'Beschreibung'],
         'location' => ['text', 'Standort'], 'show_verified' => ['bool', 'Verifizierung anzeigen'],

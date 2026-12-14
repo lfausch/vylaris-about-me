@@ -2,7 +2,7 @@
     @include('partials.account-tabs')
     <div class="grid gap-4 lg:grid-cols-2">
         <form method="post" action="/account" class="card">@csrf @method('PUT')
-            <h2 class="mb-3">{{ __('Profil') }}</h2>
+            <h2 class="mb-3">{{ __('Persönliche Angaben') }}</h2>
             <x-field name="name" :label="__('Name')" :value="$user->name" required />
             <x-field name="email" type="email" :label="__('E-Mail')" :value="$user->email" required />
             <x-field name="locale" type="select" :label="__('Sprache')" :value="$user->locale" :options="config('platform.locales')" />

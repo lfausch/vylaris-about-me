@@ -57,7 +57,7 @@ class AdminController extends Controller
             'cronUrl' => url('cron/'.DashboardController::cronToken()),
             'history' => Metric::latest('created_at')->limit(96)->get()->reverse()->values(),
             'counts' => [
-                'Benutzer' => User::count(), 'Organisationen' => Organization::count(), 'Profile' => Profile::count(),
+                'Benutzer' => User::count(), 'Organisationen' => Organization::count(), 'Seiten' => Profile::count(),
                 'Offene Meldungen' => Report::whereIn('status', ['open', 'escalated'])->count(),
             ],
         ]);

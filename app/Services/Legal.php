@@ -62,7 +62,7 @@ class Legal
             $search = match (config('platform.ai.search')) {
                 'brave' => ', Brave Search', 'searxng' => ' und ein eigener Suchdienst, der Suchmaschinen befragt', default => '',
             };
-            $processors[] = "- KI-Profil-Assistent, nur wenn du ihn startest: Dein Name, deine Angaben und die gefundenen öffentlichen Seiten gehen an den KI-Dienst ($host)$search. Suchergebnisse werden nach 7 Tagen gelöscht.";
+            $processors[] = "- KI-Assistent, nur wenn du ihn startest: Dein Name, deine Angaben und die gefundenen öffentlichen Seiten gehen an den KI-Dienst ($host)$search. Suchergebnisse werden nach 7 Tagen gelöscht.";
         }
 
         return strtr((string) file_get_contents(resource_path("legal/de/$doc.md")), [

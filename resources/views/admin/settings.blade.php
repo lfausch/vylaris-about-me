@@ -2,7 +2,7 @@
     <div class="max-w-3xl space-y-4">
         @if($tab === 'appearance')
             <form method="post" action="/admin/branding" enctype="multipart/form-data" class="card">@csrf<h2 class="mb-3">{{ __('White Label') }}</h2>@include('partials.brand-form')
-            <x-field name="default_theme" type="select" :label="__('Standard-Theme neuer Profile')" :value="$brand['default_theme']" :options="['' => '–'] + $themes->pluck('name', 'id')->all()" />
+            <x-field name="default_theme" type="select" :label="__('Standard-Theme neuer Seiten')" :value="$brand['default_theme']" :options="['' => '–'] + $themes->pluck('name', 'id')->all()" />
             <button class="btn btn-primary">{{ __('Speichern') }}</button></form>
         @elseif($tab === 'legal')
             <form method="post" action="/admin/operator" class="card">@csrf<h2 class="mb-1">{{ __('Betreiberangaben und Rechtstexte') }}</h2>

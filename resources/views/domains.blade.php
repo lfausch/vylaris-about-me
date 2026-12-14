@@ -18,7 +18,7 @@
             <div class="flex flex-wrap gap-2">
                 <form method="post" action="/domains/{{ $domain->id }}/verify">@csrf<button class="btn btn-sm"><i class="bx bx-refresh"></i> {{ __('DNS und SSL prüfen') }}</button></form>
                 <form method="post" action="/domains/{{ $domain->id }}" class="flex gap-2">@csrf @method('PUT')
-                    <select name="profile_id" class="input !py-1" aria-label="{{ __('Profil') }}"><option value="">{{ __('Anmeldung und Verwaltung') }}</option>@foreach($profiles as $p)<option value="{{ $p->id }}" @selected($domain->profile_id === $p->id)>{{ $p->title }}</option>@endforeach</select>
+                    <select name="profile_id" class="input !py-1" aria-label="{{ __('Seite') }}"><option value="">{{ __('Anmeldung und Verwaltung') }}</option>@foreach($profiles as $p)<option value="{{ $p->id }}" @selected($domain->profile_id === $p->id)>{{ $p->title }}</option>@endforeach</select>
                     <button class="btn btn-sm">{{ __('Zuordnen') }}</button></form>
             </div>
         </div>

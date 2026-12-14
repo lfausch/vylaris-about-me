@@ -18,7 +18,7 @@ Die Release-ZIP hochladen, entpacken, `/install` aufrufen. Details: [Installatio
 
 ## Dokumentation
 
-[Installation](docs/installation.md) · [Deployment](docs/deployment.md) · [Administration](docs/administration.md) · [Unternehmen und Vereine](docs/unternehmen.md) · [KI-Profil-Assistent](docs/ki-assistent.md) · [Entwicklung](docs/development.md) · [API](docs/api.md) · [Plugins](docs/plugins.md) · [Updates](docs/updates.md) · [Backup](docs/backup-restore.md) · [Sicherheit](docs/security.md) · [Offene Punkte](docs/offene-punkte.md)
+[Installation](docs/installation.md) · [Deployment](docs/deployment.md) · [Administration](docs/administration.md) · [Unternehmen und Vereine](docs/unternehmen.md) · [KI-Assistent](docs/ki-assistent.md) · [Entwicklung](docs/development.md) · [API](docs/api.md) · [Plugins](docs/plugins.md) · [Updates](docs/updates.md) · [Backup](docs/backup-restore.md) · [Sicherheit](docs/security.md) · [Offene Punkte](docs/offene-punkte.md)
 
 ## Lizenz
 

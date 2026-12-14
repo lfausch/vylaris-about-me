@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## 1.9.1
+
+- In der Oberfläche heisst es überall «Seite» statt «Profil».
+- Wer eine einzige private Seite hat, sieht «Meine Seite» und landet direkt im Editor. Teilen, Löschen und «Weitere Seite» sind dort erreichbar.
+
 ## 1.9.0
 
 - KI-Profil-Assistent: sucht auf Wunsch, was öffentlich über die eigene Person zu finden ist, und schlägt Inhalte für die eigene Seite vor. Übernommen wird nur Angehaktes.

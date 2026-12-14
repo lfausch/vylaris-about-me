@@ -18,8 +18,15 @@ class ProfileController extends Controller
 {
     public function __construct(private Profiles $profiles) {}
 
-    public function index()
+    public function index(Request $request)
     {
+        // With a single private page there is nothing to choose from: go straight to it.
+        if ($this->org()->is_personal && ! $request->boolean('all') && Profile::count() === 1) {
+            $request->session()->reflash();
+
+            return redirect('/profiles/'.Profile::value('id').'/edit');
+        }
+
         return view('profiles.index', [
             'profiles' => Profile::with('organization')->latest('updated_at')->paginate(24),
             'templates' => Template::where(fn ($q) => $q->whereNull('organization_id')->orWhere('organization_id', $this->org()->id))->get(),
@@ -56,7 +63,13 @@ class ProfileController extends Controller
         $published = $profile->publishedVersion?->snapshot;
         $current = json_decode(json_encode($this->profiles->snapshot($profile)), true);
 
+        $count = Profile::count();
+        $limit = $this->limits()->limit($this->org(), 'profiles');
+
         return view('profiles.builder', [
+            // The list is skipped for a single page, so its actions have to be here.
+            'single' => $this->org()->is_personal && $count === 1,
+            'canAdd' => $limit === null || $this->limits()->usage($this->org(), 'profiles') < $limit,
             'profile' => $profile,
             'unpublished' => $published !== null && $published != $current,
             'state' => [
@@ -179,6 +192,6 @@ class ProfileController extends Controller
         $profile->delete();
         $this->audit('profile.deleted', ['profile' => $profile->id]);
 
-        return redirect()->route('profiles.index')->with('status', __('Profil gelöscht.'));
+        return redirect()->route('profiles.index')->with('status', __('Seite gelöscht.'));
     }
 }

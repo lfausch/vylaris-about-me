@@ -141,6 +141,25 @@ class Navigation
         return app(ProfileAssistant::class)->targets($user)->isNotEmpty() ? ['assistant', 'bx-bot', 'KI-Assistent'] : null;
     }
 
+    /** One page is "my page", not a list; somebody with a company page tells the two apart. */
+    private function pagesLabel(User $user, Organization $organization): string
+    {
+        if (! $organization->is_personal) {
+            return 'Seiten';
+        }
+        $one = $this->ownPages($organization) === 1;
+        if ($this->hasPage($user)) {
+            return $one ? 'Private Seite' : 'Private Seiten';
+        }
+
+        return $one ? 'Meine Seite' : 'Meine Seiten';
+    }
+
+    private function ownPages(Organization $organization): int
+    {
+        return Profile::withoutGlobalScope('tenant')->where('organization_id', $organization->id)->count();
+    }
+
     private function app(User $user, Organization $organization): array
     {
         $can = fn (string $p) => $this->can($user, $organization, $p);
@@ -151,7 +170,7 @@ class Navigation
         $main = [
             ['dashboard', 'bx-home', 'Übersicht'],
             $this->hasPage($user) ? ['my-page', 'bx-user-pin', 'Meine Seite'] : null,
-            $can('profiles.view') ? ['profiles', 'bx-id-card', 'Profile'] : null,
+            $can('profiles.view') ? ['profiles', 'bx-id-card', $this->pagesLabel($user, $organization)] : null,
             $can('profiles.edit') && $this->hasProfiles($organization) ? ['design', 'bx-palette', 'Design'] : null,
             $this->assistant($user),
             $can('analytics.view') && $this->statistics($organization) ? ['analytics', 'bx-line-chart', 'Statistik'] : null,
@@ -191,7 +210,7 @@ class Navigation
         $more = [
             ['company/access', 'bx-lock-open-alt', 'Rollen und Zugriffe'],
             $organization->approved_at ? $domain : null,
-            $can('profiles.view') ? ['profiles', 'bx-id-card', 'Alle Profile'] : null,
+            $can('profiles.view') ? ['profiles', 'bx-id-card', 'Alle Seiten'] : null,
             ...$this->extras($user, $organization),
             $organization->is_reseller && $can('billing.manage') ? ['reseller', 'bx-store', 'Reseller'] : null,
         ];

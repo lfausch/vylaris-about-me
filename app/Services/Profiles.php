@@ -48,7 +48,7 @@ class Profiles
     public function publish(Profile $profile, ?int $userId, bool $notify = true): void
     {
         if ($profile->suspended_at) {
-            throw ValidationException::withMessages(['publish' => __('Dieses Profil ist gesperrt.')]);
+            throw ValidationException::withMessages(['publish' => __('Diese Seite ist gesperrt.')]);
         }
         $snapshot = $this->snapshot($profile);
         $this->moderate($profile, $snapshot);

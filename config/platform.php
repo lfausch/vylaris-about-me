@@ -64,9 +64,9 @@ return [
     ],
 
     'permissions' => [
-        'profiles.view' => 'Profile ansehen',
-        'profiles.edit' => 'Profile bearbeiten',
-        'profiles.publish' => 'Profile veröffentlichen',
+        'profiles.view' => 'Seiten ansehen',
+        'profiles.edit' => 'Seiten bearbeiten',
+        'profiles.publish' => 'Seiten veröffentlichen',
         'media.manage' => 'Medien verwalten',
         'analytics.view' => 'Analytics ansehen',
         'members.manage' => 'Mitglieder verwalten',
@@ -93,7 +93,7 @@ return [
 
     // null = unlimited
     'limits' => [
-        'profiles' => 'Anzahl Profile',
+        'profiles' => 'Anzahl Seiten',
         'members' => 'Anzahl Mitglieder',
         'employees' => 'Mitarbeitende mit eigener Seite',
         'storage_mb' => 'Speicherplatz (MB)',
@@ -107,12 +107,12 @@ return [
         'integrations' => 'Webhooks, Plugins und Automationen',
         'organizations' => 'Unterorganisationen und eigene Rollen',
         'premium_themes' => 'Premium-Themes',
-        'ai_assistant' => 'KI-Profil-Assistent',
+        'ai_assistant' => 'KI-Assistent',
         'remove_branding' => 'Plattform-Hinweis ausblenden',
     ],
 
     'events' => [
-        'profile.published' => 'Profil veröffentlicht',
+        'profile.published' => 'Seite veröffentlicht',
         'form.submitted' => 'Kontaktanfrage erhalten',
         'booking.requested' => 'Buchungsanfrage erhalten',
         'member.joined' => 'Mitglied beigetreten',
@@ -121,7 +121,7 @@ return [
         'company.approved' => 'Unternehmen freigeschaltet',
         'domain.verified' => 'Domain verifiziert',
         'payment.succeeded' => 'Zahlung eingegangen',
-        'report.created' => 'Profil gemeldet',
+        'report.created' => 'Seite gemeldet',
     ],
 
     'reserved_slugs' => [
@@ -140,8 +140,8 @@ return [
     'company_modes' => ['locked', 'strict', 'suggest'],
 
     'kinds' => [
-        'personal' => 'Visitenkarte', 'creator' => 'Creator-Profil', 'business' => 'Unternehmensprofil',
-        'club' => 'Vereinsprofil', 'product' => 'Produktseite', 'event' => 'Eventseite',
+        'personal' => 'Visitenkarte', 'creator' => 'Creator-Seite', 'business' => 'Unternehmensseite',
+        'club' => 'Vereinsseite', 'product' => 'Produktseite', 'event' => 'Eventseite',
         'portfolio' => 'Portfolio', 'landing' => 'Landingpage', 'site' => 'Mini-Website',
     ],
 ];

@@ -3,7 +3,7 @@
     <form method="get" class="card mb-4 grid gap-x-3 sm:grid-cols-3 lg:grid-cols-7">
         <x-field name="from" type="date" :label="__('Von')" :value="$from->toDateString()" />
         <x-field name="to" type="date" :label="__('Bis')" :value="$to->toDateString()" />
-        <x-field name="profile_id" type="select" :label="__('Profil')" :value="$filter['profile_id'] ?? ''" :options="['' => __('Alle')] + $profiles->pluck('title', 'id')->all()" />
+        <x-field name="profile_id" type="select" :label="__('Seite')" :value="$filter['profile_id'] ?? ''" :options="['' => __('Alle')] + $profiles->pluck('title', 'id')->all()" />
         <x-field name="compare_id" type="select" :label="__('Vergleichen mit')" :value="$filter['compare_id'] ?? ''" :options="['' => '–'] + $profiles->pluck('title', 'id')->all()" />
         <x-field name="campaign" :label="__('UTM-Kampagne')" :value="$filter['campaign'] ?? ''" />
         <x-field name="device" type="select" :label="__('Gerät')" :value="$filter['device'] ?? ''" :options="['' => __('Alle'), 'desktop' => 'Desktop', 'mobile' => 'Mobile', 'tablet' => 'Tablet']" />

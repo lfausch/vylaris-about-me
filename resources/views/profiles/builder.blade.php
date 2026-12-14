@@ -1,6 +1,8 @@
 <x-layout :title="$profile->title">
 <x-slot:actions>
     @if(app(\App\Services\ProfileAssistant::class)->targets(auth()->user())->contains('id', $profile->id))<a class="btn btn-sm" href="/assistant?profile={{ $profile->id }}"><i class="bx bx-bot"></i> {{ __('KI-Assistent') }}</a>@endif
+    @if($single && $canAdd)<a class="btn btn-sm" href="/profiles?all=1&new=1"><i class="bx bx-plus"></i> {{ __('Weitere Seite') }}</a>@endif
+    <a class="btn btn-sm" href="/profiles/{{ $profile->id }}/share"><i class="bx bx-qr"></i> {{ __('Teilen') }}</a>
     <a class="btn btn-sm" href="/design/{{ $profile->id }}"><i class="bx bx-palette"></i> {{ __('Design') }}</a>
     @if($profile->published_version_id)
         <a class="btn btn-sm" href="/{{ $profile->path() }}" target="_blank" rel="noopener"><i class="bx bx-link-external"></i> {{ __('Live-Seite') }}</a>
@@ -178,6 +180,13 @@
                     <section class="card"><h2 class="mb-2">{{ __('Offline nehmen') }}</h2>
                         <p class="mb-3 text-xs text-muted">{{ __('Die Seite ist danach für niemanden mehr sichtbar. Der Entwurf bleibt erhalten.') }}</p>
                         <x-delete :action="'/profiles/'.$profile->id.'/publish'" :label="__('Zurückziehen')" icon="bx-hide" />
+                    </section>
+                @endif
+
+                @if($single)
+                    <section class="card"><h2 class="mb-2">{{ __('Seite löschen') }}</h2>
+                        <p class="mb-3 text-xs text-muted">{{ __('Diese Seite samt allen Inhalten löschen.') }}</p>
+                        <x-delete :action="'/profiles/'.$profile->id" :label="__('Seite löschen')" />
                     </section>
                 @endif
             </div>

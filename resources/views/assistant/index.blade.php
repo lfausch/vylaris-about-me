@@ -45,7 +45,7 @@
             @endif
 
             <form method="post" action="/assistant" class="card">@csrf
-                <h2 class="mb-1">{{ __('Profil vorschlagen lassen') }}</h2>
+                <h2 class="mb-1">{{ __('Inhalte vorschlagen lassen') }}</h2>
                 <p class="mb-4 text-sm text-muted">{{ __('Der Assistent sucht, was öffentlich über dich zu finden ist. Nichts kommt ohne deine Auswahl auf deine Seite.') }}</p>
                 @if($targets->count() > 1)
                     <x-field name="profile_id" type="select" :label="__('Für welche Seite')" :value="$profile->id" :options="$targets->mapWithKeys(fn ($p) => [$p->id => $p->title.' (/'.$p->path().')'])->all()" />

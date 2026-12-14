@@ -1,4 +1,4 @@
-<x-guest :title="__('Profil melden')">
+<x-guest :title="__('Seite melden')">
     <p class="mb-3 text-sm text-muted">{{ $title }} · /{{ $path }}</p>
     <form method="post" action="/{{ $path }}/report">@csrf
         <x-field name="reason" type="select" :label="__('Grund')" :options="['spam' => __('Spam'), 'abuse' => __('Missbrauch oder Belästigung'), 'fraud' => __('Betrug'), 'copyright' => __('Urheberrecht'), 'privacy' => __('Datenschutz'), 'other' => __('Anderes')]" />
