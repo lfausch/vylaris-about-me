@@ -60,7 +60,8 @@ class Installer
         // A cancelled attempt leaves tables behind that a plain migration trips over. The
         // database of the Docker stack belongs to this app alone, so it can start over as
         // long as nobody has an account. Other databases may be shared and are left alone.
-        $startOver = $this->databasePreset() !== null && (! Schema::hasTable('users') || DB::table('users')->doesntExist());
+        $startOver = $this->databasePreset() !== null && in_array(config('database.default'), ['mysql', 'mariadb'], true)
+            && (! Schema::hasTable('users') || DB::table('users')->doesntExist());
         Artisan::call($startOver ? 'migrate:fresh' : 'migrate', ['--force' => true]);
         Artisan::call('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true]);
     }
