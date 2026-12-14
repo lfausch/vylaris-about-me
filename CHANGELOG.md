@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## 1.10.1
+
+- Neue Release-Pipeline mit den Branches `canary`, `beta` und `main` und drei manuell gestarteten Workflows (Beta, Stable, Beta-Bypass). Am Produkt selbst ändert sich nichts.
+
 ## 1.10.0
 
 - Konto erstellen mit nur einem Passwortfeld; jedes Passwortfeld lässt sich anzeigen.

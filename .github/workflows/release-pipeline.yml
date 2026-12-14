@@ -1,0 +1,158 @@
+# Shared steps of the three release workflows. It cannot be started on its own.
+# Documentation: docs/releases.md
+name: Release pipeline
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        required: true
+      version:
+        type: string
+        default: ''
+      commit:
+        type: string
+        default: ''
+      confirm:
+        type: string
+        default: ''
+      dry_run:
+        type: boolean
+        default: false
+    secrets:
+      UPDATE_PRIVATE_KEY:
+        required: false
+      RELEASE_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  MODE: ${{ inputs.mode }}
+  VERSION_INPUT: ${{ inputs.version }}
+  EXPECTED_SHA: ${{ inputs.commit }}
+  CONFIRM: ${{ inputs.confirm }}
+  DRY_RUN: ${{ inputs.dry_run }}
+
+jobs:
+  plan:
+    name: Prüfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.plan.outputs.sha }}
+      version: ${{ steps.plan.outputs.version }}
+      channel: ${{ steps.plan.outputs.channel }}
+      already: ${{ steps.plan.outputs.already }}
+      json: ${{ steps.plan.outputs.json }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release_flow.py plan
+      - name: Summary
+        env:
+          RELEASE: ${{ steps.plan.outputs.json }}
+        run: |
+          {
+            echo "### $(jq -r .name <<<"$RELEASE")"
+            jq -r '"- Tag: \(.tag)\n- Quelle: \(.source) → \(.target)\n- Commit: \(.sha)\n- Bereits veröffentlicht: \(.already)"' <<<"$RELEASE"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Testen und bauen
+    needs: plan
+    if: needs.plan.outputs.already != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Release source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Release tooling
+        uses: actions/checkout@v4
+        with:
+          path: .pipeline
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, intl, zip, sodium, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Quality checks
+        run: |
+          composer install --no-interaction --prefer-dist
+          composer audit --abandoned=report
+          npm ci && npm run build
+          php artisan test
+      - name: Release notes
+        env:
+          RELEASE: ${{ needs.plan.outputs.json }}
+        run: python3 .pipeline/scripts/release_flow.py notes "$RUNNER_TEMP/notes.md"
+      - name: Build the signed ZIP
+        env:
+          UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_PRIVATE_KEY }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          CHANNEL: ${{ needs.plan.outputs.channel }}
+        run: |
+          # A test run signs with a throwaway key and is never published.
+          if [ "$DRY_RUN" = true ]; then
+            UPDATE_PRIVATE_KEY=$(php -r 'echo base64_encode(sodium_crypto_sign_secretkey(sodium_crypto_sign_keypair()));')
+            export UPDATE_PRIVATE_KEY
+          elif [ -z "$UPDATE_PRIVATE_KEY" ]; then
+            echo "::error::Das Secret UPDATE_PRIVATE_KEY fehlt, siehe docs/updates.md."; exit 1
+          fi
+          # A beta package calls itself 1.2.3-beta.1, so installations still get 1.2.3 later. Not committed.
+          echo "$VERSION" > VERSION
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+          php scripts/release.php "$CHANNEL"
+          (cd dist && sha256sum -- *.zip > SHA256SUMS)
+          cp "$RUNNER_TEMP/notes.md" notes.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: |
+            dist/
+            notes.md
+          if-no-files-found: error
+
+  publish:
+    name: Veröffentlichen
+    needs: [plan, build]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: ${{ inputs.mode == 'beta' && 'beta' || 'production' }}
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # GITHUB_TOKEN is enough; RELEASE_TOKEN only if branch rules or workflow changes need it (docs/releases.md).
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ needs.plan.outputs.json }}
+        run: python3 scripts/release_flow.py publish "$RUNNER_TEMP/release/dist" "$RUNNER_TEMP/release/notes.md"

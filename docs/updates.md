@@ -5,7 +5,7 @@ Die Plattform sucht neue Versionen in den [GitHub-Releases](https://github.com/l
 - Geprüft wird einmal täglich ab 03:00 Uhr (Cron), ausserdem beim Öffnen der Seite und mit «Jetzt suchen».
 - Automatisches Installieren ist eingeschaltet und dort abschaltbar.
 - Installiert wird nur ein Paket mit gültiger Signatur. Vorher entsteht ein Backup; schlägt etwas fehl, werden Code und Datenbank zurückgerollt. Eine fehlgeschlagene Version wird nicht von selbst erneut versucht.
-- Der Kanal «Stable» ignoriert Vorabversionen. «Beta» und «Staging» verhalten sich gleich und erhalten auch Vorabversionen. Die Kanäle sind keine Git-Branches: veröffentlicht wird immer von `main`, eine Vorabversion entsteht mit dem Haken «Vorabversion» im Workflow (Version zum Beispiel `1.5.0-beta.1`).
+- Der Kanal «Stable» ignoriert Vorabversionen. «Beta» und «Staging» verhalten sich gleich und erhalten auch Vorabversionen. Vorabversionen entstehen mit dem Workflow «Beta-Release» (zum Beispiel `1.11.0-beta.1`), Stable-Versionen mit «Stable-Release», siehe [releases.md](releases.md). Der Kanal einer Installation wählt nur, welche Releases sie nimmt.
 
 ## Einmalige Einrichtung: der Signierschlüssel
 
@@ -21,10 +21,7 @@ Geht der Schlüssel verloren, nehmen bestehende Installationen keine Updates meh
 
 ## Eine Version veröffentlichen
 
-1. `VERSION` erhöhen und in `CHANGELOG.md` einen Abschnitt `## <Version>` schreiben, beides nach `main` pushen.
-2. GitHub: «Actions > Release > Run workflow». Mit «Testlauf» wird nur gebaut, nichts veröffentlicht.
-
-Der Workflow prüft Version, Changelog und Secret, führt ein paar Smoke-Tests aus (Installer, alle Seiten, Updater), baut die ZIP, signiert sie und legt das Release `v<Version>` mit ZIP und Prüfsumme an.
+Siehe [releases.md](releases.md): entwickeln auf `canary`, dann «Beta-Release» und «Stable-Release». Jeder dieser Workflows prüft, testet, baut und signiert die ZIP und legt das Release mit ZIP und Prüfsumme an.
 
 ## Erstinstallation
 

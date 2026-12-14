@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [canary, main]
   pull_request:
 
 permissions:
@@ -67,6 +67,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Test the release logic
+        run: python3 -m unittest discover -s tests/release
       - name: Build the release ZIP
         run: |
           composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist

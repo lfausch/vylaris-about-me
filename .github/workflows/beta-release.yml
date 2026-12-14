@@ -1,0 +1,39 @@
+# canary -> beta, published as a GitHub pre-release. Started by hand (or deliberately by Claude).
+name: Beta-Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Erwartete Version, z. B. 1.11.0 (leer = aus der VERSION-Datei)
+        type: string
+      commit:
+        description: Erwarteter Commit (SHA, mind. 7 Zeichen; leer = aktueller Stand)
+        type: string
+      dry_run:
+        description: Testlauf, prüft und baut, veröffentlicht nichts
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One release at a time across all three workflows; a running one is never cancelled.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    uses: ./.github/workflows/release-pipeline.yml
+    permissions:
+      contents: write
+      actions: read
+    with:
+      mode: beta
+      version: ${{ inputs.version }}
+      commit: ${{ inputs.commit }}
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_PRIVATE_KEY }}
+      RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
