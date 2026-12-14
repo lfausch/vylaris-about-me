@@ -1,5 +1,6 @@
 <x-layout :title="$profile->title">
 <x-slot:actions>
+    @if(app(\App\Services\ProfileAssistant::class)->targets(auth()->user())->contains('id', $profile->id))<a class="btn btn-sm" href="/assistant?profile={{ $profile->id }}"><i class="bx bx-bot"></i> {{ __('KI-Assistent') }}</a>@endif
     <a class="btn btn-sm" href="/design/{{ $profile->id }}"><i class="bx bx-palette"></i> {{ __('Design') }}</a>
     @if($profile->published_version_id)
         <a class="btn btn-sm" href="/{{ $profile->path() }}" target="_blank" rel="noopener"><i class="bx bx-link-external"></i> {{ __('Live-Seite') }}</a>

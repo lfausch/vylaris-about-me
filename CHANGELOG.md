@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## 1.9.0
+
+- KI-Profil-Assistent: sucht auf Wunsch, was öffentlich über die eigene Person zu finden ist, und schlägt Inhalte für die eigene Seite vor. Übernommen wird nur Angehaktes.
+- Einrichtung unter «Plattform → KI-Assistent» mit beliebigem OpenAI-kompatiblem Endpunkt und wahlweise SearXNG, Brave Search oder einem selbst suchenden Modell. Freischaltung und Monatskontingent pro Tarif.
+
 ## 1.8.0
 
 - Neue Seite «Design»: Themes wählen und anpassen (Schrift, Knöpfe, Karten, Ecken, Kacheln, Hintergrundbild, Effekte). Einzelne Themes sind bezahlten Tarifen vorbehalten. Themes selbst pflegt nur noch die Plattform-Verwaltung.

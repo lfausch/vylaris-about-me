@@ -108,6 +108,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('notifications/unread', [AccountController::class, 'unread']);
     Route::put('notifications/preferences', [AccountController::class, 'preferences']);
 
+    Route::controller(\App\Http\Controllers\AssistantController::class)->prefix('assistant')->group(function () {
+        Route::get('/', 'index')->name('assistant');
+        Route::post('/', 'start')->middleware('throttle:4,10');
+        Route::get('{run}', 'status')->whereNumber('run');
+        Route::post('{run}/apply', 'apply')->whereNumber('run')->middleware('throttle:10,1');
+        Route::delete('{run}', 'discard')->whereNumber('run');
+    });
     Route::get('my-page', [MyPage::class, 'show'])->name('my-page');
     Route::put('my-page', [MyPage::class, 'update'])->middleware('throttle:30,1');
     Route::get('my-page/share', [Share::class, 'mine']);
@@ -284,10 +291,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('licenses/activate', 'activateLicense');
         Route::post('licenses/issue', 'issueLicense');
         Route::delete('licenses/{license}', 'revokeLicense');
-        Route::get('settings/{tab?}', 'settings')->whereIn('tab', ['legal', 'access', 'mail', 'services', 'server']);
-        Route::post('config/{tab}', 'saveConfig')->whereIn('tab', ['mail', 'services', 'server'])->middleware('throttle:10,1');
+        Route::get('settings/{tab?}', 'settings')->whereIn('tab', ['legal', 'access', 'mail', 'services', 'server', 'ai']);
+        Route::post('config/{tab}', 'saveConfig')->whereIn('tab', ['mail', 'services', 'server', 'ai'])->middleware('throttle:10,1');
         Route::post('testmail', 'testMail')->middleware('throttle:5,1');
         Route::post('sso/test', 'testSso')->middleware('throttle:20,1');
+        Route::post('ai/test', 'testAi')->middleware('throttle:6,1');
         Route::post('branding', 'saveBranding');
         Route::post('settings', 'saveSettings');
         Route::post('templates', 'saveTemplate');

@@ -129,10 +129,16 @@ class Navigation
             return ['area' => 'app', 'sections' => [], 'more' => []];
         }
         if ($this->employeeOnly($user, $organization)) {
-            return ['area' => 'app', 'sections' => ['' => [['my-page', 'bx-user-pin', 'Meine Seite']]], 'more' => []];
+            return ['area' => 'app', 'sections' => ['' => array_values(array_filter([['my-page', 'bx-user-pin', 'Meine Seite'], $this->assistant($user)]))], 'more' => []];
         }
 
         return $this->manages($user, $organization) ? $this->company($user, $organization) : $this->app($user, $organization);
+    }
+
+    /** Only for people who have a page of their own that may use it. */
+    private function assistant(User $user): ?array
+    {
+        return app(ProfileAssistant::class)->targets($user)->isNotEmpty() ? ['assistant', 'bx-bot', 'KI-Assistent'] : null;
     }
 
     private function app(User $user, Organization $organization): array
@@ -147,6 +153,7 @@ class Navigation
             $this->hasPage($user) ? ['my-page', 'bx-user-pin', 'Meine Seite'] : null,
             $can('profiles.view') ? ['profiles', 'bx-id-card', 'Profile'] : null,
             $can('profiles.edit') && $this->hasProfiles($organization) ? ['design', 'bx-palette', 'Design'] : null,
+            $this->assistant($user),
             $can('analytics.view') && $this->statistics($organization) ? ['analytics', 'bx-line-chart', 'Statistik'] : null,
             $can('profiles.edit') && $this->messages($organization) ? ['inbox', 'bx-envelope', 'Nachrichten'] : null,
         ];
@@ -172,6 +179,7 @@ class Navigation
                 ['company', 'bx-home', 'Übersicht'],
                 $edit && ! $settings['setup_done'] ? ['company/setup', 'bx-navigation', 'Einrichtung abschliessen'] : null,
                 $this->hasPage($user) ? ['my-page', 'bx-user-pin', 'Meine Seite'] : null,
+                $this->assistant($user),
                 ['company/team', 'bx-group', $organization->isClub() ? 'Mitglieder' : 'Mitarbeitende', $requested],
                 // As long as nobody can see the pages, this is the next thing to do.
                 $organization->approved_at ? null : $domain,
@@ -214,6 +222,7 @@ class Navigation
                 ['admin/settings/access', 'bx-shield', 'Zugang und Backups'],
                 ['admin/settings/mail', 'bx-envelope', 'E-Mail'],
                 ['admin/settings/services', 'bx-plug', 'Anmeldung und Zahlung'],
+                ['admin/settings/ai', 'bx-bot', 'KI-Assistent'],
                 ['admin/settings/server', 'bx-server', 'Server'],
             ],
             'System' => [

@@ -134,6 +134,28 @@ class AdminController extends Controller
             : __('Unter dieser Adresse antwortet kein OpenID-Connect-Anbieter. Bitte Angaben prüfen.')]);
     }
 
+    /** Asks the model for one word and, if a search service is set, runs one query. */
+    public function testAi(\App\Services\ProfileAssistant $assistant)
+    {
+        if (! $assistant->configured()) {
+            return back()->withErrors(['ai' => __('Bitte zuerst Basis-Adresse und Modell speichern.')]);
+        }
+        try {
+            $assistant->ask([['role' => 'user', 'content' => 'Reply with the single word OK.']], 20);
+        } catch (\Throwable $e) {
+            return back()->withErrors(['ai' => __('Das Modell antwortet nicht: :reason', ['reason' => mb_substr($e->getMessage(), 0, 200)])]);
+        }
+        try {
+            if (in_array(config('platform.ai.search'), ['searxng', 'brave'], true) && ! $assistant->search('Vylaris')) {
+                return back()->withErrors(['ai' => __('Das Modell antwortet, die Websuche liefert aber keine Treffer.')]);
+            }
+        } catch (\Throwable $e) {
+            return back()->withErrors(['ai' => __('Die Websuche antwortet nicht: :reason', ['reason' => mb_substr($e->getMessage(), 0, 200)])]);
+        }
+
+        return $this->ok('Modell und Suche antworten.');
+    }
+
     public function testMail(Request $request)
     {
         $to = $request->user()->email;
@@ -154,7 +176,7 @@ class AdminController extends Controller
     public function updateUser(Request $request, User $user)
     {
         abort_if($user->is($request->user()), 422, __('Du kannst dein eigenes Konto hier nicht ändern.'));
-        $action = $request->validate(['action' => 'required|in:suspend,unsuspend,promote,demote,verify,reset2fa'])['action'];
+        $action = $request->validate(['action' => 'required|in:suspend,unsuspend,promote,demote,verify,reset2fa,resetai'])['action'];
         match ($action) {
             'suspend' => $user->forceFill(['suspended_at' => now()]),
             'unsuspend' => $user->forceFill(['suspended_at' => null]),
@@ -162,6 +184,7 @@ class AdminController extends Controller
             'demote' => $user->forceFill(['is_super_admin' => false]),
             'verify' => $user->forceFill(['email_verified_at' => now()]),
             'reset2fa' => $user->forceFill(['totp_secret' => null, 'recovery_codes' => null]),
+            'resetai' => $user->forceFill(['ai_name' => null]),
         };
         $user->save();
         if (in_array($action, ['suspend', 'demote', 'reset2fa'], true)) {
@@ -306,7 +329,7 @@ class AdminController extends Controller
     public function settings(Request $request)
     {
         $tab = $request->route('tab') ?? 'appearance';
-        $config = in_array($tab, ['mail', 'services', 'server'], true) ? app(ServerConfig::class)->form($tab) : [];
+        $config = in_array($tab, ['mail', 'services', 'server', 'ai'], true) ? app(ServerConfig::class)->form($tab) : [];
 
         return view('admin.settings', [
             'config' => $config,

@@ -1,4 +1,4 @@
-<x-layout :title="__(['appearance' => 'Aussehen', 'legal' => 'Rechtstexte', 'access' => 'Zugang und Backups', 'mail' => 'E-Mail', 'services' => 'Anmeldung und Zahlung', 'server' => 'Server'][$tab])">
+<x-layout :title="__(['appearance' => 'Aussehen', 'legal' => 'Rechtstexte', 'access' => 'Zugang und Backups', 'mail' => 'E-Mail', 'services' => 'Anmeldung und Zahlung', 'server' => 'Server', 'ai' => 'KI-Assistent'][$tab])">
     <div class="max-w-3xl space-y-4">
         @if($tab === 'appearance')
             <form method="post" action="/admin/branding" enctype="multipart/form-data" class="card">@csrf<h2 class="mb-3">{{ __('White Label') }}</h2>@include('partials.brand-form')
@@ -42,7 +42,13 @@
             </div></details>
         @else
             @if($tab === 'services')@include('partials.sso-wizard', ['sso' => $config['Single Sign-on (OpenID Connect)']])@endif
+            @if($tab === 'ai')
+                <p class="text-sm text-muted">{{ __('Der Assistent sucht auf Wunsch einer Person, was öffentlich über sie selbst zu finden ist, und schlägt Inhalte für ihre Seite vor. Freigeschaltet wird er pro Tarif unter «Tarife».') }}</p>
+            @endif
             @include('partials.server-config')
+            @if($tab === 'ai')
+                <form method="post" action="/admin/ai/test" class="card">@csrf<button class="btn"><i class="bx bx-plug"></i> {{ __('Gespeicherte Einstellungen testen') }}</button></form>
+            @endif
             @if($tab === 'server')
                 <details class="card"><summary class="cursor-pointer">{{ __('Nur in der .env') }}</summary><div class="mt-3 space-y-3">
                     @foreach(\App\Services\ServerConfig::ENV_ONLY as $names => $reason)<div class="text-sm"><code class="break-all text-xs">{{ $names }}</code><div class="text-muted">{{ __($reason) }}</div></div>@endforeach

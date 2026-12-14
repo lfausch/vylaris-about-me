@@ -33,6 +33,17 @@ return [
         'trust_email' => (bool) env('OIDC_TRUST_EMAIL', false),
     ],
 
+    // The profile assistant: any endpoint that speaks the OpenAI chat API.
+    'ai' => [
+        'base_url' => env('AI_BASE_URL'),
+        'api_key' => env('AI_API_KEY'),
+        'model' => env('AI_MODEL'),
+        // none | searxng | brave | model (the model searches the web itself)
+        'search' => env('AI_SEARCH', 'none'),
+        'searxng_url' => env('AI_SEARXNG_URL'),
+        'brave_key' => env('AI_BRAVE_KEY'),
+    ],
+
     'branding' => [
         'name' => 'Vylaris About Me',
         'primary' => '#22d3ee',
@@ -88,6 +99,7 @@ return [
         'storage_mb' => 'Speicherplatz (MB)',
         'domains' => 'Eigene Domains',
         'analytics_days' => 'Analytics-Historie (Tage)',
+        'ai_runs' => 'KI-Vorschläge pro Person und Monat',
     ],
     'features' => [
         'custom_html' => 'Eigenes HTML/CSS',
@@ -95,6 +107,7 @@ return [
         'integrations' => 'Webhooks, Plugins und Automationen',
         'organizations' => 'Unterorganisationen und eigene Rollen',
         'premium_themes' => 'Premium-Themes',
+        'ai_assistant' => 'KI-Profil-Assistent',
         'remove_branding' => 'Plattform-Hinweis ausblenden',
     ],
 
@@ -116,7 +129,7 @@ return [
         'blog', 'site', 'status', 'up', 'developers', 'build', 'storage', 'password', 'email', 'invite', 'two-factor',
         'auth', 'webauthn', 'cron', 'billing', 'legal', 'sitemap', 'robots', 'help', 'support', 'www',
         'company', 'join', 'my-page', 'account', 'notifications', 'organization', 'organizations', 'profiles', 'themes',
-        'content', 'library', 'domains', 'design', 'verwaltung', 'analytics', 'inbox', 'integrations', 'automations', 'reseller', 'payments',
+        'content', 'library', 'assistant', 'domains', 'design', 'verwaltung', 'analytics', 'inbox', 'integrations', 'automations', 'reseller', 'payments',
     ],
 
     // Would collide with the actions below a page, e.g. /company/report.

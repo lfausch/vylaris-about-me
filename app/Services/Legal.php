@@ -57,6 +57,14 @@ class Legal
             $o['mail_provider'] !== '' ? "- E-Mail-Versand: {$o['mail_provider']}" : '- Anbieter für den E-Mail-Versand',
         ]);
 
+        if (app(ProfileAssistant::class)->configured()) {
+            $host = parse_url((string) config('platform.ai.base_url'), PHP_URL_HOST);
+            $search = match (config('platform.ai.search')) {
+                'brave' => ', Brave Search', 'searxng' => ' und ein eigener Suchdienst, der Suchmaschinen befragt', default => '',
+            };
+            $processors[] = "- KI-Profil-Assistent, nur wenn du ihn startest: Dein Name, deine Angaben und die gefundenen öffentlichen Seiten gehen an den KI-Dienst ($host)$search. Suchergebnisse werden nach 7 Tagen gelöscht.";
+        }
+
         return strtr((string) file_get_contents(resource_path("legal/de/$doc.md")), [
             '{platform}' => $platform,
             '{url}' => rtrim((string) config('app.url'), '/'),

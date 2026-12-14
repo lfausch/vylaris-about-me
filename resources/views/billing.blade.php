@@ -4,7 +4,8 @@
         // A private person has no members, employee pages or own domains.
         $limitKeys = array_diff_key(config('platform.limits'), $organization->isCompany() ? [] : array_flip(['members', 'employees', 'domains']));
         $featureKeys = array_diff_key(config('platform.features'), $organization->isCompany() ? [] : array_flip(['organizations']));
-        $usage = collect($usage)->only(array_keys($limitKeys));
+        // Counted per person, so it does not belong into the usage of the organisation.
+        $usage = collect($usage)->only(array_diff(array_keys($limitKeys), ['ai_runs']));
     @endphp
     <div class="card mb-4"><h2 class="mb-3">{{ __('Aktueller Tarif') }}: <span class="text-primary">{{ $plan?->name ?? __('Unbegrenzt') }}</span></h2>
         <div class="grid gap-3 sm:grid-cols-4">@foreach($usage as $key => [$used, $limit])<div><div class="label">{{ __(config("platform.limits.$key")) }}</div><div class="text-lg">{{ $used }} / {{ $limit ?? '∞' }}</div><div class="h-1.5 rounded-full bg-panel2"><div class="h-1.5 rounded-full bg-primary" style="width: {{ $limit ? min(100, $used / max(1, $limit) * 100) : 0 }}%"></div></div></div>@endforeach</div>
@@ -15,7 +16,7 @@
             @foreach($plans as $p)
                 <form method="post" action="/billing/subscribe" class="card card-hover {{ $plan?->id === $p->id ? 'border-primary' : '' }}">@csrf<input type="hidden" name="plan_id" value="{{ $p->id }}">
                     <h2>{{ $p->name }}</h2><div class="my-2 text-2xl font-semibold">{{ money($p->price_monthly, $p->currency) }}<span class="text-sm text-muted">/{{ __('Monat') }}</span></div>
-                    <ul class="mb-3 text-sm text-muted">@foreach($limitKeys as $k => $l)<li>{{ __($l) }}: {{ $p->limits[$k] ?? '∞' }}</li>@endforeach @foreach($featureKeys as $k => $l) @if($p->limits[$k] ?? false)<li><i class="bx bx-check text-primary"></i> {{ __($l) }}</li>@endif @endforeach</ul>
+                    <ul class="mb-3 text-sm text-muted">@foreach($limitKeys as $k => $l)@if($k !== 'ai_runs' || ($p->limits['ai_assistant'] ?? false))<li>{{ __($l) }}: {{ $p->limits[$k] ?? '∞' }}</li>@endif @endforeach @foreach($featureKeys as $k => $l) @if($p->limits[$k] ?? false)<li><i class="bx bx-check text-primary"></i> {{ __($l) }}</li>@endif @endforeach</ul>
                     @if($plan?->id !== $p->id && ($p->price_monthly || $p->price_yearly || $p->price_once))
                         <x-field name="interval" type="select" :label="__('Zahlweise')" :options="array_filter(['month' => $p->price_monthly ? __('Monatlich').' '.money($p->price_monthly, $p->currency) : null, 'year' => $p->price_yearly ? __('Jährlich').' '.money($p->price_yearly, $p->currency) : null, 'once' => $p->price_once ? __('Einmalig').' '.money($p->price_once, $p->currency) : null])" />
                         <x-field name="provider" type="select" :label="__('Zahlungsart')" :options="collect($providers)->mapWithKeys(fn ($x) => [$x => $x === 'manual' ? __('Rechnung') : ucfirst($x)])->all()" />

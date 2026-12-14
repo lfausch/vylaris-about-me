@@ -2,7 +2,7 @@
     @foreach($config as $group => $fields)
         @continue($group === 'Single Sign-on (OpenID Connect)')
         @php $set = collect($fields)->contains(fn ($f, $key) => $f['source'] !== null && $key !== 'PAYPAL_SANDBOX' && $key !== 'OIDC_LABEL'); @endphp
-        <details class="card" @if($tab !== 'services' && $loop->first || $errors->hasAny(array_keys($fields))) open @endif>
+        <details class="card" @if($tab === 'ai' || $tab !== 'services' && $loop->first || $errors->hasAny(array_keys($fields))) open @endif>
             <summary class="flex cursor-pointer items-center gap-2"><b class="flex-1">{{ __($group) }}</b>@if($tab === 'services' && $group !== 'Passkeys')<span class="badge {{ $set ? 'badge-on' : '' }}">{{ $set ? __('Eingerichtet') : __('Nicht eingerichtet') }}</span>@endif</summary>
             <div class="mt-3">
                 @if(isset($hints[$group]))<p class="mb-3 text-xs text-muted">{{ __($hints[$group][0]) }} <code class="select-all break-all">{{ $hints[$group][1] }}</code></p>@endif

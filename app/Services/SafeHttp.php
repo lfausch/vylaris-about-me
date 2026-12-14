@@ -56,6 +56,39 @@ class SafeHttp
         return (bool) filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
     }
 
+    /**
+     * Reads a public page. Every redirect is checked like a new address.
+     *
+     * @return array{url:string, type:string, body:string}|null
+     */
+    public function get(string $url, int $maxBytes = 1_500_000): ?array
+    {
+        for ($hop = 0; $hop < 4; $hop++) {
+            [$host, $port, $ip] = $this->inspect($url);
+            $response = Http::withOptions([
+                'allow_redirects' => false,
+                'curl' => [CURLOPT_RESOLVE => ["$host:$port:$ip"]],
+                'progress' => function ($total, $done) use ($maxBytes) {
+                    if ($done > $maxBytes) {
+                        throw new RuntimeException('Response too large');
+                    }
+                },
+            ])->withHeaders(['User-Agent' => 'VylarisAboutMe/1.0', 'Accept' => 'text/html,text/plain,application/json'])
+                ->connectTimeout(3)->timeout(6)->get($url);
+            if ($response->redirect() && ($next = $response->header('Location')) !== '') {
+                $url = (string) \GuzzleHttp\Psr7\UriResolver::resolve(new \GuzzleHttp\Psr7\Uri($url), new \GuzzleHttp\Psr7\Uri($next));
+
+                continue;
+            }
+
+            return $response->successful()
+                ? ['url' => $url, 'type' => strtolower($response->header('Content-Type')), 'body' => substr($response->body(), 0, $maxBytes)]
+                : null;
+        }
+
+        return null;
+    }
+
     public function post(string $url, string $body, array $headers = []): Response
     {
         [$host, $port, $ip] = $this->inspect($url);

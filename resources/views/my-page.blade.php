@@ -1,5 +1,6 @@
 <x-layout :title="__('Meine Seite')">
     <x-slot:actions>
+        @if(app(\App\Services\ProfileAssistant::class)->targets(auth()->user())->contains('id', $profile->id))<a class="btn btn-sm" href="/assistant?profile={{ $profile->id }}"><i class="bx bx-bot"></i> {{ __('KI-Assistent') }}</a>@endif
         <a class="btn btn-sm" href="/my-page/share"><i class="bx bx-qr"></i> {{ __('Teilen') }}</a>
         <a class="btn btn-sm btn-primary" href="/{{ $profile->path() }}" target="_blank" rel="noopener"><i class="bx bx-link-external"></i> {{ __('Ansehen') }}</a>
     </x-slot:actions>

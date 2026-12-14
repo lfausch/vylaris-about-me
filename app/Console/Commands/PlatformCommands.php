@@ -110,6 +110,9 @@ class PlatformCommands extends Command
             Submission::withoutGlobalScope('tenant')->where('organization_id', $organization->id)->where('created_at', '<', $cutoff)->delete();
         }
         LogEntry::where('created_at', '<', now()->subDays(400))->delete();
+        // Findings are only needed until somebody has looked at them; the rows count the monthly quota.
+        \App\Models\AiRun::where('created_at', '<', now()->subDays(7))->update(['input' => null, 'result' => null]);
+        \App\Models\AiRun::where('created_at', '<', now()->subDays(62))->delete();
         app(Billing::class)->maintain();
         app(Licensing::class)->check();
         foreach (Domain::withoutGlobalScope('tenant')->whereNotNull('verified_at')->cursor() as $domain) {

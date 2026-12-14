@@ -74,6 +74,18 @@ class ServerConfig
                 ],
                 'Passkeys' => ['WEBAUTHN_NAME' => ['webauthn.relying_party.name', 'Angezeigter Name', 'text']],
             ],
+            'ai' => [
+                'KI-Endpunkt (OpenAI-kompatibel)' => [
+                    'AI_BASE_URL' => ['platform.ai.base_url', 'Basis-Adresse, zum Beispiel https://api.openai.com/v1', 'url'],
+                    'AI_API_KEY' => ['platform.ai.api_key', 'API-Schlüssel (leer, wenn der Endpunkt keinen braucht)', 'secret'],
+                    'AI_MODEL' => ['platform.ai.model', 'Modell', 'text'],
+                ],
+                'Websuche' => [
+                    'AI_SEARCH' => ['platform.ai.search', 'Womit gesucht wird', 'select', ['none' => 'Keine Suche, nur die eigenen Links der Person', 'searxng' => 'SearXNG (selbst gehostet)', 'brave' => 'Brave Search API', 'model' => 'Das Modell sucht selbst']],
+                    'AI_SEARXNG_URL' => ['platform.ai.searxng_url', 'Adresse von SearXNG', 'url'],
+                    'AI_BRAVE_KEY' => ['platform.ai.brave_key', 'Brave-Schlüssel', 'secret'],
+                ],
+            ],
             'server' => [
                 'Allgemein' => [
                     'APP_NAME' => ['app.name', 'Name der Anwendung', 'text'],
