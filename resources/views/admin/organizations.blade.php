@@ -1,5 +1,4 @@
 <x-layout :title="__('Organisationen und Mandanten')">
-    @include('admin.nav')
     <form method="get" class="mb-3 flex flex-wrap gap-2"><input class="input max-w-xs" name="q" value="{{ request('q') }}" placeholder="{{ __('Suche') }}" aria-label="{{ __('Suche') }}">
         <select class="input !w-56" name="filter" aria-label="{{ __('Filter') }}"><option value="">{{ __('Alle') }}</option><option value="waiting" @selected(request('filter') === 'waiting')>{{ __('Wartet auf Freigabe') }} ({{ $waiting }})</option><option value="reported" @selected(request('filter') === 'reported')>{{ __('Gemeldet') }}</option></select>
         <button class="btn">{{ __('Suchen') }}</button></form>

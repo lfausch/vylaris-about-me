@@ -1,5 +1,4 @@
 <x-layout :title="__('Moderation')">
-    @include('admin.nav')
     <h2 class="mb-2">{{ __('Prüfwarteschlange') }}</h2>
     @forelse($reports as $r)
         <div class="card mb-3"><div class="flex flex-wrap items-center gap-2"><b>{{ $r->profile->title }}</b><a class="text-sm text-primary" href="/{{ $r->profile->path() }}" target="_blank" rel="noopener">/{{ $r->profile->path() }}</a><span class="badge">{{ __($r->reason) }}</span><span class="badge {{ in_array($r->status, ['open', 'escalated']) ? 'badge-on' : '' }}">{{ __($r->status) }} · {{ __('Stufe') }} {{ $r->level }}</span><span class="text-xs text-muted">{{ dt($r->created_at) }}</span>

@@ -1,5 +1,4 @@
 <x-layout :title="__('Lizenzen')">
-    @include('admin.nav')
     <div class="grid gap-4 lg:grid-cols-2">
         <div class="card"><h2 class="mb-2">{{ __('Diese Installation') }}</h2>
             <p class="text-sm">{{ __('Modus') }}: <b>{{ config('platform.mode') }}</b><br>{{ __('Installations-ID') }}: <code class="select-all">{{ $installation }}</code><br>{{ __('Status') }}: <span class="badge {{ $status['state'] === 'active' ? 'badge-on' : '' }}">{{ __($status['state']) }}</span><br>{{ __('Tarif') }}: {{ $status['plan'] ?? '–' }} · {{ __('Gültig bis') }}: {{ $status['expires'] ?? '–' }}</p>

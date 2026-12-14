@@ -24,10 +24,37 @@
         ['developers', 'bx-code-alt', 'Entwickler', ! $employeeOnly],
         ['admin', 'bx-shield-quarter', 'Plattform', auth()->user()->is_super_admin],
     ], fn ($i) => $i[3]);
+
+    // Administration has its own interface with its own sidebar.
+    $area = match (true) {
+        request()->is('admin', 'admin/*') && auth()->user()->is_super_admin => 'platform',
+        request()->is('company', 'company/*') && $isCompany && $can('members.manage') => 'company',
+        default => 'app',
+    };
+    $club = $organization?->isClub() ?? false;
+    $sections = match ($area) {
+        'platform' => [
+            '' => [['admin', 'bx-pulse', 'Monitoring']],
+            'Kunden' => [['admin/users', 'bx-user', 'Benutzer'], ['admin/organizations', 'bx-buildings', 'Organisationen'], ['admin/moderation', 'bx-flag', 'Moderation']],
+            'Verkauf' => [['admin/plans', 'bx-package', 'Tarife'], ['admin/billing', 'bx-credit-card', 'Zahlungen'], ['admin/licenses', 'bx-key', 'Lizenzen']],
+            'System' => [['admin/settings', 'bx-cog', 'Einstellungen'], ['admin/updates', 'bx-refresh', 'Updates'], ['admin/backups', 'bx-data', 'Backups'], ['admin/logs', 'bx-list-ul', 'Protokolle'], ['admin/plugins', 'bx-extension', 'Plugins']],
+        ],
+        'company' => array_filter([
+            '' => [['company', 'bx-home', 'Übersicht']],
+            'Personen' => array_values(array_filter([['company/team', 'bx-group', $club ? 'Mitglieder' : 'Mitarbeitende'], ['company/access', 'bx-lock-open-alt', 'Rollen und Zugriffe']])),
+            'Auftritt' => $can('settings.manage') ? [['company/basics', 'bx-info-circle', 'Angaben'], ['company/design', 'bx-palette', 'Design'], ['company/links', 'bx-link', 'Firmen-Links'], ['company/rules', 'bx-slider', 'Vorgaben']] : [],
+            'Einrichtung' => $can('settings.manage') ? [['company/setup', 'bx-navigation', 'Assistent'], ['company/domain', 'bx-check-shield', 'Domain und Freischaltung']] : [],
+            'Auswertung' => array_values(array_filter([$can('analytics.view') ? ['company/statistics', 'bx-line-chart', 'Statistik'] : null, $can('billing.manage') ? ['company/billing', 'bx-credit-card', 'Abrechnung'] : null])),
+        ]),
+        default => [],
+    };
+    $companies = $area === 'company' ? ($organizations ?? collect())->filter->isCompany() : collect();
+    $logo = $area === 'company' ? $organization->companySettings()['logo'] : '';
 @endphp
 <x-html :title="$title">
 <div class="lg:flex" x-data="{ menu: false }">
     <aside class="fixed inset-y-0 left-0 z-40 w-60 -translate-x-full overflow-y-auto border-r border-line bg-panel p-3 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0" :class="menu && '!translate-x-0'">
+        @if($area === 'app')
         <a href="/dashboard" class="mb-4 block px-2 pt-2"><x-logo /></a>
         @if(! empty($organizations) && $organizations->count() > 1)
             <div class="mb-3" x-data="{ open: false }">
@@ -48,6 +75,36 @@
                 <a href="/{{ $path }}" class="nav-link" @if(request()->is($path, "$path/*")) aria-current="page" @endif><i class="bx {{ $icon }} text-lg"></i>{{ __($label) }}</a>
             @endforeach
         </nav>
+        @else
+            <div class="mb-4 flex items-center gap-2 px-2 pt-2">
+                @if($logo !== '')<img src="{{ route('media.show', $logo) }}" alt="" class="h-9 w-9 rounded-lg object-contain">@else<i class="bx {{ $area === 'platform' ? 'bx-shield-quarter' : 'bx-buildings' }} text-3xl text-primary"></i>@endif
+                <div class="min-w-0">
+                    <div class="truncate font-semibold">{{ $area === 'platform' ? ($brand['name'] ?? config('platform.branding.name')) : $organization->name }}</div>
+                    <div class="text-xs uppercase tracking-wide text-primary">{{ $area === 'platform' ? __('Plattform-Verwaltung') : ($club ? __('Vereinsverwaltung') : __('Firmenverwaltung')) }}</div>
+                </div>
+            </div>
+            @if($companies->count() > 1)
+                <div class="mb-3 space-y-1 border-b border-line pb-3">
+                    @foreach($companies->where('id', '!=', $organization->id) as $item)
+                        <form method="post" action="/organizations/{{ $item->id }}/switch">@csrf<input type="hidden" name="to" value="company">
+                            <button class="nav-link w-full cursor-pointer text-left text-xs"><i class="bx bx-transfer"></i> <span class="truncate">{{ $item->name }}</span></button>
+                        </form>
+                    @endforeach
+                </div>
+            @endif
+            <nav aria-label="{{ __('Verwaltung') }}" class="space-y-0.5">
+                @foreach($sections as $heading => $items)
+                    @if($heading !== '' && $items)<div class="label !mb-1 px-2 pt-3">{{ __($heading) }}</div>@endif
+                    @foreach($items as [$path, $icon, $label])
+                        <a href="/{{ $path }}" class="nav-link" @if(request()->is($path) || (! in_array($path, ['admin', 'company'], true) && request()->is("$path/*"))) aria-current="page" @endif><i class="bx {{ $icon }} text-lg"></i>{{ __($label) }}</a>
+                    @endforeach
+                @endforeach
+            </nav>
+            <div class="mt-4 space-y-0.5 border-t border-line pt-3">
+                @if($area === 'company')<a class="nav-link" href="/{{ $organization->slug }}" target="_blank" rel="noopener"><i class="bx bx-link-external text-lg"></i>{{ $club ? __('Vereinsseite') : __('Firmenseite') }}</a>@endif
+                <a class="nav-link" href="/dashboard"><i class="bx bx-arrow-back text-lg"></i>{{ __('Zurück zur Plattform') }}</a>
+            </div>
+        @endif
     </aside>
     <div class="fixed inset-0 z-30 bg-black/50 lg:hidden" x-show="menu" x-cloak x-transition.opacity @click="menu = false"></div>
     <div class="min-w-0 flex-1">

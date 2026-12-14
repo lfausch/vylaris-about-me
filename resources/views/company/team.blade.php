@@ -1,9 +1,8 @@
 <x-layout :title="$company->isClub() ? __('Mitglieder') : __('Mitarbeitende')">
-    @include('company.nav')
     @include('company.status')
     <div class="mb-4 flex flex-wrap items-center gap-2">
         <span class="badge {{ $seats[1] !== null && $seats[0] >= $seats[1] ? '!border-amber-400 !text-amber-400' : '' }}">{{ __('Plätze belegt') }}: {{ $seats[0] }} / {{ $seats[1] ?? '∞' }}</span>
-        @if($seats[1] !== null && $seats[0] >= $seats[1])<a class="btn btn-sm" href="/billing"><i class="bx bx-up-arrow-circle"></i> {{ __('Tarif erweitern') }}</a>@endif
+        @if($seats[1] !== null && $seats[0] >= $seats[1])<a class="btn btn-sm" href="/company/billing"><i class="bx bx-up-arrow-circle"></i> {{ __('Tarif erweitern') }}</a>@endif
         <a class="btn btn-sm ml-auto" href="/company/team/export"><i class="bx bx-download"></i> {{ __('Als CSV exportieren') }}</a>
         @unless($own)<form method="post" action="/company/team/self">@csrf<button class="btn btn-sm"><i class="bx bx-id-card"></i> {{ __('Auch für mich eine Seite anlegen') }}</button></form>@endunless
     </div>

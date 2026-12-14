@@ -1,5 +1,4 @@
 <x-layout :title="__('Globale Einstellungen')">
-    @include('admin.nav')
     <div class="grid gap-4 lg:grid-cols-2">
         <form method="post" action="/admin/branding" enctype="multipart/form-data" class="card">@csrf<h2 class="mb-3">{{ __('White Label') }}</h2>@include('partials.brand-form')
             <x-field name="default_theme" type="select" :label="__('Standard-Theme neuer Profile')" :value="$brand['default_theme']" :options="['' => '–'] + $themes->pluck('name', 'id')->all()" />

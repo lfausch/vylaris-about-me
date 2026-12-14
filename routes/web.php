@@ -111,6 +111,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('company')->group(function () {
         Route::get('/', [Company::class, 'index'])->name('company');
         Route::post('/', [Company::class, 'store'])->middleware('throttle:5,1');
+        // Pages of the normal interface, shown inside the company administration.
+        Route::get('statistics', [Stats::class, 'index'])->middleware('perm:analytics.view');
+        Route::get('billing', [Billing::class, 'index'])->middleware('perm:billing.manage');
+        Route::get('access', [Org::class, 'show'])->middleware('perm:members.manage');
         Route::middleware('perm:members.manage')->group(function () {
             Route::controller(Employees::class)->prefix('team')->group(function () {
                 Route::get('/', 'index')->name('company.team');

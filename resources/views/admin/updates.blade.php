@@ -1,5 +1,4 @@
 <x-layout :title="__('Updates')">
-    @include('admin.nav')
     <div class="grid gap-4 lg:grid-cols-2">
         <div class="card">
             <p class="mb-2 text-sm">{{ __('Installierte Version') }}: <b>{{ config('platform.version') }}</b></p>

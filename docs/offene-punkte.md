@@ -1,4 +1,4 @@
-# Offene Punkte zu 1.4.0
+# Offene Punkte zu 1.5.0
 
 Die Anforderungen wurden in der Breite umgesetzt. Folgendes fehlt, ist vereinfacht oder ungeprüft.
 

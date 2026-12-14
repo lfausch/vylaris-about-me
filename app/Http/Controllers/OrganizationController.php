@@ -33,7 +33,7 @@ class OrganizationController extends Controller
         abort_unless($this->access->organizations($request->user())->contains('id', $id), 403);
         $request->user()->forceFill(['current_organization_id' => $id])->save();
 
-        return redirect('/dashboard');
+        return redirect($request->input('to') === 'company' ? '/company' : '/dashboard');
     }
 
     public function show()

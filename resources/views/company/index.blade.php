@@ -3,13 +3,12 @@
         <a class="btn btn-sm" href="/{{ $company->slug }}" target="_blank" rel="noopener"><i class="bx bx-link-external"></i> {{ __('Firmenseite') }}</a>
         <a class="btn btn-sm btn-primary" href="/company/team"><i class="bx bx-user-plus"></i> {{ __('Person hinzufügen') }}</a>
     </x-slot:actions>
-    @include('company.nav')
     @include('company.status')
     <div class="grid gap-4 sm:grid-cols-4">
         <div class="card card-hover"><div class="label">{{ __('Aktiv') }}</div><div class="text-3xl font-semibold">{{ $active }}</div></div>
         <div class="card card-hover"><div class="label">{{ __('Eingeladen') }}</div><div class="text-3xl font-semibold">{{ $invited }}</div></div>
         <a class="card card-hover" href="/company/team"><div class="label">{{ __('Offene Anfragen') }}</div><div class="text-3xl font-semibold {{ $requested ? 'text-primary' : '' }}">{{ $requested }}</div></a>
-        <a class="card card-hover" href="/billing"><div class="label">{{ __('Plätze belegt') }}</div><div class="text-3xl font-semibold">{{ $seats[0] }}<span class="text-base text-muted"> / {{ $seats[1] ?? '∞' }}</span></div></a>
+        <a class="card card-hover" href="/company/billing"><div class="label">{{ __('Plätze belegt') }}</div><div class="text-3xl font-semibold">{{ $seats[0] }}<span class="text-base text-muted"> / {{ $seats[1] ?? '∞' }}</span></div></a>
     </div>
     <div class="mt-4 grid gap-4 lg:grid-cols-2">
         <div class="card"><h2 class="mb-3">{{ __('Einrichtung') }}</h2>

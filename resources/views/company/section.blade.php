@@ -12,7 +12,6 @@
         </ol>
         <div class="mb-4 h-1.5 rounded-full bg-panel2"><div class="h-1.5 rounded-full bg-primary transition-all duration-500" style="width: {{ ($position + 1) / count($steps) * 100 }}%"></div></div>
     @else
-        @include('company.nav')
         @include('company.status')
     @endif
     <div class="max-w-3xl">

@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## 1.5.0
+
+- Firmen- und Vereinsverwaltung als eigene Oberfläche mit eigener Seitenleiste, inklusive Statistik, Abrechnung sowie Rollen und Zugriffen.
+- Die Plattform-Verwaltung hat ebenfalls eine eigene Seitenleiste.
+
 ## 1.4.0
 
 - Mitgelieferte Rechtstexte (Impressum, Datenschutz, Nutzungsbedingungen, Auftragsbearbeitungsvertrag), ausgefüllt mit den Betreiberangaben unter «Plattform → Einstellungen». Eigene Texte haben Vorrang.
