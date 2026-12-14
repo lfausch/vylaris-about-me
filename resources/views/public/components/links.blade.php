@@ -1,4 +1,5 @@
 @if($c['title'])<h2 class="center">{{ $c['title'] }}</h2>@endif
+<div class="linklist">
 @foreach($c['items'] as $i => $item)
     @if($item['url'])
         <a class="btn" href="{{ $preview ? $item['url'] : route('click', [$profile->path(), $uid, $i]) }}" rel="noopener nofollow" @if($item['new_tab'] || $preview) target="_blank" @endif>
@@ -10,3 +11,4 @@
         </a>
     @endif
 @endforeach
+</div>

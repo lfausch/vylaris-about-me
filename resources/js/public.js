@@ -24,6 +24,23 @@ document.querySelectorAll('[data-countdown]').forEach((el) => {
     setInterval(tick, 1000);
 });
 
+const effect = document.body.dataset.effect;
+if (effect && effect !== 'none') {
+    const layer = document.createElement('div');
+    layer.className = `fx fx-${effect}`;
+    layer.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < (effect === 'fireflies' ? 18 : 40); i++) {
+        const dot = document.createElement('i');
+        const random = (from, to) => from + Math.random() * (to - from);
+        for (const [name, value] of Object.entries({
+            x: `${random(0, 100)}%`, y: `${random(5, 95)}%`, s: `${random(4, 9)}px`,
+            d: `${random(effect === 'fireflies' ? 3 : 7, effect === 'fireflies' ? 7 : 16)}s`, w: `${random(-14, 0)}s`, h: Math.round(random(0, 360)),
+        })) dot.style.setProperty(`--${name}`, value);
+        layer.append(dot);
+    }
+    document.body.append(layer);
+}
+
 // window.vamTrack('newsletter', 'conversion')
 window.vamTrack = (name, type = 'custom') => {
     const slug = document.body.dataset.slug;

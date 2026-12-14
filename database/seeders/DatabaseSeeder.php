@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
         }
 
         foreach (config('themes.presets') as $name => $tokens) {
-            Theme::firstOrCreate(['organization_id' => null, 'name' => $name], ['tokens' => $tokens + config('themes.default')]);
+            Theme::firstOrCreate(['organization_id' => null, 'name' => $name], ['tokens' => $tokens + config('themes.default'), 'premium' => in_array($name, config('themes.premium'), true)]);
         }
 
         $block = fn (string $type, array $config, array $style = []) => ['uid' => substr(md5($type.json_encode($config)), 0, 10), 'type' => $type, 'config' => $config, 'style' => $style, 'active' => true];

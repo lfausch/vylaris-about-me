@@ -108,7 +108,6 @@ class Navigation
         $integrations = $can('integrations.manage') && ($this->limits->has($organization, 'integrations') || $this->limits->has($organization, 'api'));
 
         return [
-            $can('profiles.edit') ? ['themes', 'bx-palette', 'Themes'] : null,
             $can('media.manage') ? ['library', 'bx-images', 'Medien'] : null,
             $organization->isCompany() && $can('domains.manage') && $this->limits->limit($organization, 'domains') !== 0 ? ['domains', 'bx-globe', 'Domains'] : null,
             $integrations ? ['integrations', 'bx-plug', 'Integrationen'] : null,
@@ -147,6 +146,7 @@ class Navigation
             ['dashboard', 'bx-home', 'Übersicht'],
             $this->hasPage($user) ? ['my-page', 'bx-user-pin', 'Meine Seite'] : null,
             $can('profiles.view') ? ['profiles', 'bx-id-card', 'Profile'] : null,
+            $can('profiles.edit') && $this->hasProfiles($organization) ? ['design', 'bx-palette', 'Design'] : null,
             $can('analytics.view') && $this->statistics($organization) ? ['analytics', 'bx-line-chart', 'Statistik'] : null,
             $can('profiles.edit') && $this->messages($organization) ? ['inbox', 'bx-envelope', 'Nachrichten'] : null,
         ];
@@ -209,7 +209,7 @@ class Navigation
                 $selfHosted || config('platform.license_private_key') ? ['admin/licenses', 'bx-key', 'Lizenzen'] : null,
             ],
             'Einstellungen' => [
-                ['admin/settings', 'bx-palette', 'Aussehen'],
+                ['admin/themes', 'bx-palette', 'Themes'], ['admin/settings', 'bx-palette', 'Aussehen'],
                 ['admin/settings/legal', 'bx-file', 'Rechtstexte'],
                 ['admin/settings/access', 'bx-shield', 'Zugang und Backups'],
                 ['admin/settings/mail', 'bx-envelope', 'E-Mail'],

@@ -6,7 +6,9 @@
         <x-field name="remove_logo" type="checkbox" :label="__('Logo entfernen')" />
     @endif
     <x-field name="logo" type="file" :label="__('Logo (PNG, JPG oder WebP, höchstens 5 MB)')" accept="image/png,image/jpeg,image/webp" />
-    <x-field name="theme_id" type="select" :label="__('Theme')" :value="$settings['theme_id']" :options="['' => __('Standard')] + $themes->pluck('name', 'id')->all()" />
+    <fieldset class="mb-3"><legend class="label">{{ __('Theme') }}</legend>
+        @include('partials.theme-picker', ['selected' => $settings['theme_id']])
+    </fieldset>
     <div x-data="{ on: @js($settings['color'] !== '') }">
         <label class="mb-2 flex items-center gap-2 text-sm"><input type="checkbox" name="use_color" value="1" x-model="on" class="accent-[var(--primary)]"> {{ __('Eigene Firmenfarbe verwenden') }}</label>
         <div x-show="on" x-cloak><x-field name="color" type="color" :label="__('Firmenfarbe')" :value="$settings['color'] ?: '#22d3ee'" /></div>

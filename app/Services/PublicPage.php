@@ -48,7 +48,7 @@ class PublicPage
         return response()->view('public.profile', [
             'profile' => $profile,
             'design' => $snapshot['design'],
-            'theme' => ($snapshot['theme'] ?: []) + config('themes.default'),
+            'theme' => $this->theme($snapshot['theme'] ?: [], $snapshot['design']),
             'components' => $components,
             'preview' => $preview,
             'pending' => ! $preview && ! $organization->isLive(),
@@ -68,6 +68,24 @@ class PublicPage
                 'matomo_site' => (int) $this->settings->get('tracking.matomo_site', 0, $organization->id),
             ],
         ])->header('X-Robots-Tag', $noindex ? 'noindex, nofollow' : 'index, follow');
+    }
+
+    /** The theme with the person's own choices on top. */
+    public function theme(array $tokens, array $design): array
+    {
+        $theme = $tokens + config('themes.default');
+        foreach (['font', 'button', 'card'] as $key) {
+            $theme[$key] = $design[$key] ?? $theme[$key];
+        }
+        if (! empty($design['primary'])) {
+            $theme['primary'] = $design['primary'];
+            $theme['on_primary'] = $this->companies->readableOn($design['primary']);
+        }
+        $theme['radius'] = match ($design['corners'] ?? null) {
+            'square' => 2, 'rounded' => 16, 'pill' => 32, default => $theme['radius'],
+        };
+
+        return $theme;
     }
 
     public function canonical(Profile $profile): string

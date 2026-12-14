@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\AnalyticsEvent;
 use App\Models\Employee;
-use App\Models\Theme;
 use App\Services\Companies;
 use App\Services\Components;
 use App\Services\MediaLibrary;
 use App\Services\Onboarding;
 use App\Services\Profiles;
+use App\Services\Themes;
 use App\Support\Tenant;
 use Illuminate\Http\Request;
 
@@ -47,7 +47,7 @@ class MyPageController extends Controller
             'contact' => $blocks->get(Onboarding::CONTACT)?->config ?? [],
             'about' => $blocks->get(Onboarding::ABOUT)?->config['body'] ?? '',
             'ownLinks' => $blocks->get(Onboarding::LINKS)?->config['items'] ?? [],
-            'themes' => Theme::whereNull('organization_id')->orWhere('organization_id', $employee->organization_id)->get(),
+            'themes' => app(Themes::class)->for($employee->organization)->reject->locked,
             'views' => (clone $stats)->where('type', 'view')->count(),
             'clicks' => (clone $stats)->where('type', 'click')->count(),
         ]);
@@ -100,7 +100,7 @@ class MyPageController extends Controller
         if ($mode === 'suggest') {
             $employee->job_title = $text('job_title') ?: null;
             $header['description'] = $text('job_title');
-            $theme = ($data['theme_id'] ?? null) ? Theme::where(fn ($q) => $q->whereNull('organization_id')->orWhere('organization_id', $company->id))->find($data['theme_id']) : null;
+            $theme = app(Themes::class)->usable($company, $data['theme_id'] ?? null);
             $employee->profile?->update(['theme_id' => $theme?->id]);
         }
         $blocks = [Onboarding::HEADER => ['header', $header], Onboarding::CONTACT => ['contact', $contact]] + $blocks;

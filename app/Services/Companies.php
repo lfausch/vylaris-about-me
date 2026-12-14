@@ -105,7 +105,7 @@ class Companies
         return $tokens;
     }
 
-    private function readableOn(string $hex): string
+    public function readableOn(string $hex): string
     {
         [$r, $g, $b] = sscanf($hex, '#%02x%02x%02x');
 
@@ -148,7 +148,8 @@ class Companies
         array_splice($components, $after, 0, $added);
 
         $design = $snapshot['design'];
-        unset($design['background'], $design['background2'], $design['background_image']);
+        // The company's look wins over personal choices.
+        $design = array_diff_key($design, array_flip(['background', 'background2', 'background_image', 'primary', 'ring', ...array_keys(Components::LOOK)]));
         $design['layout'] = 'flow';
 
         return ['components' => $components, 'design' => $design, 'theme' => $this->theme($organization) ?? []] + $snapshot;

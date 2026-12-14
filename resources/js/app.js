@@ -144,6 +144,56 @@ Alpine.data('builder', (initial) => ({
     },
 }));
 
+// Saves a whole form in the background whenever something in it changes.
+Alpine.data('autosave', () => ({
+    status: 'idle',
+    error: '',
+    queue: Promise.resolve(),
+    save() {
+        const form = this.$root;
+        this.status = 'saving';
+        this.queue = this.queue.then(async () => {
+            try {
+                const upload = !!this.$refs.upload?.files.length;
+                const response = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+                if (!response.ok) throw new Error((await response.json()).message || response.statusText);
+                if (upload) return window.location.reload();
+                this.status = 'saved';
+                window.dispatchEvent(new CustomEvent('preview-reload'));
+            } catch (e) {
+                this.status = 'error';
+                this.error = e.message;
+            }
+        });
+    },
+}));
+
+// A frame in the size of a real device, scaled down to the column it sits in.
+Alpine.data('preview', () => ({
+    device: 'mobile',
+    scale: 0.7,
+    get width() { return this.device === 'mobile' ? 390 : 1200; },
+    get height() { return this.device === 'mobile' ? 780 : 1600; },
+    init() {
+        new ResizeObserver(() => this.fit()).observe(this.$refs.stage);
+    },
+    set(device) {
+        this.device = device;
+        this.fit();
+    },
+    fit() {
+        const space = this.$refs.stage.clientWidth - 16;
+        const tall = this.device === 'mobile' ? (window.innerHeight - 140) / 780 : 1;
+        if (space > 0) this.scale = Math.min(space / this.width, Math.max(0.45, tall), 1);
+    },
+    reload() {
+        const frame = this.$refs.frame;
+        const top = frame.contentWindow?.scrollY ?? 0;
+        frame.addEventListener('load', () => frame.contentWindow?.scrollTo(0, top), { once: true });
+        frame.contentWindow?.location.reload();
+    },
+}));
+
 Alpine.data('workflow', (steps) => ({
     steps: steps ?? [],
     types: ['condition', 'delay', 'email', 'webhook', 'chat', 'notify'],

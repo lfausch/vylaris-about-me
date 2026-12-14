@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Domain;
 use App\Models\Media;
 use App\Models\Profile;
-use App\Models\Theme;
 use App\Services\Domains;
 use App\Services\MediaLibrary;
 use Illuminate\Http\Request;
@@ -84,65 +83,6 @@ class LibraryController extends Controller
         Media::onlyTrashed()->findOrFail($id)->restore();
 
         return $this->ok('Wiederhergestellt.');
-    }
-
-    public function themes()
-    {
-        return view('themes', ['themes' => Theme::where(fn ($q) => $q->whereNull('organization_id')->orWhere('organization_id', $this->org()->id))->orderBy('organization_id')->get()]);
-    }
-
-    private function themeData(Request $request): array
-    {
-        $rules = ['name' => 'required|string|max:80'];
-        foreach (config('themes.default') as $key => $default) {
-            $rules["tokens.$key"] = match (true) {
-                isset(config('themes.choices')[$key]) => ['required', Rule::in(config('themes.choices')[$key])],
-                is_int($default) => ['required', 'integer', 'min:0', 'max:64'],
-                default => ['required', 'regex:/^#[0-9a-f]{6}$/i'],
-            };
-        }
-        $data = $request->validate($rules);
-        foreach (['radius', 'spacing'] as $key) {
-            $data['tokens'][$key] = (int) $data['tokens'][$key];
-        }
-
-        return $data;
-    }
-
-    private function ownTheme(Theme $theme): Theme
-    {
-        abort_unless($theme->organization_id === $this->org()->id, 403);
-
-        return $theme;
-    }
-
-    public function storeTheme(Request $request)
-    {
-        Theme::create($this->themeData($request) + ['organization_id' => $this->org()->id]);
-
-        return $this->ok('Gespeichert.');
-    }
-
-    public function updateTheme(Request $request, Theme $theme)
-    {
-        $this->ownTheme($theme)->update($this->themeData($request));
-
-        return $this->ok('Gespeichert.');
-    }
-
-    public function duplicateTheme(Theme $theme)
-    {
-        abort_unless(in_array($theme->organization_id, [null, $this->org()->id], true), 403);
-        Theme::create(['organization_id' => $this->org()->id, 'name' => $theme->name.' (2)', 'tokens' => $theme->tokens]);
-
-        return $this->ok('Dupliziert.');
-    }
-
-    public function deleteTheme(Theme $theme)
-    {
-        $this->ownTheme($theme)->delete();
-
-        return $this->ok('Gelöscht.');
     }
 
     /** Own domains belong to companies and clubs. */

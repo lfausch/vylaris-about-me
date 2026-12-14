@@ -16,7 +16,7 @@
     @vite(['resources/css/public.css', 'resources/js/public.js'])
     @include('partials.theme', ['theme' => $theme, 'design' => $design])
 </head>
-<body class="font-{{ $theme['font'] }} card-{{ $theme['card'] }} btn-{{ $theme['button'] }} shadow-{{ $theme['shadow'] }}" data-slug="{{ $preview ? '' : $profile->path() }}">
+<body class="font-{{ $theme['font'] }} card-{{ $theme['card'] }} btn-{{ $theme['button'] }} shadow-{{ $theme['shadow'] }} pattern-{{ $theme['pattern'] }} links-{{ $design['links'] ?? 'list' }} corners-{{ $design['corners'] ?? 'theme' }} {{ ! empty($design['ring']) ? 'ring' : '' }}" data-effect="{{ $design['effect'] ?? 'none' }}" data-slug="{{ $preview ? '' : $profile->path() }}">
 @if($preview)<span class="badge-preview">{{ __('Vorschau') }}</span>@endif
 @if($pending)<span class="badge-preview">{{ __('Noch nicht öffentlich') }}</span>@endif
 <main class="wrap" style="max-width: {{ (int) $design['width'] + 32 }}px">

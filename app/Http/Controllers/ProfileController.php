@@ -7,7 +7,6 @@ use App\Models\PluginInstallation;
 use App\Models\Profile;
 use App\Models\ProfileVersion;
 use App\Models\Template;
-use App\Models\Theme;
 use App\Services\Profiles;
 use App\Services\PublicPage;
 use App\Services\Slugs;
@@ -60,7 +59,6 @@ class ProfileController extends Controller
             ],
             'schema' => array_map(fn ($c) => ['label' => __($c['label']), 'fields' => $this->translated($c['fields'])] + $c, $allowed),
             'media' => Media::latest('id')->limit(300)->get()->map(fn ($m) => ['uuid' => $m->uuid, 'name' => $m->name, 'mime' => $m->mime]),
-            'themes' => Theme::where(fn ($q) => $q->whereNull('organization_id')->orWhere('organization_id', $this->org()->id))->get(),
             'versions' => $profile->versions()->with('user')->limit(20)->get(),
             'plugins' => PluginInstallation::with('plugin')->where('active', true)->get(),
         ]);
@@ -98,7 +96,6 @@ class ProfileController extends Controller
             'title' => 'required|string|max:100',
             'slug' => app(Slugs::class)->profileRules($this->org(), $profile),
             'kind' => ['required', Rule::in(array_keys(config('platform.kinds')))],
-            'theme_id' => ['nullable', Rule::exists('themes', 'id')->where(fn ($q) => $q->whereNull('organization_id')->orWhere('organization_id', $this->org()->id))],
             'visibility' => 'required|in:public,unlisted,private,password',
             'password' => 'nullable|string|min:6|max:100',
             'visible_from' => 'nullable|date',

@@ -4,6 +4,8 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController as Admin;
 use App\Http\Controllers\AnalyticsController as Stats;
 use App\Http\Controllers\AuthController as Auth;
+use App\Http\Controllers\DesignController;
+use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\BillingController as Billing;
 use App\Http\Controllers\CompanyController as Company;
 use App\Http\Controllers\DashboardController;
@@ -165,6 +167,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         });
     });
 
+    Route::middleware('perm:profiles.edit')->group(function () {
+        Route::get('design/{profile?}', [DesignController::class, 'show'])->name('design');
+        Route::put('design/{profile}', [DesignController::class, 'update'])->middleware('throttle:60,1');
+    });
+
     Route::controller(Library::class)->group(function () {
         Route::middleware('perm:media.manage')->group(function () {
             Route::get('library', 'media')->name('media.index');
@@ -173,13 +180,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('library/{media}/replace', 'replaceMedia');
             Route::delete('library/{id}', 'deleteMedia');
             Route::post('library/{id}/restore', 'restoreMedia');
-        });
-        Route::middleware('perm:profiles.edit')->group(function () {
-            Route::get('themes', 'themes')->name('themes');
-            Route::post('themes', 'storeTheme');
-            Route::put('themes/{theme}', 'updateTheme');
-            Route::post('themes/{theme}/duplicate', 'duplicateTheme');
-            Route::delete('themes/{theme}', 'deleteTheme');
         });
         Route::middleware('perm:domains.manage')->group(function () {
             Route::get('domains', 'domains')->name('domains');
@@ -251,6 +251,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('developers/join', [Developer::class, 'join']);
     Route::post('developers/plugins', [Developer::class, 'submit']);
+
+    Route::controller(ThemeController::class)->prefix('admin/themes')->middleware('super')->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::put('{theme}', 'update');
+        Route::post('{theme}/duplicate', 'duplicate');
+        Route::delete('{theme}', 'destroy');
+    });
 
     Route::controller(Admin::class)->prefix('admin')->middleware('super')->group(function () {
         Route::get('/', 'index')->name('admin');

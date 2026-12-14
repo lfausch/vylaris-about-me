@@ -113,6 +113,13 @@ class Components
         return $out;
     }
 
+    /** What a person may change on top of a theme. */
+    public const LOOK = [
+        'font' => ['sans', 'serif', 'mono', 'rounded'], 'button' => ['solid', 'outline', 'soft'],
+        'card' => ['glass', 'flat', 'outline', 'none'], 'corners' => ['square', 'rounded', 'pill'],
+        'links' => ['list', 'grid'], 'effect' => ['none', 'snow', 'fireflies', 'confetti'],
+    ];
+
     /** Page wide design settings. */
     public function design(array $input): array
     {
@@ -124,6 +131,17 @@ class Components
             if (preg_match('/^#[0-9a-f]{6}$/i', $input[$key] ?? '')) {
                 $out[$key] = $input[$key];
             }
+        }
+        foreach (self::LOOK as $key => $allowed) {
+            if (in_array($input[$key] ?? null, $allowed, true)) {
+                $out[$key] = $input[$key];
+            }
+        }
+        if (preg_match('/^#[0-9a-f]{6}$/i', $input['primary'] ?? '')) {
+            $out['primary'] = $input['primary'];
+        }
+        if (! empty($input['ring'])) {
+            $out['ring'] = true;
         }
         if (preg_match('/^[0-9a-f-]{36}$/', $input['background_image'] ?? '')) {
             $out['background_image'] = $input['background_image'];

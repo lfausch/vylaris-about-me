@@ -93,6 +93,7 @@ return [
         'api' => 'API-Zugriff',
         'integrations' => 'Webhooks, Plugins und Automationen',
         'organizations' => 'Unterorganisationen und eigene Rollen',
+        'premium_themes' => 'Premium-Themes',
         'remove_branding' => 'Plattform-Hinweis ausblenden',
     ],
 

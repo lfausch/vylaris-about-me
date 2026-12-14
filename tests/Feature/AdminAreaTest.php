@@ -16,13 +16,13 @@ class AdminAreaTest extends TestCase
         $boss->forceFill(['email_verified_at' => now()])->save();
 
         // The company sidebar replaces the private one and the start page leads there.
-        foreach (['/company', '/company/team', '/company/statistics', '/company/billing', '/company/access', '/company/setup', '/themes'] as $path) {
+        foreach (['/company', '/company/team', '/company/statistics', '/company/billing', '/company/access', '/company/setup'] as $path) {
             $this->actingAs($boss)->get($path)->assertOk()->assertSee('Firmenverwaltung')->assertDontSee('Zurück zur Plattform');
         }
         $this->actingAs($boss)->get('/dashboard')->assertRedirect('/company');
 
         $boss->forceFill(['is_super_admin' => true])->save();
-        $this->actingAs($boss)->get('/admin/updates')->assertOk()->assertSee('Plattform-Verwaltung')->assertSee('Zurück zur Plattform')->assertDontSee('href="/themes"', false);
+        $this->actingAs($boss)->get('/admin/updates')->assertOk()->assertSee('Plattform-Verwaltung')->assertSee('Zurück zur Plattform')->assertDontSee('href="/design"', false);
     }
 
     public function test_a_private_person_only_sees_what_applies(): void

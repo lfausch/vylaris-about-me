@@ -158,7 +158,6 @@
                     <x-field name="title" :label="__('Titel')" :value="$profile->title" required />
                     <x-field name="slug" :label="$profile->namespace ? __('Adresse nach :prefix', ['prefix' => '/'.$profile->organization->slug.'/']) : __('Adresse')" :value="$profile->slug" required />
                     <x-field name="kind" type="select" :label="__('Art')" :value="$profile->kind" :options="array_map('__', config('platform.kinds'))" />
-                    <x-field name="theme_id" type="select" :label="__('Theme (wirkt beim nächsten Veröffentlichen)')" :value="$profile->theme_id" :options="['' => __('Standard')] + $themes->pluck('name', 'id')->all()" />
                     <x-field name="visibility" type="select" :label="__('Sichtbarkeit')" :value="$profile->visibility" :options="['public' => __('Öffentlich'), 'unlisted' => __('Nicht gelistet'), 'private' => __('Privat (nur Team)'), 'password' => __('Passwortgeschützt')]" />
                     <x-field name="password" type="password" :label="__('Neues Seitenpasswort')" autocomplete="new-password" />
                     <x-field name="visible_from" type="datetime-local" :label="__('Sichtbar ab (UTC)')" :value="$profile->visible_from?->format('Y-m-d\TH:i')" />

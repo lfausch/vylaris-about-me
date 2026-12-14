@@ -8,5 +8,5 @@ class Theme extends Model
 {
     protected $guarded = ['id'];
 
-    protected $casts = ['tokens' => 'array'];
+    protected $casts = ['tokens' => 'array', 'premium' => 'boolean'];
 }

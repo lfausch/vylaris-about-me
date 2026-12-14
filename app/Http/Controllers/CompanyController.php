@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\AnalyticsEvent;
 use App\Models\Employee;
 use App\Models\Media;
-use App\Models\Theme;
 use App\Models\User;
+use App\Services\Themes;
 use App\Services\Access;
 use App\Services\Analytics;
 use App\Services\Companies;
@@ -118,7 +118,7 @@ class CompanyController extends Controller
             'company' => $organization,
             'settings' => $organization->companySettings(),
             'section' => $section,
-            'themes' => $section === 'design' ? Theme::where(fn ($q) => $q->whereNull('organization_id')->orWhere('organization_id', $organization->id))->get() : collect(),
+            'themes' => $section === 'design' ? app(Themes::class)->for($organization) : collect(),
         ];
     }
 
@@ -196,7 +196,7 @@ class CompanyController extends Controller
         $organization = $this->org();
         $data = $request->validate([
             'logo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:5120',
-            'theme_id' => ['nullable', Rule::exists('themes', 'id')->where(fn ($q) => $q->whereNull('organization_id')->orWhere('organization_id', $organization->id))],
+            'theme_id' => app(Themes::class)->rule($organization, $organization->companySettings()['theme_id']),
             'color' => ['nullable', 'regex:/^#[0-9a-f]{6}$/i'],
         ]);
         $values = ['theme_id' => isset($data['theme_id']) ? (int) $data['theme_id'] : null, 'color' => $request->boolean('use_color') ? ($data['color'] ?? '') : ''];

@@ -14,7 +14,7 @@ class PagesRenderTest extends TestCase
         $profile = $this->profile($user, 'demo', array_map(fn ($t) => ['type' => $t, 'config' => []], array_keys(config('components'))));
         $org = app(\App\Services\Accounts::class)->createOrganization($user, 'Firma', ['is_reseller' => true, 'plan_id' => $this->org($user)->plan_id]);
 
-        $pages = ['/dashboard', '/profiles', '/themes', '/library', '/analytics', '/inbox', '/integrations', '/automations', '/organization', '/billing', '/developers', '/account', '/notifications', '/status', '/legal/imprint',
+        $pages = ['/dashboard', '/profiles', '/design', '/admin/themes', '/library', '/analytics', '/inbox', '/integrations', '/automations', '/organization', '/billing', '/developers', '/account', '/notifications', '/status', '/legal/imprint',
             '/admin', '/admin/users', '/admin/organizations', '/admin/plans', '/admin/billing', '/admin/licenses', '/admin/settings', '/admin/logs', '/admin/backups', '/admin/moderation', '/admin/updates', '/admin/plugins'];
         foreach ($pages as $page) {
             $this->actingAs($user)->get($page)->assertOk();
