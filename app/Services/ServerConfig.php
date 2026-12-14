@@ -171,8 +171,13 @@ class ServerConfig
         foreach (self::fields()[$tab] as $group => $fields) {
             foreach ($fields as $key => [$path, $label, $type]) {
                 $value = config($path);
+                $options = $type === 'bool' ? self::YES_NO : ($fields[$key][3] ?? null);
+                // .env may hold a value the list does not offer; saving must not replace it silently.
+                if ($type === 'select' && ! isset($options[(string) $value])) {
+                    $options[(string) $value] = (string) $value;
+                }
                 $groups[$group][$key] = [
-                    'label' => $label, 'type' => $type, 'options' => $type === 'bool' ? self::YES_NO : ($fields[$key][3] ?? null),
+                    'label' => $label, 'type' => $type, 'options' => $options,
                     'value' => $type === 'secret' ? null : ($type === 'bool' ? ($value ? '1' : '0') : $value),
                     'source' => $this->stored($key) !== null ? 'admin' : ((string) $base[$key] !== '' ? 'env' : null),
                 ];
@@ -235,7 +240,7 @@ class ServerConfig
                 'url' => ['max:500', 'url:http,https'],
                 'email' => ['max:190', 'email'],
                 'number' => ['integer', 'min:1', 'max:525600'],
-                'select' => [\Illuminate\Validation\Rule::in(array_map('strval', array_keys($field[3])))],
+                'select' => [\Illuminate\Validation\Rule::in([...array_map('strval', array_keys($field[3])), (string) config($field[0])])],
                 'bool' => ['in:0,1'],
                 'proxies' => ['max:500', 'regex:#^(\*|[0-9a-f.:/]+(\s*,\s*[0-9a-f.:/]+)*)$#i'],
                 default => ['max:500', 'not_regex:/[\r\n]/'],
