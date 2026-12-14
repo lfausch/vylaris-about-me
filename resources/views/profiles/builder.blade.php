@@ -46,6 +46,26 @@
             <span x-show="status === 'saved' && unpublished" x-cloak class="text-amber-400"><i class="bx bx-info-circle"></i> {{ __('Noch nicht veröffentlichte Änderungen') }}</span>
         </span>
     </div>
+    @if(session('published'))
+        <div class="card mb-4 !border-primary/60">
+            <h2 class="mb-1"><i class="bx bx-party text-primary"></i> {{ __('Deine Seite ist online') }}</h2>
+            <code class="mb-3 block break-all select-all">{{ url($profile->path()) }}</code>
+            <div class="flex flex-wrap gap-2">
+                <x-copy :text="url($profile->path())" :label="__('Adresse kopieren')" />
+                <a class="btn btn-sm" href="/{{ $profile->path() }}" target="_blank" rel="noopener"><i class="bx bx-link-external"></i> {{ __('Ansehen') }}</a>
+                <a class="btn btn-sm btn-primary" href="/profiles/{{ $profile->id }}/share"><i class="bx bx-qr"></i> {{ __('QR-Code und Teilen') }}</a>
+            </div>
+        </div>
+    @elseif(! $profile->published_version_id)
+        <div class="card mb-4 !p-3">
+            <p class="mb-2 text-sm"><b>{{ __('So wird deine Seite fertig') }}</b></p>
+            <div class="flex flex-wrap gap-2">
+                @foreach(['avatar' => 'Foto', 'description' => 'Kurze Beschreibung', 'links' => 'Erster Link'] as $key => $label)
+                    <button type="button" class="btn btn-sm" @click="guide('{{ $key }}')"><i class="bx" :class="filled('{{ $key }}') ? 'bxs-check-circle text-primary' : 'bx-circle'"></i> {{ __($label) }}</button>
+                @endforeach
+            </div>
+        </div>
+    @endif
     <div class="card mb-3 !border-red-400/50 !p-3 text-sm" x-show="error" x-cloak x-text="error" role="alert"></div>
 
     <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">

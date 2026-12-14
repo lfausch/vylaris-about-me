@@ -1,5 +1,7 @@
 @if($company->suspended_at)
     <div class="card mb-4 !border-red-400/50"><i class="bx bx-block text-red-400"></i> {{ __('Diese Organisation ist gesperrt.') }}</div>
+@elseif(! $company->approved_at && ($compact ?? false))
+    <p class="mb-4 text-sm text-amber-400"><i class="bx bx-time-five"></i> {{ __('Noch nicht öffentlich.') }} <a class="underline" href="/company/domain">{{ __('Freischalten') }}</a></p>
 @elseif(! $company->approved_at)
     <div class="card mb-4 !border-amber-400/50">
         <h2 class="mb-1"><i class="bx bx-time-five"></i> {{ __('Noch nicht öffentlich') }}</h2>

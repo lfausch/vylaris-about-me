@@ -123,7 +123,7 @@ class AuthController extends Controller
         ] : []) + [
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:190|unique:users',
-            'password' => ['required', 'confirmed', Password::defaults()],
+            'password' => ['required', Password::defaults()],
             'consent' => 'accepted',
         ]);
         $legal = app(\App\Services\Legal::class);

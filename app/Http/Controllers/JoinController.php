@@ -31,7 +31,7 @@ class JoinController extends Controller
         if (! $user) {
             $data = $request->validate([
                 'name' => ['required', 'string', 'max:100', 'not_regex:#://|www\.#i'], 'email' => 'required|email|max:190|unique:users',
-                'password' => ['required', 'confirmed', Password::defaults()], 'consent' => 'accepted',
+                'password' => ['required', Password::defaults()], 'consent' => 'accepted',
             ]);
             $user = $accounts->register(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'locale' => app()->getLocale()]);
             app(\App\Services\Legal::class)->accept($user);

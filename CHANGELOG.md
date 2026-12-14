@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## 1.10.0
+
+- Konto erstellen mit nur einem Passwortfeld; jedes Passwortfeld lässt sich anzeigen.
+- Neue Seiten führen durch die ersten Schritte (Foto, Beschreibung, erster Link). Nach dem Veröffentlichen stehen Adresse, Kopieren und QR-Code direkt da.
+- Firmen: Die Übersicht zeigt den nächsten Schritt statt leerer Zahlen. Während der Einrichtung ist das Menü kürzer, der Assistent fragt Kontaktangaben nur auf Wunsch.
+- Mitarbeitende: Liste zuerst, Hinzufügen auf Knopfdruck (einzeln, Liste oder Beitrittslink). Einladungs- und Beitrittslinks lassen sich kopieren.
+
 ## 1.9.1
 
 - In der Oberfläche heisst es überall «Seite» statt «Profil».

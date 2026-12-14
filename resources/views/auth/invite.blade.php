@@ -15,7 +15,6 @@
             <form method="post" action="/invite/{{ $token }}/register">@csrf
                 <x-field name="name" :label="__('Name')" :value="$employee?->name" required autocomplete="name" />
                 <x-field name="password" type="password" :label="__('Passwort (mindestens 10 Zeichen, mit Zahl)')" required autocomplete="new-password" />
-                <x-field name="password_confirmation" type="password" :label="__('Passwort wiederholen')" required autocomplete="new-password" />
                 <x-field name="consent" type="checkbox" :label="__('Ich akzeptiere Nutzungsbedingungen und Datenschutzerklärung.')" required />
                 <button class="btn btn-primary w-full">{{ __('Konto erstellen und annehmen') }}</button>
             </form>

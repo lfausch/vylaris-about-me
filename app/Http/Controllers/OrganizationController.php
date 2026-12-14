@@ -189,7 +189,7 @@ class OrganizationController extends Controller
     {
         $invitation = $this->findInvitation($token);
         abort_if(User::where('email', $invitation->email)->exists(), 422, __('Für diese Adresse gibt es bereits ein Konto. Bitte melde dich an.'));
-        $data = $request->validate(['name' => 'required|string|max:100', 'password' => ['required', 'confirmed', Password::defaults()], 'consent' => 'accepted']);
+        $data = $request->validate(['name' => 'required|string|max:100', 'password' => ['required', Password::defaults()], 'consent' => 'accepted']);
         $user = $this->accounts->register(['name' => $data['name'], 'email' => $invitation->email, 'password' => $data['password'], 'locale' => app()->getLocale()]);
         if ($invitation->proves_email) {
             $user->forceFill(['email_verified_at' => now()])->save();

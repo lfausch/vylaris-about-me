@@ -6,7 +6,6 @@
             <x-field name="name" :label="__('Vor- und Nachname')" required autocomplete="name" />
             <x-field name="email" type="email" :label="__('E-Mail')" required autocomplete="email" />
             <x-field name="password" type="password" :label="__('Passwort (mindestens 10 Zeichen, mit Zahl)')" required autocomplete="new-password" />
-            <x-field name="password_confirmation" type="password" :label="__('Passwort wiederholen')" required autocomplete="new-password" />
             <x-field name="consent" type="checkbox" :label="__('Ich akzeptiere Nutzungsbedingungen und Datenschutzerklärung.')" required />
         @endguest
         <button class="btn btn-primary w-full">{{ __('Beitreten') }}</button>

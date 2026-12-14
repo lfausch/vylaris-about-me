@@ -8,7 +8,7 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 
 // Which fields of a block are shown right away; the rest sits behind "more".
 const MAIN_FIELDS = {
-    header: ['avatar', 'display_name', 'name', 'description'],
+    header: ['avatar', 'name', 'description'],
     links: ['items'],
     social: ['items'],
     media: ['items', 'embed', 'layout'],
@@ -188,6 +188,25 @@ Alpine.data('builder', (initial) => ({
     },
 
     toggle(uid) { this.open = this.open === uid ? null : uid; },
+
+    // The first steps of a new page, ticked off as the content appears.
+    filled(key) {
+        if (key === 'links') return this.components.some((c) => (c.type === 'links' || c.type === 'social') && c.config.items.some((i) => i.url));
+        return this.components.some((c) => c.type === 'header' && c.config[key]);
+    },
+    guide(key) {
+        const type = key === 'links' ? 'links' : 'header';
+        this.show('content');
+        const found = this.components.find((c) => c.type === type);
+        if (found) this.open = found.uid;
+        else this.add(type);
+        // The block renders its fields one tick after it opens.
+        setTimeout(() => {
+            const block = document.getElementById(`block-${this.open}`);
+            block?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (key === 'links') block?.querySelector('input[inputmode=url]')?.focus({ preventScroll: true });
+        }, 80);
+    },
 
     // A click into the preview opens the block that was clicked.
     picked(event) {

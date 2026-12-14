@@ -233,13 +233,13 @@ class EmployeeController extends Controller
         $this->company()->forceFill(['join_code' => Str::random(32)])->save();
         $this->audit('company.join_link');
 
-        return $this->ok('Neuer Beitrittslink erstellt.');
+        return $this->ok('Neuer Beitrittslink erstellt.')->with('tab', 'link');
     }
 
     public function disableJoinLink()
     {
         $this->company()->forceFill(['join_code' => null])->save();
 
-        return $this->ok('Beitrittslink deaktiviert.');
+        return $this->ok('Beitrittslink deaktiviert.')->with('tab', 'link');
     }
 }

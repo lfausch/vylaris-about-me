@@ -20,7 +20,7 @@
     "src": "../../home/claude/vam-base/node_modules/boxicons/fonts/boxicons.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DkM_k54O.css",
+    "file": "assets/app-ClGOtuJt.css",
     "name": "app",
     "names": [
       "app.css"
@@ -52,7 +52,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-D-xeTr25.js",
+    "file": "assets/app-BV9Tgq9p.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

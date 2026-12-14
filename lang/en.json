@@ -1214,5 +1214,19 @@
  "Private Seiten": "Private pages",
  "Weitere Seite": "Another page",
  "Diese Seite samt allen Inhalten löschen.": "Delete this page with all its content.",
- "Seite löschen": "Delete page"
+ "Seite löschen": "Delete page",
+ "Link kopieren": "Copy link",
+ "Passwort anzeigen": "Show password",
+ "Noch nicht öffentlich.": "Not public yet.",
+ "Mitglied hinzufügen": "Add member",
+ "Funktion, Abteilung, Telefon": "Job title, department, phone",
+ "Kontakt, Adresse und Art": "Contact, address and type",
+ "Nächster Schritt: :step": "Next step: :step",
+ "Der Assistent führt dich in wenigen Minuten durch die Einrichtung.": "The assistant takes you through the setup in a few minutes.",
+ "Weiter einrichten": "Continue setup",
+ "Deine Seite ist online": "Your page is online",
+ "QR-Code und Teilen": "QR code and sharing",
+ "So wird deine Seite fertig": "How to finish your page",
+ "Kurze Beschreibung": "Short description",
+ "Erster Link": "First link"
 }

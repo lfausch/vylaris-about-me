@@ -192,6 +192,8 @@ class Navigation
         $settings = $organization->companySettings();
         $requested = Employee::where('organization_id', $organization->id)->where('status', 'requested')->count();
         $edit = $can('settings.manage');
+        // Until the first person is in, the setup assistant covers the appearance.
+        $settingUp = ! $settings['setup_done'] && ! Employee::where('organization_id', $organization->id)->exists();
         $domain = $edit ? ['company/domain', 'bx-check-shield', 'Domain und Freischaltung'] : null;
         $sections = [
             '' => [
@@ -205,7 +207,7 @@ class Navigation
                 $can('analytics.view') && $this->statistics($organization) ? ['company/statistics', 'bx-line-chart', 'Statistik'] : null,
                 $can('profiles.edit') && $this->messages($organization) ? ['inbox', 'bx-envelope', 'Nachrichten'] : null,
             ],
-            'Auftritt' => $edit ? [['company/basics', 'bx-info-circle', 'Angaben'], ['company/design', 'bx-palette', 'Design'], ['company/links', 'bx-link', 'Firmen-Links'], ['company/rules', 'bx-slider', 'Vorgaben']] : [],
+            'Auftritt' => $edit && ! $settingUp ? [['company/basics', 'bx-info-circle', 'Angaben'], ['company/design', 'bx-palette', 'Design'], ['company/links', 'bx-link', 'Firmen-Links'], ['company/rules', 'bx-slider', 'Vorgaben']] : [],
         ];
         $more = [
             ['company/access', 'bx-lock-open-alt', 'Rollen und Zugriffe'],

@@ -156,7 +156,7 @@ class ProfileController extends Controller
         $this->profiles->publish($profile, $request->user()->id);
         $this->audit('profile.published', ['profile' => $profile->id]);
 
-        return $this->ok('Veröffentlicht.');
+        return $this->ok('Veröffentlicht.')->with('published', true);
     }
 
     public function unpublish(Profile $profile)
