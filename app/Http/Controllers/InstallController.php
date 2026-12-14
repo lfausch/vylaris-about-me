@@ -46,6 +46,17 @@ class InstallController extends Controller
             throw ValidationException::withMessages(['app_url' => __('Die Systemanforderungen sind nicht erfüllt.')]);
         }
 
+        // Finish even if the browser or a proxy gives up, and never run twice at once:
+        // a second click waits here until the first one is through.
+        ignore_user_abort(true);
+        @set_time_limit(0);
+        $lock = fopen(storage_path('app/.install.lock'), 'c');
+        flock($lock, LOCK_EX);
+        clearstatcache();
+        if (is_file(config('platform.installed_marker'))) {
+            return redirect('/login')->with('status', __('Installation abgeschlossen.'));
+        }
+
         try {
             $installer->database($data);
         } catch (Throwable $e) {

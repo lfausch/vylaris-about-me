@@ -5,6 +5,7 @@ namespace App\Services;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class Installer
 {
@@ -56,7 +57,11 @@ class Installer
             DB::connection($connection)->getPdo(); // fail before writing anything
             $this->writeEnvironment($values);
         }
-        Artisan::call('migrate', ['--force' => true]);
+        // A cancelled attempt leaves tables behind that a plain migration trips over. The
+        // database of the Docker stack belongs to this app alone, so it can start over as
+        // long as nobody has an account. Other databases may be shared and are left alone.
+        $startOver = $this->databasePreset() !== null && (! Schema::hasTable('users') || DB::table('users')->doesntExist());
+        Artisan::call($startOver ? 'migrate:fresh' : 'migrate', ['--force' => true]);
         Artisan::call('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true]);
     }
 

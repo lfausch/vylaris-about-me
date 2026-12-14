@@ -5,6 +5,7 @@
 - Updates kommen direkt aus den GitHub-Releases: Prüfung einmal täglich, Installation automatisch oder per Knopf, nur mit gültiger Signatur.
 - Unter Docker liegt der Code in einem Volume, damit Updates alle Container erreichen und Neustarts überstehen.
 - Manueller GitHub-Workflow «Release», der die Version aus `VERSION` veröffentlicht.
+- Behoben: Ein abgebrochener oder doppelt gestarteter Installationsversuch konnte die Einrichtung dauerhaft blockieren («Table already exists»).
 
 ## 1.1.0
 
