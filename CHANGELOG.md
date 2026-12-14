@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## 1.7.0
+
+- Die Werte aus der `.env` lassen sich in der Plattform-Verwaltung ändern: E-Mail, Zahlungsanbieter, Anmeldedienste und Server-Einstellungen. Geheimnisse werden verschlüsselt gespeichert, zum Speichern braucht es das Passwort.
+- Notausgang, falls ein Wert aussperrt: `php artisan platform reset-config`.
+
 ## 1.6.1
 
 - Behoben: Updates aus der Oberfläche brachen mit «Invalid or uninitialized Zip object» ab, weil statt der ZIP nur die Beschreibung der Datei heruntergeladen wurde.

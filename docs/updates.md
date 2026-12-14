@@ -34,6 +34,10 @@ Die ZIP aus dem Release installieren (nicht den Quellcode-Download von GitHub). 
 
 Updates aus der Oberfläche landen im Volume `code`, das alle Container teilen, und bleiben bei Neustarts erhalten. Braucht eine Version ein neues Image (PHP, Erweiterungen, Startskript), lehnt der Updater sie mit einem Hinweis ab; dann die neue ZIP entpacken und `sh install.sh` ausführen. Wird das Image neu gebaut, gewinnt jeweils die höhere Version. Ein Zurückgehen auf eine ältere Version geht so nicht.
 
+## Einstellungen aus der .env
+
+Die meisten Werte lassen sich unter «Plattform > E-Mail», «Anmeldung und Zahlung» und «Server» ändern. Sie liegen in der Datenbank und haben Vorrang vor der `.env`; die Datei selbst bleibt unverändert. Ein leeres Feld übernimmt wieder den Wert aus der `.env`. Sperrt ein Wert alle aus, setzt `docker compose exec -u www-data app php artisan platform reset-config` alles zurück.
+
 ## Grenzen
 
 - Ein Git-Klon ohne Docker (mit `.git`) aktualisiert sich nicht automatisch: `git pull`, `composer install --no-dev`, `npm ci && npm run build`, `php artisan migrate --force`.

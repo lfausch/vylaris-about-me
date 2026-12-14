@@ -215,7 +215,9 @@ class Navigation
                 ['admin/settings', 'bx-palette', 'Aussehen'],
                 ['admin/settings/legal', 'bx-file', 'Rechtstexte'],
                 ['admin/settings/access', 'bx-shield', 'Zugang und Backups'],
-                ['admin/settings/mail', 'bx-envelope', 'E-Mail und Dienste'],
+                ['admin/settings/mail', 'bx-envelope', 'E-Mail'],
+                ['admin/settings/services', 'bx-plug', 'Anmeldung und Zahlung'],
+                ['admin/settings/server', 'bx-server', 'Server'],
             ],
             'System' => [
                 ['admin/updates', 'bx-refresh', 'Updates', $tasks['update']],

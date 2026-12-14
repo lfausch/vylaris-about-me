@@ -1,4 +1,4 @@
-<x-layout :title="__(['appearance' => 'Aussehen', 'legal' => 'Rechtstexte', 'access' => 'Zugang und Backups', 'mail' => 'E-Mail und Dienste'][$tab])">
+<x-layout :title="__(['appearance' => 'Aussehen', 'legal' => 'Rechtstexte', 'access' => 'Zugang und Backups', 'mail' => 'E-Mail', 'services' => 'Anmeldung und Zahlung', 'server' => 'Server'][$tab])">
     <div class="max-w-3xl space-y-4">
         @if($tab === 'appearance')
             <form method="post" action="/admin/branding" enctype="multipart/form-data" class="card">@csrf<h2 class="mb-3">{{ __('White Label') }}</h2>@include('partials.brand-form')
@@ -29,17 +29,24 @@
                 <x-field name="backup_schedule" type="select" :label="__('Automatische Backups')" :value="$schedule" :options="['off' => __('Aus'), 'daily' => __('Täglich'), 'weekly' => __('Wöchentlich')]" />
                 <x-field name="backup_keep_days" type="number" :label="__('Backups aufbewahren (Tage)')" :value="$keep" />
                 <button class="btn btn-primary">{{ __('Speichern') }}</button></form>
-        @else
+        @elseif($tab === 'mail')
+            @include('partials.server-config')
             <form method="post" action="/admin/testmail" class="card">@csrf<h2 class="mb-1">{{ __('E-Mail-Versand prüfen') }}</h2>
-                <p class="mb-3 text-sm text-muted">{{ __('Sendet eine Test-Nachricht an :email. Der Versand wird in der Datei .env eingerichtet.', ['email' => auth()->user()->email]) }}</p>
+                <p class="mb-3 text-sm text-muted">{{ __('Sendet eine Test-Nachricht an :email, mit den gespeicherten Einstellungen.', ['email' => auth()->user()->email]) }}</p>
                 <button class="btn btn-primary"><i class="bx bx-send"></i> {{ __('Test-E-Mail senden') }}</button></form>
-            <div class="card"><h2 class="mb-2">{{ __('Angebundene Dienste (Konfiguration in .env)') }}</h2>@foreach($integrations as $name => $on)<div class="flex justify-between text-sm"><span>{{ $name }}</span><span class="badge {{ $on ? 'badge-on' : '' }}">{{ $on ? __('Konfiguriert') : __('Nicht konfiguriert') }}</span></div>@endforeach</div>
             <details class="card"><summary class="cursor-pointer">{{ __('Benachrichtigungsvorlagen') }}</summary><div class="mt-3">
             <form method="post" action="/admin/templates" >@csrf
                 @foreach($templates as $t)<div class="text-xs text-muted">{{ $t->event }} ({{ $t->locale }}): {{ $t->title }}</div>@endforeach
                 <x-field name="event" type="select" :label="__('Ereignis')" :options="array_map('__', config('platform.events'))" /><x-field name="locale" type="select" :label="__('Sprache')" :options="config('platform.locales')" />
                 <x-field name="title" :label="__('Titel (Platzhalter wie {name})')" required /><x-field name="body" type="textarea" :label="__('Text')" required /><button class="btn">{{ __('Speichern') }}</button></form>
             </div></details>
+        @else
+            @include('partials.server-config')
+            @if($tab === 'server')
+                <details class="card"><summary class="cursor-pointer">{{ __('Nur in der .env') }}</summary><div class="mt-3 space-y-3">
+                    @foreach(\App\Services\ServerConfig::ENV_ONLY as $names => $reason)<div class="text-sm"><code class="break-all text-xs">{{ $names }}</code><div class="text-muted">{{ __($reason) }}</div></div>@endforeach
+                </div></details>
+            @endif
         @endif
     </div>
 </x-layout>

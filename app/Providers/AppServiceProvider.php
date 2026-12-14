@@ -28,6 +28,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Values saved in the administration win over .env.
+        if (is_file(config('platform.installed_marker'))) {
+            rescue(fn () => app(\App\Services\ServerConfig::class)->apply(), null, false);
+        }
+
         if ($proxies = config('platform.trusted_proxies')) {
             \Illuminate\Http\Middleware\TrustProxies::at($proxies === '*' ? '*' : explode(',', $proxies));
         }

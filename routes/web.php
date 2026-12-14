@@ -287,7 +287,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('licenses/activate', 'activateLicense');
         Route::post('licenses/issue', 'issueLicense');
         Route::delete('licenses/{license}', 'revokeLicense');
-        Route::get('settings/{tab?}', 'settings')->whereIn('tab', ['legal', 'access', 'mail']);
+        Route::get('settings/{tab?}', 'settings')->whereIn('tab', ['legal', 'access', 'mail', 'services', 'server']);
+        Route::post('config/{tab}', 'saveConfig')->whereIn('tab', ['mail', 'services', 'server'])->middleware('throttle:10,1');
         Route::post('testmail', 'testMail')->middleware('throttle:5,1');
         Route::post('branding', 'saveBranding');
         Route::post('settings', 'saveSettings');

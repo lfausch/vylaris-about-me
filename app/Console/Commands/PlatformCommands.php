@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\Cache;
 /** php artisan platform {task} – everything the cron job drives. */
 class PlatformCommands extends Command
 {
-    protected $signature = 'platform {task : cron|tick|hourly|daily|keys}';
+    protected $signature = 'platform {task : cron|tick|hourly|daily|keys|reset-config}';
 
     protected $description = 'Scheduled platform maintenance';
 
@@ -41,6 +41,7 @@ class PlatformCommands extends Command
             'hourly' => $this->hourly(),
             'daily' => $this->daily(),
             'keys' => $this->keys(),
+            'reset-config' => app(\App\Services\ServerConfig::class)->reset(),
         };
 
         return self::SUCCESS;

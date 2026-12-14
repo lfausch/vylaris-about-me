@@ -30,8 +30,10 @@ use App\Services\Monitoring;
 use App\Services\PlanForm;
 use App\Services\Settings;
 use App\Services\Releases;
+use App\Services\ServerConfig;
 use App\Services\Updater;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -93,6 +95,25 @@ class AdminController extends Controller
         }
 
         return $todos;
+    }
+
+    /** Settings that otherwise live in .env. They hold secrets, so the password is asked again. */
+    public function saveConfig(Request $request, ServerConfig $config, string $tab)
+    {
+        $data = $request->validate(ServerConfig::rules($tab) + ['current_password' => 'required|current_password', 'forget' => 'array', 'forget.*' => 'string'],
+            attributes: ServerConfig::labels($tab));
+        // Nobody may lock themselves out by asking for a confirmation they never gave.
+        if (($data['REQUIRE_EMAIL_VERIFICATION'] ?? null) === '1' && ! $request->user()->email_verified_at) {
+            return back()->withErrors(['REQUIRE_EMAIL_VERIFICATION' => __('Bestätige zuerst deine eigene E-Mail-Adresse, sonst sperrst du dich aus.')]);
+        }
+        $changed = $config->save($tab, $data, $data['forget'] ?? []);
+        if ($changed) {
+            // A running worker still holds the old values.
+            rescue(fn () => Artisan::call('queue:restart'), null, false);
+            $this->audit('admin.config', ['keys' => $changed], 'security');
+        }
+
+        return $this->ok('Gespeichert.');
     }
 
     public function testMail(Request $request)
@@ -266,8 +287,20 @@ class AdminController extends Controller
 
     public function settings(Request $request)
     {
+        $tab = $request->route('tab') ?? 'appearance';
+        $config = in_array($tab, ['mail', 'services', 'server'], true) ? app(ServerConfig::class)->form($tab) : [];
+
         return view('admin.settings', [
-            'tab' => $request->route('tab') ?? 'appearance',
+            'config' => $config,
+            'hints' => [
+                'Stripe' => ['Webhook-Adresse bei Stripe:', url('payments/webhook/stripe')],
+                'PayPal' => ['Webhook-Adresse bei PayPal:', url('payments/webhook/paypal')],
+                'Mollie' => ['Webhook-Adresse bei Mollie:', url('payments/webhook/mollie')],
+                'Anmeldung mit GitHub' => ['Rückruf-Adresse bei GitHub:', url('auth/github/callback')],
+                'Anmeldung mit Google' => ['Rückruf-Adresse bei Google:', url('auth/google/callback')],
+                'Single Sign-on (OpenID Connect)' => ['Rückruf-Adresse beim Anbieter:', url('auth/sso/callback')],
+            ],
+            'tab' => $tab,
             'brand' => app(\App\Services\Branding::class)->for(),
             'operator' => app(\App\Services\Legal::class)->operator(),
             'legalReady' => app(\App\Services\Legal::class)->complete(),
@@ -279,12 +312,6 @@ class AdminController extends Controller
             'schedule' => $this->settings->get('backup.schedule', 'daily'),
             'templates' => NoticeTemplate::all(),
             'themes' => \App\Models\Theme::whereNull('organization_id')->get(),
-            'integrations' => [
-                'Stripe' => config('services.stripe.secret'), 'PayPal' => config('services.paypal.client_id'), 'Mollie' => config('services.mollie.key'),
-                'GitHub Login' => config('services.github.client_id'), 'Google Login' => config('services.google.client_id'),
-                'OpenID Connect' => config('platform.sso.issuer'), 'SMTP' => config('mail.default') === 'smtp',
-                'Redis' => config('cache.default') === 'redis',
-            ],
         ]);
     }
 
