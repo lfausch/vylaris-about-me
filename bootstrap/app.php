@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(\App\Http\Middleware\CompanyAddress::class);
         // Set by the light/dark toggle in the browser, so it cannot be encrypted.
         $middleware->encryptCookies(except: ['mode']);
         // Tenant context must exist before route model binding runs.
@@ -24,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(\Illuminate\Routing\Middleware\SubstituteBindings::class, \App\Http\Middleware\ApiTenant::class);
         $middleware->alias(['perm' => OrgPermission::class, 'super' => SuperAdmin::class]);
         $middleware->validateCsrfTokens(except: ['payments/webhook/*', 'e/*']);
-        $middleware->redirectGuestsTo('/login');
+        $middleware->redirectGuestsTo(fn (Request $request) => ($company = $request->attributes->get('company_address')) ? "/$company/login" : '/login');
         $middleware->redirectUsersTo('/dashboard');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

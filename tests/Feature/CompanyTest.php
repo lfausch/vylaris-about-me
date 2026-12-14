@@ -315,7 +315,7 @@ class CompanyTest extends TestCase
         foreach (['/company', '/company/team', "/company/team/{$employee->id}", '/company/basics', '/company/design', '/company/links', '/company/rules', '/company/domain',
             '/company/setup?step=basics', '/company/setup?step=design', '/company/setup?step=links', '/company/setup?step=rules', '/company/setup?step=domain', '/company/setup?step=team',
             '/profiles', '/muster', '/muster/report', "/profiles/{$employee->profile_id}/edit", "/profiles/{$employee->profile_id}/preview"] as $page) {
-            $this->actingAs($boss)->get($page)->assertOk();
+            $this->actingAs($boss)->followingRedirects()->get($page)->assertOk();
         }
         $this->actingAs($boss)->get('/dashboard')->assertRedirect('/company');
         $this->actingAs($boss)->post('/company/team/self')->assertRedirect('/my-page');

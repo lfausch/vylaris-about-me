@@ -17,7 +17,7 @@ class AdminAreaTest extends TestCase
 
         // The company sidebar replaces the private one and the start page leads there.
         foreach (['/company', '/company/team', '/company/statistics', '/company/billing', '/company/access', '/company/setup'] as $path) {
-            $this->actingAs($boss)->get($path)->assertOk()->assertSee('Firmenverwaltung')->assertDontSee('Zurück zur Plattform');
+            $this->actingAs($boss)->followingRedirects()->get($path)->assertOk()->assertSee('Firmenverwaltung')->assertDontSee('Zurück zur Plattform');
         }
         $this->actingAs($boss)->get('/dashboard')->assertRedirect('/company');
 

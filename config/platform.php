@@ -115,11 +115,11 @@ return [
         'blog', 'site', 'status', 'up', 'developers', 'build', 'storage', 'password', 'email', 'invite', 'two-factor',
         'auth', 'webauthn', 'cron', 'billing', 'legal', 'sitemap', 'robots', 'help', 'support', 'www',
         'company', 'join', 'my-page', 'account', 'notifications', 'organization', 'organizations', 'profiles', 'themes',
-        'content', 'library', 'domains', 'analytics', 'inbox', 'integrations', 'automations', 'reseller', 'payments',
+        'content', 'library', 'domains', 'design', 'verwaltung', 'analytics', 'inbox', 'integrations', 'automations', 'reseller', 'payments',
     ],
 
     // Would collide with the actions below a page, e.g. /company/report.
-    'reserved_member_slugs' => ['unlock', 'report', 'send', 'vote', 'vcard'],
+    'reserved_member_slugs' => ['unlock', 'report', 'send', 'vote', 'vcard', 'login', 'start', 'verwaltung'],
 
     'account_types' => ['personal' => 'Privatperson', 'company' => 'Unternehmen', 'club' => 'Verein'],
 

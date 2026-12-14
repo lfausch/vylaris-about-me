@@ -1,7 +1,8 @@
 <x-layout :title="__('Domains')">
+    <p class="mb-4 text-sm text-muted">{{ __('Eine Domain ohne Seite zeigt eure Anmeldung und Verwaltung, z. B. team.firma.ch. Mit einer Seite zeigt sie nur diese Seite. Die Domain muss zusätzlich auf dem Webserver eingetragen sein (z. B. im Nginx Proxy Manager).') }}</p>
     <form method="post" action="/domains" class="card mb-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">@csrf
         <x-field name="host" :label="__('Domain oder Subdomain')" placeholder="links.example.ch" required />
-        <x-field name="profile_id" type="select" :label="__('Profil')" :options="['' => '–'] + $profiles->pluck('title', 'id')->all()" />
+        <x-field name="profile_id" type="select" :label="__('Zeigt')" :options="['' => __('Anmeldung und Verwaltung')] + $profiles->pluck('title', 'id')->all()" />
         <button class="btn btn-primary mb-3">{{ __('Hinzufügen') }}</button>
     </form>
     @foreach($domains as $domain)
@@ -17,7 +18,7 @@
             <div class="flex flex-wrap gap-2">
                 <form method="post" action="/domains/{{ $domain->id }}/verify">@csrf<button class="btn btn-sm"><i class="bx bx-refresh"></i> {{ __('DNS und SSL prüfen') }}</button></form>
                 <form method="post" action="/domains/{{ $domain->id }}" class="flex gap-2">@csrf @method('PUT')
-                    <select name="profile_id" class="input !py-1" aria-label="{{ __('Profil') }}"><option value="">–</option>@foreach($profiles as $p)<option value="{{ $p->id }}" @selected($domain->profile_id === $p->id)>{{ $p->title }}</option>@endforeach</select>
+                    <select name="profile_id" class="input !py-1" aria-label="{{ __('Profil') }}"><option value="">{{ __('Anmeldung und Verwaltung') }}</option>@foreach($profiles as $p)<option value="{{ $p->id }}" @selected($domain->profile_id === $p->id)>{{ $p->title }}</option>@endforeach</select>
                     <button class="btn btn-sm">{{ __('Zuordnen') }}</button></form>
             </div>
         </div>

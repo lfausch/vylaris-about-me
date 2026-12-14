@@ -23,6 +23,16 @@
             <button type="button" class="btn btn-sm mt-3" @click="navigator.clipboard.writeText(@js(url($company->slug))); copied = true"><i class="bx bx-copy"></i> <span x-text="copied ? @js(__('Kopiert')) : @js(__('Adresse kopieren'))"></span></button>
         </div>
     </div>
+    <div class="card mt-4" x-data="{ copied: false }">
+        <h2 class="mb-1">{{ __('Anmeldung für euer Team') }}</h2>
+        <p class="mb-3 text-sm text-muted">{{ __('Diesen Link geben Mitarbeitende im Browser ein. Er zeigt euer Logo und führt nach der Anmeldung direkt zu euch.') }}</p>
+        @php $domains = \App\Models\Domain::whereNotNull('verified_at')->whereNull('profile_id')->pluck('host'); $login = $domains->isEmpty() ? url($company->slug.'/login') : 'https://'.$domains->first().'/login'; @endphp
+        <code class="block break-all select-all">{{ $login }}</code>
+        <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm" @click="navigator.clipboard.writeText(@js($login)); copied = true"><i class="bx bx-copy"></i> <span x-text="copied ? @js(__('Kopiert')) : @js(__('Adresse kopieren'))"></span></button>
+            <a class="btn btn-sm" href="/domains"><i class="bx bx-globe"></i> {{ $domains->isEmpty() ? __('Eigene Domain verwenden') : __('Domains verwalten') }}</a>
+        </div>
+    </div>
     @if($top->isNotEmpty())
         <div class="card mt-4"><h2 class="mb-2">{{ __('Meistbesuchte Personen (30 Tage)') }}</h2>
             <div class="overflow-x-auto"><table class="table">

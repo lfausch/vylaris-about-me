@@ -2,9 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Organization;
 use App\Services\Access;
 use App\Services\Branding;
 use App\Services\Settings;
+use App\Services\Workspace;
 use App\Support\Tenant;
 use Closure;
 use Illuminate\Http\Request;
@@ -42,9 +44,29 @@ class Platform
         app()->setLocale(isset(config('platform.locales')[$locale]) ? $locale : config('app.locale'));
 
         $organization = null;
+        $panel = Workspace::panel($request);
+        View::share('panel', $panel);
         if ($user) {
             $organizations = $this->access->organizations($user);
             $organization = $organizations->firstWhere('id', $user->current_organization_id) ?? $organizations->first();
+
+            // A company address or domain decides which workspace this is.
+            $slug = $request->attributes->get('company_address');
+            if ($panel) {
+                $organization = $organizations->firstWhere('id', $panel->id);
+                if (! $organization && ! $user->is_super_admin) {
+                    Auth::guard('web')->logout();
+                    $request->session()->invalidate();
+
+                    return redirect('/login')->withErrors(['email' => __('Dein Konto gehört nicht zu :org.', ['org' => $panel->name])]);
+                }
+            } elseif ($slug) {
+                $organization = $organizations->first(fn ($o) => $o->slug === $slug && $o->isCompany());
+                abort_unless($organization, 404);
+            }
+            if ($organization && ($panel || $slug) && $organization->id !== $user->current_organization_id) {
+                $user->forceFill(['current_organization_id' => $organization->id])->save();
+            }
             abort_if($organization?->suspended_at, 403, __('Diese Organisation ist gesperrt.'));
             Tenant::set($organization);
             View::share('organizations', $organizations);
@@ -53,7 +75,7 @@ class Platform
         View::share('organization', $organization);
         View::share('brand', $this->branding->for($organization));
 
-        $response = $next($request);
+        $response = $this->canonical($request, $organization) ?? $next($request);
 
         $headers = $response->headers;
         $headers->set('X-Content-Type-Options', 'nosniff');
@@ -80,5 +102,19 @@ class Platform
         }, null, false);
 
         return $response;
+    }
+
+    /** /company/… is only the internal name; show the address with the company in it. */
+    private function canonical(Request $request, ?Organization $organization)
+    {
+        if (! $request->isMethod('GET') || $request->expectsJson() || $request->attributes->has('company_address')
+            || ! $request->is('company', 'company/*') || $request->is('company/new') || ! $organization?->isCompany() || ! $organization->slug
+            || ! $this->access->allows($request->user(), $organization, 'members.manage')) {
+            return null;
+        }
+        $request->session()->reflash();
+        $query = $request->getQueryString();
+
+        return redirect(Workspace::base($organization, $request).substr($request->path(), strlen('company')).($query ? "?$query" : ''));
     }
 }

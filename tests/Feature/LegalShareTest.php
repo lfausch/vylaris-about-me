@@ -73,7 +73,7 @@ class LegalShareTest extends TestCase
 
         // Companies that existed before are asked in their dashboard.
         $organization->forceFill(['dpa_accepted_at' => null, 'dpa_version' => null])->save();
-        $this->actingAs($user)->get('/company')->assertSee('Für die Organisation akzeptieren');
+        $this->actingAs($user)->followingRedirects()->get('/company')->assertSee('Für die Organisation akzeptieren');
         $this->actingAs($user)->post('/company/dpa')->assertSessionHasNoErrors();
         $this->assertSame(app(Legal::class)->version('dpa'), $organization->fresh()->dpa_version);
         $this->actingAs($user)->post('/company', ['type' => 'club', 'company_name' => 'Zweiter', 'company_slug' => 'zweiter'])->assertSessionHasErrors('dpa');
@@ -85,17 +85,17 @@ class LegalShareTest extends TestCase
         $this->actingAs($boss)->post('/company/team', ['name' => '=Anna Müller', 'email' => 'anna@muster.ch', 'job_title' => 'Verkauf'])->assertSessionHasNoErrors();
         $employee = \App\Models\Employee::where('email', 'anna@muster.ch')->firstOrFail();
 
-        $this->actingAs($boss)->get("/company/team/{$employee->id}/share")->assertOk()->assertSee('utm_source=signature', false)->assertSee('<svg', false);
-        $this->actingAs($boss)->get("/company/team/{$employee->id}/share?download=svg")->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
-        $png = $this->actingAs($boss)->get("/company/team/{$employee->id}/share?download=png")->assertOk();
+        $this->actingAs($boss)->followingRedirects()->get("/company/team/{$employee->id}/share")->assertOk()->assertSee('utm_source=signature', false)->assertSee('<svg', false);
+        $this->actingAs($boss)->followingRedirects()->get("/company/team/{$employee->id}/share?download=svg")->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
+        $png = $this->actingAs($boss)->followingRedirects()->get("/company/team/{$employee->id}/share?download=png")->assertOk();
         $this->assertStringStartsWith("\x89PNG", $png->getContent());
         $this->actingAs($boss)->get("/profiles/{$employee->profile_id}/share")->assertOk();
-        $this->actingAs($boss)->get("/company/team/{$employee->id}/share?card=print")->assertOk()->assertSee('business-card', false)->assertDontSee('<nav', false);
+        $this->actingAs($boss)->followingRedirects()->get("/company/team/{$employee->id}/share?card=print")->assertOk()->assertSee('business-card', false)->assertDontSee('<nav', false);
 
-        $csv = $this->actingAs($boss)->get('/company/team/export')->assertOk()->streamedContent();
+        $csv = $this->actingAs($boss)->get('/verwaltung/team/export')->assertOk()->streamedContent();
         $this->assertStringContainsString("'=Anna", $csv);
         $this->assertStringContainsString('anna@muster.ch', $csv);
-        $this->actingAs($boss)->get('/company')->assertOk();
+        $this->actingAs($boss)->followingRedirects()->get('/company')->assertOk();
 
         $this->guest()->get("/company/team/{$employee->id}/share")->assertRedirect('/login');
         $this->guest()->get('/')->assertOk()->assertSee('/register?type=club', false);

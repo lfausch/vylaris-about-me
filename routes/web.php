@@ -8,6 +8,7 @@ use App\Http\Controllers\DesignController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\BillingController as Billing;
 use App\Http\Controllers\CompanyController as Company;
+use App\Http\Controllers\CompanyLoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeveloperController as Developer;
 use App\Http\Controllers\EmployeeController as Employees;
@@ -70,6 +71,10 @@ Route::get('invite/{token}', [Org::class, 'showInvitation'])->name('invite.show'
 Route::post('invite/{token}/register', [Org::class, 'registerInvited'])->middleware(['guest', 'throttle:6,1']);
 Route::get('join/{code}', [Join::class, 'show'])->name('join');
 Route::post('join/{code}', [Join::class, 'store'])->middleware('throttle:6,1');
+
+// The sign-in of a company: /{company}/login.
+Route::get('{company}/login', [CompanyLoginController::class, 'show'])->where('company', '[a-z0-9][a-z0-9-]*');
+Route::get('{company}/start', [CompanyLoginController::class, 'start'])->where('company', '[a-z0-9][a-z0-9-]*')->middleware('auth');
 
 Route::middleware('auth')->group(function () {
     Route::post('logout', [Auth::class, 'logout'])->name('logout');
@@ -304,7 +309,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Public profile routes come last: the slug is the catch all.
 // "name" or "company/name"; the excluded words are the actions below a page.
-Route::where(['slug' => '[a-z0-9][a-z0-9-]*(?:/(?!(?:unlock|report|send|vote|vcard)(?:/|$))[a-z0-9][a-z0-9-]*)?'])->group(function () {
+Route::where(['slug' => '[a-z0-9][a-z0-9-]*(?:/(?!(?:unlock|report|send|vote|vcard|login|start|verwaltung)(?:/|$))[a-z0-9][a-z0-9-]*)?'])->group(function () {
     Route::get('r/{slug}/{uid}/{index}', [Visitor::class, 'click'])->whereNumber('index')->name('click');
     Route::post('e/{slug}', [Visitor::class, 'beacon'])->middleware('throttle:beacon');
     Route::get('{slug}', [Visitor::class, 'show'])->name('profile.public');

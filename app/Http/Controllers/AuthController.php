@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Organization;
 use App\Models\SocialAccount;
 use App\Models\User;
+use App\Services\Workspace;
 use App\Services\Accounts;
 use App\Services\Companies;
 use App\Services\Onboarding;
@@ -34,12 +35,18 @@ class AuthController extends Controller
         return $this->settings->get('registration', '1') === '1';
     }
 
-    public function showLogin()
+    public function showLogin(?Organization $company = null)
     {
+        $panel = Workspace::panel(request());
+        $company ??= $panel;
+
+        // Providers only know the address of the platform, so a company domain offers the password alone.
         return view('auth.login', [
-            'registration' => $this->registrationOpen(),
-            'social' => array_filter(['github', 'google'], fn ($p) => config("services.$p.client_id")),
-            'sso' => config('platform.sso.issuer') ? config('platform.sso.label') : null,
+            'company' => $company,
+            'registration' => ! $company && $this->registrationOpen(),
+            'social' => $panel ? [] : array_filter(['github', 'google'], fn ($p) => config("services.$p.client_id")),
+            'sso' => ! $panel && config('platform.sso.issuer') ? config('platform.sso.label') : null,
+            'passkeys' => ! $panel,
         ]);
     }
 
@@ -145,11 +152,14 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        // Someone who worked for a company lands on its sign-in page again.
+        $company = $this->org();
+        $target = $company?->isCompany() && ! Workspace::panel($request) && ! $request->user()->is_super_admin ? "/{$company->slug}/login" : '/';
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect($target);
     }
 
     public function sendReset(Request $request)

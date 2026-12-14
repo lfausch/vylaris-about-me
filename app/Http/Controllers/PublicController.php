@@ -9,6 +9,7 @@ use App\Models\Organization;
 use App\Models\Profile;
 use App\Models\Report;
 use App\Models\Submission;
+use App\Services\Workspace;
 use App\Services\Access;
 use App\Services\Analytics;
 use App\Services\Branding;
@@ -28,6 +29,10 @@ class PublicController extends Controller
 
     public function home(Request $request)
     {
+        if (Workspace::panel($request)) {
+            return redirect(auth()->check() ? '/dashboard' : '/login');
+        }
+
         $domain = Domain::withoutGlobalScope('tenant')->where('host', $request->getHost())->whereNotNull('verified_at')->whereNotNull('profile_id')
             ->whereHas('organization', fn ($q) => $q->whereIn('type', ['company', 'club']))->first();
         if ($domain) {

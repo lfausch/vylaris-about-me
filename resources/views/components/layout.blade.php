@@ -6,6 +6,11 @@
     $club = $organization?->isClub() ?? false;
     $logo = $area === 'company' ? $organization->companySettings()['logo'] : '';
     $tasks = auth()->user()->is_super_admin && $area !== 'platform' ? array_sum($menu->platformTasks()) : 0;
+    $base = $organization?->isCompany() && $organization->slug ? \App\Services\Workspace::base($organization, request()) : null;
+    $href = fn (string $path) => $base && preg_match('#^company($|/)#', $path) ? $base.substr($path, 7) : "/$path";
+    if ($panel) {
+        $workspaces = collect();
+    }
     // The longest matching path wins, so "admin/settings" is not lit up on "admin/settings/legal".
     $current = collect($sections)->flatten(1)->merge($more)->pluck(0)->filter(fn ($p) => request()->is($p, "$p/*"))->sortByDesc(fn ($p) => strlen($p))->first();
 @endphp

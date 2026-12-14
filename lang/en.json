@@ -1113,5 +1113,12 @@
  "Block entfernt": "Block removed",
  "Adresse einfügen, z. B. instagram.com/name": "Paste an address, e.g. instagram.com/name",
  "Neuer Link": "New link",
- "Mehr Optionen": "More options"
+ "Mehr Optionen": "More options",
+ "Dein Konto gehört nicht zu :org.": "Your account does not belong to :org.",
+ "Anmeldung für euer Team": "Sign-in for your team",
+ "Diesen Link geben Mitarbeitende im Browser ein. Er zeigt euer Logo und führt nach der Anmeldung direkt zu euch.": "Your staff open this link. It shows your logo and takes them straight to you after signing in.",
+ "Eigene Domain verwenden": "Use your own domain",
+ "Eine Domain ohne Seite zeigt eure Anmeldung und Verwaltung, z. B. team.firma.ch. Mit einer Seite zeigt sie nur diese Seite. Die Domain muss zusätzlich auf dem Webserver eingetragen sein (z. B. im Nginx Proxy Manager).": "A domain without a page shows your sign-in and administration, e.g. team.company.ch. With a page it shows only that page. The domain also has to be set up on the web server (e.g. in Nginx Proxy Manager).",
+ "Zeigt": "Shows",
+ "Anmeldung und Verwaltung": "Sign-in and administration"
 }
