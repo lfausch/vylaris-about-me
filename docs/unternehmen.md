@@ -1,0 +1,42 @@
+# Unternehmen und Vereine
+
+Bei der Registrierung wählt man zwischen Privatperson, Unternehmen und Verein. Unternehmen und Vereine erhalten eine eigene Adresse `/{firma}` und für jede Person eine Seite unter `/{firma}/{name}`.
+
+## Einrichtung
+
+Nach der Bestätigung der E-Mail-Adresse führt der Assistent durch sechs Schritte: Angaben, Design (Logo, Farbe), Firmen-Links, Vorgaben, Domain, Personen. Jeder Schritt lässt sich später unter «Unternehmen» bzw. «Verein» ändern.
+
+## Personen aufnehmen
+
+| Weg | Ablauf |
+|---|---|
+| Einzeln | Name und E-Mail erfassen; die Seite entsteht sofort, die Einladung geht per E-Mail raus |
+| Liste | Bis 200 Zeilen einfügen oder als CSV hochladen: Name; E-Mail; Funktion; Telefon; Abteilung |
+| Beitrittslink | Ein Link für alle. Mit bestätigter Adresse der Firmendomain ist man sofort dabei, sonst gibt die Verwaltung frei |
+| Domain | Wenn eingeschaltet, erhält jede Registrierung mit einer Adresse der bestätigten Domain eine Seite |
+
+Kann keine E-Mail zugestellt werden, zeigt die Oberfläche den Einladungslink einmal an, damit man ihn selbst weitergibt. Er gilt 14 Tage.
+
+## Vorgaben
+
+- **Pflichtteil plus Eigenes:** Pflicht-Links und Design sind fest, jede Person ergänzt Foto, Kontakt, Text und eigene Links.
+- **Nur Firma:** Personen ändern nur Foto und Kontaktdaten.
+- **Nur Vorschlag:** Links und Design werden beim Anlegen übernommen und sind danach frei änderbar.
+
+In den ersten beiden Fällen wirken Änderungen an Firmen-Links und Design sofort auf allen Seiten.
+
+## Freischaltung
+
+Neue Firmenseiten sind erst öffentlich, wenn die Domain per DNS-Eintrag bestätigt ist oder ein Super-Admin sie unter «Plattform → Organisationen» freischaltet. Unter «Plattform → Einstellungen» lässt sich stattdessen «Sofort öffentlich» wählen.
+
+Eine bestätigte Domain belegt, dass jemand diese Domain verwaltet, nicht dass Name und Adresse der Firma dazu passen. Die bestätigte Domain wird deshalb öffentlich angezeigt. Missbrauch kann über «Melden» gemeldet und unter «Organisationen» gesperrt werden.
+
+Nach der Freischaltung bleibt die Adresse `/{firma}` fest, damit gedruckte Links und QR-Codes gültig bleiben.
+
+## Austritt
+
+Wird eine Person entfernt, werden ihre Seite und ihre hochgeladenen Fotos gelöscht. Ihre Adresse leitet auf die Firmenseite weiter. Ihr Konto bleibt bestehen.
+
+## Kosten
+
+Im Tarif «Free» sind 5 Personen enthalten, in «Pro» 50, in «Business» unbegrenzt viele. Ein Super-Admin kann das Limit pro Organisation überschreiben. Die Tarife lassen sich unter «Plattform → Tarife» ändern.

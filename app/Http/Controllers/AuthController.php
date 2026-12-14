@@ -6,6 +6,9 @@ use App\Models\Organization;
 use App\Models\SocialAccount;
 use App\Models\User;
 use App\Services\Accounts;
+use App\Services\Companies;
+use App\Services\Onboarding;
+use App\Services\Slugs;
 use App\Services\Settings;
 use App\Services\Totp;
 use Illuminate\Auth\Events\Registered;
@@ -96,13 +99,21 @@ class AuthController extends Controller
     {
         abort_unless($this->registrationOpen(), 404);
 
-        return view('auth.register');
+        return view('auth.register', ['type' => in_array(request('type'), Organization::TYPES, true) ? request('type') : 'personal']);
     }
 
-    public function register(Request $request)
+    public function register(Request $request, Companies $companies, Slugs $slugs)
     {
         abort_unless($this->registrationOpen(), 404);
-        $data = $request->validate([
+        // Honeypot: people never see this field.
+        abort_if($request->filled('website'), 422);
+        $type = $request->input('type', 'personal');
+        abort_unless(in_array($type, Organization::TYPES, true), 422);
+        $company = $type !== 'personal';
+        $data = $request->validate(($company ? [
+            'company_name' => ['required', 'string', 'min:2', 'max:100', 'not_regex:#://|www\.#i'],
+            'company_slug' => $slugs->companyRules(),
+        ] : []) + [
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:190|unique:users',
             'password' => ['required', 'confirmed', Password::defaults()],
@@ -112,13 +123,21 @@ class AuthController extends Controller
         $reseller = Organization::where('is_reseller', true)
             ->whereIn('id', \App\Models\Setting::where('key', 'panel_domain')->where('value', $request->getHost())->pluck('organization_id'))
             ->value('id');
-        $user = $this->accounts->register(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'locale' => app()->getLocale()], $reseller);
+        $user = DB::transaction(function () use ($data, $reseller, $company, $companies, $type) {
+            // The company claims its address first, so the private account cannot take it.
+            $user = $this->accounts->register(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'locale' => app()->getLocale()], $reseller);
+            if ($company) {
+                $companies->create($user, $type, $data['company_name'], $data['company_slug']);
+            }
+
+            return $user;
+        });
         $this->audit('consent.terms', ['user' => $user->id]);
         event(new Registered($user));
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended('/dashboard');
+        return $company ? redirect('/company/setup') : redirect()->intended('/dashboard');
     }
 
     public function logout(Request $request)
@@ -160,9 +179,11 @@ class AuthController extends Controller
             $request->user()->markEmailAsVerified();
             event(new Verified($request->user()));
         }
-        $this->accounts->autoJoin($request->user()->refresh());
+        app(Onboarding::class)->autoJoin($request->user()->refresh());
 
-        return redirect('/dashboard')->with('status', __('E-Mail-Adresse bestätigt.'));
+        $setup = app(Companies::class)->ownerVerified($request->user()->refresh());
+
+        return redirect($setup ? '/company/setup' : '/dashboard')->with('status', __('E-Mail-Adresse bestätigt.'));
     }
 
     public function resend(Request $request)
@@ -239,7 +260,7 @@ class AuthController extends Controller
                 abort_unless($this->registrationOpen() || $provider === 'sso', 403);
                 $user = $this->accounts->register(['name' => $identity['name'], 'email' => $identity['email'], 'password' => Str::random(40), 'locale' => app()->getLocale()]);
                 $user->forceFill(['email_verified_at' => now()])->save();
-                $this->accounts->autoJoin($user);
+                app(Onboarding::class)->autoJoin($user);
             }
             $link = SocialAccount::create(['user_id' => $user->id, 'provider' => $provider, 'provider_id' => $identity['id']]);
         }

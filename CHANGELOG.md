@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## 1.3.0
+
+- Neue Kontotypen: Privatperson, Unternehmen, Verein.
+- Unternehmen und Vereine mit eigener Adresse `/{firma}` und Seiten für Personen unter `/{firma}/{name}`.
+- Verwaltungsbereich mit Einrichtungsassistent, Firmen-Links, Design und wählbaren Vorgaben.
+- Personen einzeln, als Liste, per Beitrittslink oder über die Domain aufnehmen; «Meine Seite» für Mitarbeitende.
+- Freischaltung neuer Unternehmen per bestätigter Domain oder durch den Super-Admin.
+- Geändert: Die automatische Aufnahme über eine bestätigte Domain legt jetzt eine Personenseite an statt der Rolle «Betrachter».
+- Geändert: Eine Einladung bestätigt die E-Mail-Adresse nur noch, wenn sie per E-Mail zugestellt wurde.
+- Beim Update: Bestehende Organisationen gelten als freigeschaltete Unternehmen (unter «Angaben» auf «Verein» umstellbar). Profile mit den jetzt belegten Adressen `company`, `join` oder `my-page` werden umbenannt.
+
 ## 1.2.0
 
 - Updates kommen direkt aus den GitHub-Releases: Prüfung einmal täglich, Installation automatisch oder per Knopf, nur mit gültiger Signatur.

@@ -124,6 +124,7 @@ class AccountController extends Controller
         $personal = $organizations->filter(fn ($m) => $m->organization->is_personal && $m->role->key === 'owner')->pluck('organization_id');
         $data = [
             'account' => $user->only('name', 'email', 'locale', 'timezone', 'created_at'),
+            'employee_pages' => \App\Models\Employee::with('organization:id,name', 'profile.components')->where('user_id', $user->id)->get(),
             'memberships' => $organizations->map(fn ($m) => ['organization' => $m->organization->name, 'role' => $m->role->name]),
             'profiles' => \App\Models\Profile::withoutGlobalScope('tenant')->with('components')->whereIn('organization_id', $personal)->get(),
             'pages' => \App\Models\Page::withoutGlobalScope('tenant')->whereIn('organization_id', $personal)->get(),
@@ -143,8 +144,20 @@ class AccountController extends Controller
         if ($user->is_super_admin && \App\Models\User::where('is_super_admin', true)->count() === 1) {
             throw ValidationException::withMessages(['current_password' => __('Der letzte Super-Admin kann nicht gelöscht werden.')]);
         }
+        foreach ($user->memberships()->with('organization', 'role')->get() as $membership) {
+            $organization = $membership->organization;
+            // A company with staff must not be left without an owner.
+            if ($organization->isCompany() && $membership->role->key === 'owner'
+                && $organization->memberships()->where('user_id', '!=', $user->id)->exists()
+                && ! $organization->memberships()->where('user_id', '!=', $user->id)->where('role_id', $membership->role_id)->exists()) {
+                throw ValidationException::withMessages(['current_password' => __('Du bist einziger Inhaber von :org. Übertrage zuerst die Inhaberrolle oder lösche die Organisation.', ['org' => $organization->name])]);
+            }
+        }
         $this->audit('privacy.account_deleted', ['user' => $user->id]);
         DB::transaction(function () use ($user) {
+            foreach (\App\Models\Employee::where('user_id', $user->id)->get() as $employee) {
+                app(\App\Services\Onboarding::class)->offboard($employee);
+            }
             foreach ($user->memberships()->with('organization')->get() as $membership) {
                 $organization = $membership->organization;
                 $others = $organization->memberships()->where('user_id', '!=', $user->id)->exists();

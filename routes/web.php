@@ -5,12 +5,16 @@ use App\Http\Controllers\AdminController as Admin;
 use App\Http\Controllers\AnalyticsController as Stats;
 use App\Http\Controllers\AuthController as Auth;
 use App\Http\Controllers\BillingController as Billing;
+use App\Http\Controllers\CompanyController as Company;
 use App\Http\Controllers\ContentController as Content;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeveloperController as Developer;
+use App\Http\Controllers\EmployeeController as Employees;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\IntegrationController as Integration;
+use App\Http\Controllers\JoinController as Join;
 use App\Http\Controllers\LibraryController as Library;
+use App\Http\Controllers\MyPageController as MyPage;
 use App\Http\Controllers\OrganizationController as Org;
 use App\Http\Controllers\ProfileController as Profiles;
 use App\Http\Controllers\PublicController as Visitor;
@@ -63,6 +67,9 @@ Route::middleware('guest')->group(function () {
 Route::get('auth/{provider}', [Auth::class, 'redirectSocial'])->name('social');
 Route::get('auth/{provider}/callback', [Auth::class, 'callback'])->name('social.callback');
 Route::get('invite/{token}', [Org::class, 'showInvitation'])->name('invite.show');
+Route::post('invite/{token}/register', [Org::class, 'registerInvited'])->middleware(['guest', 'throttle:6,1']);
+Route::get('join/{code}', [Join::class, 'show'])->name('join');
+Route::post('join/{code}', [Join::class, 'store'])->middleware('throttle:6,1');
 
 Route::middleware('auth')->group(function () {
     Route::post('logout', [Auth::class, 'logout'])->name('logout');
@@ -95,6 +102,37 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('notifications/read', [AccountController::class, 'readNotices']);
     Route::get('notifications/unread', [AccountController::class, 'unread']);
     Route::put('notifications/preferences', [AccountController::class, 'preferences']);
+
+    Route::get('my-page', [MyPage::class, 'show'])->name('my-page');
+    Route::put('my-page', [MyPage::class, 'update'])->middleware('throttle:30,1');
+
+    Route::prefix('company')->group(function () {
+        Route::get('/', [Company::class, 'index'])->name('company');
+        Route::post('/', [Company::class, 'store'])->middleware('throttle:5,1');
+        Route::middleware('perm:members.manage')->group(function () {
+            Route::controller(Employees::class)->prefix('team')->group(function () {
+                Route::get('/', 'index')->name('company.team');
+                Route::post('/', 'store')->middleware('throttle:30,1');
+                Route::post('import', 'import')->middleware('throttle:6,1');
+                Route::post('self', 'self');
+                Route::post('join-link', 'joinLink');
+                Route::delete('join-link', 'disableJoinLink');
+                Route::get('{employee}', 'edit')->name('company.employee');
+                Route::put('{employee}', 'update');
+                Route::post('{employee}/invite', 'invite')->middleware('throttle:10,1');
+                Route::post('{employee}/approve', 'approve');
+                Route::delete('{employee}', 'destroy');
+            });
+        });
+        Route::middleware('perm:settings.manage')->group(function () {
+            Route::get('setup', [Company::class, 'setup'])->name('company.setup');
+            Route::post('setup/finish', [Company::class, 'finish']);
+            Route::post('domain/verify', [Company::class, 'verifyDomain'])->middleware('throttle:10,1');
+            Route::post('review', [Company::class, 'requestReview'])->middleware('throttle:3,1');
+            Route::get('{section}', [Company::class, 'section'])->whereIn('section', ['basics', 'design', 'links', 'rules', 'domain'])->name('company.section');
+            Route::put('{section}', [Company::class, 'update'])->whereIn('section', ['basics', 'design', 'links', 'rules', 'domain']);
+        });
+    });
 
     Route::post('organizations', [Org::class, 'store'])->middleware('throttle:10,1');
     Route::post('organizations/{id}/switch', [Org::class, 'switch']);
@@ -227,6 +265,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('users/{user}', 'updateUser');
         Route::get('organizations', 'organizations');
         Route::put('organizations/{organization}', 'updateOrganization');
+        Route::post('organizations/{organization}/review', 'reviewCompany');
         Route::get('plans', 'plans');
         Route::post('plans', 'savePlan');
         Route::put('plans/{plan}', 'savePlan');
@@ -258,7 +297,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // Public profile routes come last: the slug is the catch all.
-Route::where(['slug' => '[a-z0-9][a-z0-9-]*'])->group(function () {
+// "name" or "company/name"; the excluded words are the actions below a page.
+Route::where(['slug' => '[a-z0-9][a-z0-9-]*(?:/(?!(?:unlock|report|send|vote|vcard)(?:/|$))[a-z0-9][a-z0-9-]*)?'])->group(function () {
     Route::get('r/{slug}/{uid}/{index}', [Visitor::class, 'click'])->whereNumber('index')->name('click');
     Route::post('e/{slug}', [Visitor::class, 'beacon'])->middleware('throttle:beacon');
     Route::get('{slug}', [Visitor::class, 'show'])->name('profile.public');

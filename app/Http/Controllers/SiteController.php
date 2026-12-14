@@ -18,7 +18,11 @@ class SiteController extends Controller
 {
     private function organization(string $slug): Organization
     {
-        return Organization::where('slug', $slug)->whereNull('suspended_at')->firstOrFail();
+        $organization = Organization::where('slug', $slug)->whereNull('suspended_at')->firstOrFail();
+        $member = auth()->user() && app(\App\Services\Access::class)->allows(auth()->user(), $organization, 'profiles.view');
+        abort_unless($organization->isLive() || $member, 404);
+
+        return $organization;
     }
 
     public function show(Request $request, Analytics $analytics, string $org, string $path = '')
@@ -71,13 +75,16 @@ class SiteController extends Controller
         $profiles = Profile::withoutGlobalScope('tenant')->where('visibility', 'public')->whereNotNull('published_version_id')
             ->whereNull('suspended_at')->whereNull('visible_until')
             ->where(fn ($q) => $q->whereNull('visible_from')->orWhere('visible_from', '<=', now()));
-        foreach ($profiles->cursor() as $profile) {
-            if (empty($profile->seo['noindex'])) {
-                $urls[url($profile->slug)] = $profile->published_at;
+        foreach ($profiles->with('organization')->lazy() as $profile) {
+            if (empty($profile->seo['noindex']) && $profile->organization->isLive()) {
+                $urls[url($profile->path())] = $profile->published_at;
             }
         }
+        foreach (Organization::whereIn('type', ['company', 'club'])->whereNotNull('approved_at')->whereNull('suspended_at')->limit(20000)->get() as $company) {
+            $urls[url($company->slug)] ??= $company->updated_at;
+        }
         foreach (Page::withoutGlobalScope('tenant')->with('organization')->live()->limit(20000)->get() as $page) {
-            if (empty($page->seo['noindex']) && ! $page->organization->suspended_at) {
+            if (empty($page->seo['noindex']) && $page->organization->isLive()) {
                 $urls[url("site/{$page->organization->slug}/{$page->slug}")] = $page->updated_at;
             }
         }

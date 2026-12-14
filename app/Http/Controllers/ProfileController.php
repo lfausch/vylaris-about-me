@@ -10,6 +10,7 @@ use App\Models\Template;
 use App\Models\Theme;
 use App\Services\Profiles;
 use App\Services\PublicPage;
+use App\Services\Slugs;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -20,22 +21,16 @@ class ProfileController extends Controller
     public function index()
     {
         return view('profiles.index', [
-            'profiles' => Profile::latest('updated_at')->paginate(24),
+            'profiles' => Profile::with('organization')->latest('updated_at')->paginate(24),
             'templates' => Template::where(fn ($q) => $q->whereNull('organization_id')->orWhere('organization_id', $this->org()->id))->get(),
         ]);
-    }
-
-    public static function slugRules(?int $ignore = null): array
-    {
-        return ['required', 'string', 'min:3', 'max:60', 'regex:/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])$/',
-            Rule::notIn(config('platform.reserved_slugs')), Rule::unique('profiles', 'slug')->ignore($ignore)];
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
             'title' => 'required|string|max:100',
-            'slug' => self::slugRules(),
+            'slug' => app(Slugs::class)->profileRules($this->org()),
             'kind' => ['required', Rule::in(array_keys(config('platform.kinds')))],
             'template' => 'nullable|integer',
         ]);
@@ -101,7 +96,7 @@ class ProfileController extends Controller
     {
         $data = $request->validate([
             'title' => 'required|string|max:100',
-            'slug' => self::slugRules($profile->id),
+            'slug' => app(Slugs::class)->profileRules($this->org(), $profile),
             'kind' => ['required', Rule::in(array_keys(config('platform.kinds')))],
             'theme_id' => ['nullable', Rule::exists('themes', 'id')->where(fn ($q) => $q->whereNull('organization_id')->orWhere('organization_id', $this->org()->id))],
             'visibility' => 'required|in:public,unlisted,private,password',

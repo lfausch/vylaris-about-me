@@ -75,12 +75,15 @@ return [
             'profiles.view', 'profiles.edit', 'profiles.publish', 'media.manage', 'content.manage', 'analytics.view',
         ]],
         'viewer' => ['name' => 'Betrachter', 'permissions' => ['profiles.view', 'analytics.view']],
+        // Employees only manage their own page, through /my-page.
+        'member' => ['name' => 'Mitarbeitende', 'permissions' => []],
     ],
 
     // null = unlimited
     'limits' => [
         'profiles' => 'Anzahl Profile',
         'members' => 'Anzahl Mitglieder',
+        'employees' => 'Mitarbeitende mit eigener Seite',
         'storage_mb' => 'Speicherplatz (MB)',
         'domains' => 'Eigene Domains',
         'analytics_days' => 'Analytics-Historie (Tage)',
@@ -98,6 +101,9 @@ return [
         'form.submitted' => 'Kontaktanfrage erhalten',
         'booking.requested' => 'Buchungsanfrage erhalten',
         'member.joined' => 'Mitglied beigetreten',
+        'member.requested' => 'Beitrittsanfrage erhalten',
+        'company.registered' => 'Neues Unternehmen wartet auf Freigabe',
+        'company.approved' => 'Unternehmen freigeschaltet',
         'domain.verified' => 'Domain verifiziert',
         'payment.succeeded' => 'Zahlung eingegangen',
         'report.created' => 'Profil gemeldet',
@@ -107,7 +113,16 @@ return [
         'admin', 'api', 'app', 'login', 'logout', 'register', 'install', 'dashboard', 'media', 'r', 'm', 'p', 'e', 'pages',
         'blog', 'site', 'status', 'up', 'developers', 'build', 'storage', 'password', 'email', 'invite', 'two-factor',
         'auth', 'webauthn', 'cron', 'billing', 'legal', 'sitemap', 'robots', 'help', 'support', 'www',
+        'company', 'join', 'my-page', 'account', 'notifications', 'organization', 'organizations', 'profiles', 'themes',
+        'content', 'library', 'domains', 'analytics', 'inbox', 'integrations', 'automations', 'reseller', 'payments',
     ],
+
+    // Would collide with the actions below a page, e.g. /company/report.
+    'reserved_member_slugs' => ['unlock', 'report', 'send', 'vote', 'vcard'],
+
+    'account_types' => ['personal' => 'Privatperson', 'company' => 'Unternehmen', 'club' => 'Verein'],
+
+    'company_modes' => ['locked', 'strict', 'suggest'],
 
     'kinds' => [
         'personal' => 'Visitenkarte', 'creator' => 'Creator-Profil', 'business' => 'Unternehmensprofil',

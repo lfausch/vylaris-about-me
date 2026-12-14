@@ -18,6 +18,8 @@ use App\Models\Profile;
 use App\Models\Report;
 use App\Models\UpdateRecord;
 use App\Models\User;
+use App\Services\Companies;
+use App\Services\Notifier;
 use App\Services\Audit;
 use App\Services\Backups;
 use App\Services\Billing;
@@ -87,7 +89,10 @@ class AdminController extends Controller
     public function organizations(Request $request)
     {
         return view('admin.organizations', [
-            'items' => Organization::with('plan', 'parent', 'reseller')->withCount('memberships')
+            'waiting' => Organization::whereIn('type', ['company', 'club'])->whereNull('approved_at')->whereNull('rejected_at')->count(),
+            'items' => Organization::with('plan', 'parent', 'reseller')->withCount('memberships', 'employees')
+                ->when($request->query('filter') === 'waiting', fn ($q) => $q->whereIn('type', ['company', 'club'])->whereNull('approved_at')->whereNull('rejected_at')->orderByRaw('review_requested_at is null'))
+                ->when($request->query('filter') === 'reported', fn ($q) => $q->whereNotNull('reported_at'))
                 ->when($request->query('q'), fn ($q, $v) => $q->where('name', 'like', "%$v%"))->latest('id')->paginate(30)->withQueryString(),
             'plans' => Plan::whereNull('reseller_id')->get(),
         ]);
@@ -95,13 +100,34 @@ class AdminController extends Controller
 
     public function updateOrganization(Request $request, Organization $organization)
     {
-        $data = $request->validate(['plan_id' => ['nullable', Rule::exists('plans', 'id')->where('reseller_id', $organization->reseller_id)]]);
+        $data = $request->validate([
+            'plan_id' => ['nullable', Rule::exists('plans', 'id')->where('reseller_id', $organization->reseller_id)],
+            'employee_limit' => 'nullable|integer|min:0|max:100000',
+        ]);
         $organization->forceFill([
+            'employee_limit' => $request->has('employee_limit') ? ($data['employee_limit'] ?? null) : $organization->employee_limit,
+            'reported_at' => $request->boolean('report_done') ? null : $organization->reported_at,
             'plan_id' => $data['plan_id'] ?? null,
             'is_reseller' => $request->boolean('is_reseller') && ! $organization->reseller_id && ! $organization->is_personal,
             'suspended_at' => $request->boolean('suspended') ? ($organization->suspended_at ?? now()) : null,
         ])->save();
         $this->audit('admin.organization', ['id' => $organization->id]);
+
+        return $this->ok('Gespeichert.');
+    }
+
+    public function reviewCompany(Request $request, Organization $organization, Companies $companies, Notifier $notifier)
+    {
+        abort_unless($organization->isCompany(), 404);
+        if ($request->validate(['decision' => 'required|in:approve,reject'])['decision'] === 'approve') {
+            $companies->approve($organization);
+            foreach ($organization->memberships()->with('user', 'role')->get()->where('role.key', 'owner') as $membership) {
+                $notifier->send($membership->user, 'company.approved', ['name' => $organization->name]);
+            }
+        } else {
+            $companies->reject($organization);
+        }
+        $this->audit('admin.company_review', ['id' => $organization->id, 'decision' => $request->input('decision')]);
 
         return $this->ok('Gespeichert.');
     }
@@ -195,6 +221,7 @@ class AdminController extends Controller
         return view('admin.settings', [
             'brand' => app(\App\Services\Branding::class)->for(),
             'registration' => $this->settings->get('registration', '1') === '1',
+            'approval' => $this->settings->get('company_approval', 'verify'),
             'blocked' => $this->settings->get('security.blocked_ips'),
             'admins' => $this->settings->get('security.admin_ips'),
             'keep' => $this->settings->get('backup.keep_days', '14'),
@@ -237,6 +264,9 @@ class AdminController extends Controller
             return back()->withErrors(['admin_ips' => __('Diese Regeln würden dich selbst aussperren.')]);
         }
         $this->settings->set('registration', $request->boolean('registration') ? '1' : '0');
+        if ($request->filled('company_approval')) {
+            $this->settings->set('company_approval', $request->input('company_approval') === 'open' ? 'open' : 'verify');
+        }
         $this->settings->set('security.blocked_ips', $data['blocked_ips'] ?? null);
         $this->settings->set('security.admin_ips', $data['admin_ips'] ?? null);
         $this->settings->set('backup.keep_days', (string) $data['backup_keep_days']);

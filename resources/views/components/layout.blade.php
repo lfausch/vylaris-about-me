@@ -1,8 +1,14 @@
 @props(['title'])
 @php
     $can = fn (string $p) => in_array('*', $permissions ?? [], true) || in_array($p, $permissions ?? [], true);
+    $isCompany = $organization?->isCompany() ?? false;
+    $hasPage = \App\Models\Employee::where('user_id', auth()->id())->where('status', 'active')->exists();
+    // Employees without rights only see their own page and account.
+    $employeeOnly = $hasPage && empty($permissions);
     $nav = array_filter([
-        ['dashboard', 'bx-grid-alt', 'Übersicht', true],
+        ['dashboard', 'bx-grid-alt', 'Übersicht', ! $employeeOnly],
+        ['my-page', 'bx-user-pin', 'Meine Seite', $hasPage],
+        ['company', 'bx-buildings', $organization?->isClub() ? 'Verein' : 'Unternehmen', ! $employeeOnly && (! $isCompany || $can('members.manage'))],
         ['profiles', 'bx-id-card', 'Profile', $can('profiles.view')],
         ['themes', 'bx-palette', 'Themes', $can('profiles.edit')],
         ['content', 'bx-news', 'Inhalte', $can('content.manage')],
@@ -15,7 +21,7 @@
         ['organization', 'bx-group', 'Organisation', $can('members.manage')],
         ['billing', 'bx-credit-card', 'Abrechnung', $can('billing.manage')],
         ['reseller', 'bx-store', 'Reseller', ($organization?->is_reseller ?? false) && $can('billing.manage')],
-        ['developers', 'bx-code-alt', 'Entwickler', true],
+        ['developers', 'bx-code-alt', 'Entwickler', ! $employeeOnly],
         ['admin', 'bx-shield-quarter', 'Plattform', auth()->user()->is_super_admin],
     ], fn ($i) => $i[3]);
 @endphp

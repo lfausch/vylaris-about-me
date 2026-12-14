@@ -2,21 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Employee;
 use App\Models\Invitation;
 use App\Models\Membership;
 use App\Models\Organization;
 use App\Models\Role;
+use App\Models\User;
 use App\Services\Access;
 use App\Services\Accounts;
 use App\Services\Domains;
 use App\Services\Events;
+use App\Services\Onboarding;
 use App\Services\Settings;
 use App\Support\Tenant;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class OrganizationController extends Controller
 {
@@ -54,12 +60,15 @@ class OrganizationController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate(['name' => 'required|string|max:100', 'sub' => 'nullable|boolean']);
-        $attributes = ['reseller_id' => $this->org()->reseller_id];
+        $data = $request->validate(['name' => ['required', 'string', 'max:100', 'not_regex:#://|www\\.#i'], 'sub' => 'nullable|boolean', 'type' => 'nullable|in:company,club']);
+        $attributes = ['reseller_id' => $this->org()->reseller_id, 'type' => $data['type'] ?? 'company'];
+        if ($request->user()->is_super_admin || $this->settings->get('company_approval', 'verify') === 'open') {
+            $attributes['approved_at'] = now();
+        }
         if ($request->boolean('sub')) {
             abort_unless($this->access->allows($request->user(), $this->org(), 'settings.manage') && ! $this->org()->is_personal, 403);
             $this->limits()->ensureFeature($this->org(), 'organizations');
-            $attributes = ['parent_id' => $this->org()->id, 'reseller_id' => $this->org()->reseller_id];
+            $attributes['parent_id'] = $this->org()->id;
         }
         $organization = $this->accounts->createOrganization($request->user(), $data['name'], $attributes);
         $request->user()->forceFill(['current_organization_id' => $organization->id])->save();
@@ -74,17 +83,14 @@ class OrganizationController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:100',
             'retention_days' => 'required|integer|min:7|max:1095',
-            'email_domain' => ['nullable', 'regex:/^([a-z0-9-]+\.)+[a-z]{2,}$/i', Rule::notIn(['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com', 'gmx.ch', 'gmx.net', 'bluewin.ch', 'proton.me'])],
+            'email_domain' => ['nullable', 'regex:/^([a-z0-9-]+\.)+[a-z]{2,}$/i', Rule::notIn(Domains::FREE_MAIL)],
             'domain_auto_join' => 'nullable|boolean',
             'tracking.ga4' => ['nullable', 'regex:/^G-[A-Z0-9]+$/'],
             'tracking.gtm' => ['nullable', 'regex:/^GTM-[A-Z0-9]+$/'],
             'tracking.matomo_url' => 'nullable|url:https',
             'tracking.matomo_site' => 'nullable|integer|min:1',
         ]);
-        $domain = isset($data['email_domain']) ? strtolower($data['email_domain']) : null;
-        if ($domain !== $organization->email_domain) {
-            $organization->forceFill(['email_domain' => $domain, 'domain_verified_at' => null, 'domain_token' => $domain ? 'vam-'.bin2hex(random_bytes(16)) : null]);
-        }
+        app(Domains::class)->setOrganizationDomain($organization, $data['email_domain'] ?? null);
         $organization->fill(['name' => $data['name'], 'retention_days' => $data['retention_days'], 'domain_auto_join' => $request->boolean('domain_auto_join')])->save();
         foreach (['ga4', 'gtm', 'matomo_url', 'matomo_site'] as $key) {
             $this->settings->set("tracking.$key", $data['tracking'][$key] ?? null, $organization->id);
@@ -116,7 +122,7 @@ class OrganizationController extends Controller
         $this->limits()->ensureRoom($this->org(), 'members');
         $token = Str::random(48);
         Invitation::where(['organization_id' => $this->org()->id, 'email' => $data['email']])->whereNull('accepted_at')->update(['revoked_at' => now()]);
-        Invitation::create([
+        $invitation = Invitation::create([
             'organization_id' => $this->org()->id, 'role_id' => $role->id, 'email' => strtolower($data['email']),
             'token_hash' => hash('sha256', $token), 'expires_at' => now()->addDays(7), 'invited_by' => $request->user()->id,
         ]);
@@ -124,8 +130,14 @@ class OrganizationController extends Controller
         $sent = rescue(fn () => Mail::raw(__('Du wurdest zu :org eingeladen. Link (7 Tage gültig): :link', ['org' => $this->org()->name, 'link' => $link]),
             fn ($m) => $m->to($data['email'])->subject(__('Einladung zu :org', ['org' => $this->org()->name]))) !== null, false);
         $this->audit('invitation.created', ['email' => $data['email']]);
+        // A link the administrator never saw proves control over the address when it is used.
+        if ($sent && ! in_array(config('mail.default'), ['log', 'array'], true)) {
+            $invitation->update(['proves_email' => true]);
 
-        return back()->with('status', $sent ? __('Einladung versendet.') : __('Einladung erstellt, die E-Mail konnte nicht gesendet werden.'))->with('invite_link', $link);
+            return $this->ok('Einladung versendet.');
+        }
+
+        return back()->with('status', __('Einladung erstellt, die E-Mail konnte nicht gesendet werden.'))->with('invite_link', $link);
     }
 
     public function revoke(Invitation $invitation)
@@ -151,23 +163,60 @@ class OrganizationController extends Controller
             session(['url.intended' => route('invite.show', $token)]);
         }
 
-        return view('auth.invite', ['invitation' => $invitation, 'token' => $token]);
+        return view('auth.invite', [
+            'invitation' => $invitation, 'token' => $token,
+            'exists' => User::where('email', $invitation->email)->exists(),
+            'employee' => $this->employeeFor($invitation),
+        ]);
     }
 
-    public function accept(Request $request, Events $events, string $token)
+    public function accept(Request $request, string $token)
     {
         $invitation = $this->findInvitation($token);
-        $user = $request->user();
-        abort_unless(strcasecmp($user->email, $invitation->email) === 0, 403, __('Diese Einladung gilt für eine andere E-Mail-Adresse.'));
+        abort_unless(strcasecmp($request->user()->email, $invitation->email) === 0, 403, __('Diese Einladung gilt für eine andere E-Mail-Adresse.'));
+
+        return $this->join($invitation, $request->user());
+    }
+
+    /** New people create their account right on the invitation page. */
+    public function registerInvited(Request $request, string $token)
+    {
+        $invitation = $this->findInvitation($token);
+        abort_if(User::where('email', $invitation->email)->exists(), 422, __('Für diese Adresse gibt es bereits ein Konto. Bitte melde dich an.'));
+        $data = $request->validate(['name' => 'required|string|max:100', 'password' => ['required', 'confirmed', Password::defaults()], 'consent' => 'accepted']);
+        $user = $this->accounts->register(['name' => $data['name'], 'email' => $invitation->email, 'password' => $data['password'], 'locale' => app()->getLocale()]);
+        if ($invitation->proves_email) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+        }
+        $this->audit('consent.terms', ['user' => $user->id]);
+        event(new Registered($user));
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return $this->join($invitation, $user->refresh());
+    }
+
+    private function employeeFor(Invitation $invitation): ?Employee
+    {
+        return Employee::where(['organization_id' => $invitation->organization_id, 'email' => $invitation->email, 'status' => 'invited'])->first();
+    }
+
+    private function join(Invitation $invitation, User $user)
+    {
+        $employee = $this->employeeFor($invitation);
         DB::transaction(function () use ($invitation, $user) {
             Membership::firstOrCreate(['organization_id' => $invitation->organization_id, 'user_id' => $user->id], ['role_id' => $invitation->role_id]);
             $invitation->update(['accepted_at' => now()]);
-            // Receiving the link proves control over the address.
-            $user->forceFill(['email_verified_at' => $user->email_verified_at ?? now(), 'current_organization_id' => $invitation->organization_id])->save();
+            // Only a link that travelled by e-mail proves control over the address.
+            $user->forceFill(['email_verified_at' => $invitation->proves_email ? ($user->email_verified_at ?? now()) : $user->email_verified_at,
+                'current_organization_id' => $invitation->organization_id])->save();
         });
-        Tenant::run($invitation->organization, fn () => $events->emit($invitation->organization, 'member.joined', ['name' => $user->name]));
+        if ($employee) {
+            app(Onboarding::class)->activate($employee, $user);
+        }
+        Tenant::run($invitation->organization, fn () => app(Events::class)->emit($invitation->organization, 'member.joined', ['name' => $user->name]));
 
-        return redirect('/dashboard')->with('status', __('Willkommen im Team.'));
+        return redirect($employee ? '/my-page' : '/dashboard')->with('status', __('Willkommen im Team.'));
     }
 
     private function member(Membership $membership): Membership

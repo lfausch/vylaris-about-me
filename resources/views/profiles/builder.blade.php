@@ -2,7 +2,7 @@
 <x-slot:actions>
     <a class="btn btn-sm" href="/profiles/{{ $profile->id }}/preview" target="_blank" rel="noopener"><i class="bx bx-show"></i> {{ __('Vorschau') }}</a>
     @if($profile->published_version_id)
-        <a class="btn btn-sm" href="/{{ $profile->slug }}" target="_blank" rel="noopener"><i class="bx bx-link-external"></i> {{ __('Live-Seite') }}</a>
+        <a class="btn btn-sm" href="/{{ $profile->path() }}" target="_blank" rel="noopener"><i class="bx bx-link-external"></i> {{ __('Live-Seite') }}</a>
         <x-delete :action="'/profiles/'.$profile->id.'/publish'" :label="__('Zurückziehen')" icon="bx-hide" />
     @endif
     <form method="post" action="/profiles/{{ $profile->id }}/publish">@csrf<button class="btn btn-sm btn-primary"><i class="bx bx-rocket"></i> {{ __('Veröffentlichen') }}</button></form>
@@ -156,7 +156,7 @@
             <div x-show="tab === 'settings'" x-cloak>
                 <form method="post" action="/profiles/{{ $profile->id }}">@csrf @method('PUT')
                     <x-field name="title" :label="__('Titel')" :value="$profile->title" required />
-                    <x-field name="slug" :label="__('Adresse')" :value="$profile->slug" required />
+                    <x-field name="slug" :label="$profile->namespace ? __('Adresse nach :prefix', ['prefix' => '/'.$profile->organization->slug.'/']) : __('Adresse')" :value="$profile->slug" required />
                     <x-field name="kind" type="select" :label="__('Art')" :value="$profile->kind" :options="array_map('__', config('platform.kinds'))" />
                     <x-field name="theme_id" type="select" :label="__('Theme (wirkt beim nächsten Veröffentlichen)')" :value="$profile->theme_id" :options="['' => __('Standard')] + $themes->pluck('name', 'id')->all()" />
                     <x-field name="visibility" type="select" :label="__('Sichtbarkeit')" :value="$profile->visibility" :options="['public' => __('Öffentlich'), 'unlisted' => __('Nicht gelistet'), 'private' => __('Privat (nur Team)'), 'password' => __('Passwortgeschützt')]" />

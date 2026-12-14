@@ -20,9 +20,9 @@ class DatabaseSeeder extends Seeder
         if (! Plan::whereNull('reseller_id')->exists()) {
             $all = array_fill_keys(array_keys(config('platform.features')), true);
             $none = array_fill_keys(array_keys(config('platform.features')), false);
-            Plan::create(['name' => 'Free', 'slug' => 'free', 'is_default' => true, 'limits' => ['profiles' => 3, 'members' => 3, 'storage_mb' => 200, 'domains' => 1, 'analytics_days' => 90] + $none]);
-            Plan::create(['name' => 'Pro', 'slug' => 'pro', 'price_monthly' => 900, 'price_yearly' => 9000, 'limits' => ['profiles' => 25, 'members' => 10, 'storage_mb' => 5000, 'domains' => 10, 'analytics_days' => 730] + $all]);
-            Plan::create(['name' => 'Business', 'slug' => 'business', 'price_monthly' => 2900, 'price_yearly' => 29000, 'limits' => ['profiles' => null, 'members' => null, 'storage_mb' => 50000, 'domains' => null, 'analytics_days' => null] + $all]);
+            Plan::create(['name' => 'Free', 'slug' => 'free', 'is_default' => true, 'limits' => ['profiles' => 3, 'members' => 3, 'employees' => 5, 'storage_mb' => 200, 'domains' => 1, 'analytics_days' => 90] + $none]);
+            Plan::create(['name' => 'Pro', 'slug' => 'pro', 'price_monthly' => 900, 'price_yearly' => 9000, 'limits' => ['profiles' => 25, 'members' => 10, 'employees' => 50, 'storage_mb' => 5000, 'domains' => 10, 'analytics_days' => 730] + $all]);
+            Plan::create(['name' => 'Business', 'slug' => 'business', 'price_monthly' => 2900, 'price_yearly' => 29000, 'limits' => ['profiles' => null, 'members' => null, 'employees' => null, 'storage_mb' => 50000, 'domains' => null, 'analytics_days' => null] + $all]);
         }
 
         foreach (config('themes.presets') as $name => $tokens) {

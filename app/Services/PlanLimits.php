@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Domain;
+use App\Models\Employee;
 use App\Models\Media;
 use App\Models\Membership;
 use App\Models\Organization;
@@ -47,6 +48,10 @@ class PlanLimits
 
     public function limit(Organization $organization, string $key): ?int
     {
+        // The platform admin may grant a single company more employee seats.
+        if ($key === 'employees' && ($own = $this->root($organization)->employee_limit) !== null) {
+            return (int) $own;
+        }
         $value = $this->plan($organization)?->limits[$key] ?? null;
 
         return $value === null || $value === '' ? null : (int) $value;
@@ -64,8 +69,12 @@ class PlanLimits
         $ids = $this->root($organization)->subtree();
 
         return match ($key) {
-            'profiles' => Profile::withoutGlobalScope('tenant')->whereIn('organization_id', $ids)->count(),
-            'members' => Membership::whereIn('organization_id', $ids)->distinct()->count('user_id'),
+            // Employee pages and employee accounts are counted as seats, not twice.
+            'profiles' => Profile::withoutGlobalScope('tenant')->whereIn('organization_id', $ids)
+                ->whereNotIn('id', Employee::whereIn('organization_id', $ids)->whereNotNull('profile_id')->select('profile_id'))->count(),
+            'members' => Membership::whereIn('organization_id', $ids)
+                ->whereHas('role', fn ($q) => $q->whereNull('key')->orWhere('key', '!=', 'member'))->distinct()->count('user_id'),
+            'employees' => Employee::whereIn('organization_id', $ids)->whereIn('status', Employee::COUNTED)->count(),
             'storage_mb' => (int) ceil(Media::withoutGlobalScope('tenant')->withTrashed()->whereIn('organization_id', $ids)->sum('size') / 1048576),
             'domains' => Domain::withoutGlobalScope('tenant')->whereIn('organization_id', $ids)->count(),
             default => 0,

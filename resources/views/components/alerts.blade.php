@@ -8,6 +8,11 @@
     @if(session('secret'))
         <div class="toast card mb-4 !p-3 text-sm border-primary/60">{{ __('Nur jetzt sichtbar, bitte sofort kopieren:') }}<code class="mt-1 block break-all select-all">{{ session('secret') }}</code></div>
     @endif
+    @if(session('invite_links'))
+        <div class="card mb-4 !p-3 text-sm"><b>{{ __('Einladungslinks (nur jetzt sichtbar)') }}</b>
+            @foreach(session('invite_links') as [$name, $email, $link])<div class="mt-2">{{ $name }} · {{ $email }}<code class="block break-all select-all">{{ $link }}</code></div>@endforeach
+        </div>
+    @endif
     @if(session('invite_link'))
         <div class="toast card mb-4 !p-3 text-sm">{{ __('Einladungslink') }}<code class="mt-1 block break-all select-all">{{ session('invite_link') }}</code></div>
     @endif

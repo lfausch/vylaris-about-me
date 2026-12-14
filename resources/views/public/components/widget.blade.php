@@ -7,7 +7,7 @@
     @endforeach
 @elseif($c['mode'] === 'poll')
     @php $total = array_sum($extra); @endphp
-    <form method="post" action="/{{ $profile->slug }}/vote/{{ $uid }}">@csrf
+    <form method="post" action="/{{ $profile->path() }}/vote/{{ $uid }}">@csrf
         @foreach($c['options'] as $i => $option)
             <button class="btn" name="option" value="{{ $i }}" @disabled($preview)>{{ $option['label'] }}</button>
             @if($total)<small class="muted">{{ round(($extra[$i] ?? 0) / $total * 100) }} %</small><div class="bar" style="width: {{ ($extra[$i] ?? 0) / $total * 100 }}%"></div>@endif

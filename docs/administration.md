@@ -15,6 +15,10 @@ Der Bereich «Plattform» ist nur für Super-Admins und unabhängig von den Roll
 | Backups, Updates | siehe die eigenen Kapitel |
 | Einstellungen | White Label, Registrierung, IP-Sperren, Backup-Plan, Mailvorlagen |
 
+## Unternehmen und Vereine
+
+Siehe [unternehmen.md](unternehmen.md).
+
 ## Organisationen und Rollen
 
 Jeder Benutzer hat einen persönlichen Arbeitsbereich. Organisationen können Unterorganisationen haben; Rollen gelten nach unten weiter. Systemrollen: Inhaber, Admin, Editor, Betrachter; eigene Rollen sind frei kombinierbar. Niemand kann mehr Rechte vergeben, als er selbst hat.

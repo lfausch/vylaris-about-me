@@ -58,12 +58,25 @@ class Domains
         $domain->update(['ssl_status' => $status, 'ssl_expires_at' => $expires, 'checked_at' => now()]);
     }
 
+    public const FREE_MAIL = ['gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'yahoo.com', 'icloud.com', 'gmx.ch', 'gmx.net', 'gmx.de', 'web.de', 'bluewin.ch', 'proton.me', 'protonmail.com'];
+
+    /** A new domain needs a new proof. */
+    public function setOrganizationDomain(Organization $organization, ?string $domain): void
+    {
+        $domain = $domain ? strtolower($domain) : null;
+        if ($domain !== $organization->email_domain) {
+            $organization->forceFill(['email_domain' => $domain, 'domain_verified_at' => null,
+                'domain_token' => $domain ? 'vam-'.bin2hex(random_bytes(16)) : null]);
+        }
+    }
+
     public function verifyOrganization(Organization $organization): bool
     {
         if (! $organization->email_domain || ! $this->hasToken($organization->email_domain, $organization->domain_token)) {
             return false;
         }
         $organization->update(['domain_verified_at' => now()]);
+        app(Companies::class)->domainVerified($organization);
 
         return true;
     }

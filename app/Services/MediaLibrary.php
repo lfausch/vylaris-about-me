@@ -145,6 +145,9 @@ class MediaLibrary
     public function usage(Media $media): array
     {
         $used = [];
+        if (($media->organization->company['logo'] ?? null) === $media->uuid) {
+            $used[] = __('Firmenlogo');
+        }
         $profiles = Profile::with('components', 'publishedVersion')->where('organization_id', $media->organization_id)->get();
         foreach ($profiles as $profile) {
             $haystack = json_encode([$profile->components->pluck('config'), $profile->design, $profile->publishedVersion?->snapshot]);

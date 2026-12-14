@@ -35,6 +35,7 @@
         <div class="card"><h2 class="mb-3">{{ __('Organisationen') }}</h2>
             @foreach($children as $child)<div class="text-sm"><i class="bx bx-subdirectory-right"></i> {{ $child->name }}</div>@endforeach
             <form method="post" action="/organizations" class="mt-3">@csrf<x-field name="name" :label="__('Neue Organisation')" required />
+                <x-field name="type" type="select" :label="__('Art')" :options="['company' => __('Unternehmen'), 'club' => __('Verein')]" />
                 @unless($current->is_personal)<x-field name="sub" type="checkbox" :label="__('Als Unterorganisation von :org', ['org' => $current->name])" />@endunless
                 <button class="btn">{{ __('Erstellen') }}</button></form>
         </div>

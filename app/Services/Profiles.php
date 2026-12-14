@@ -45,7 +45,7 @@ class Profiles
         ];
     }
 
-    public function publish(Profile $profile, ?int $userId): void
+    public function publish(Profile $profile, ?int $userId, bool $notify = true): void
     {
         if ($profile->suspended_at) {
             throw ValidationException::withMessages(['publish' => __('Dieses Profil ist gesperrt.')]);
@@ -59,7 +59,10 @@ class Profiles
             $profile->update(['published_version_id' => $version->id, 'published_at' => now()]);
         });
 
-        $this->events->emit($profile->organization, 'profile.published', ['profile' => $profile->title, 'slug' => $profile->slug]);
+        // Onboarding publishes many pages at once, which nobody needs to be told about one by one.
+        if ($notify) {
+            $this->events->emit($profile->organization, 'profile.published', ['profile' => $profile->title, 'slug' => $profile->path()]);
+        }
     }
 
     /** Puts an older version back into the draft. */
@@ -68,9 +71,17 @@ class Profiles
         $this->saveDraft($profile, $snapshot['components'], $snapshot['design']);
     }
 
-    private function moderate(Profile $profile, array $snapshot): void
+    /** Refuses blocked terms in content that is not a profile, such as company links. */
+    public function ensureAllowed(array $content): void
     {
-        $text = mb_strtolower(json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $this->matches($content);
+    }
+
+    /** @return ModerationRule[] flagging rules that apply */
+    private function matches(array $content): array
+    {
+        $text = mb_strtolower(json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $found = [];
         foreach (ModerationRule::all() as $rule) {
             if (! str_contains($text, mb_strtolower($rule->term))) {
                 continue;
@@ -78,6 +89,15 @@ class Profiles
             if ($rule->action === 'block') {
                 throw ValidationException::withMessages(['publish' => __('Der Inhalt verstösst gegen die Richtlinien und kann nicht veröffentlicht werden.')]);
             }
+            $found[] = $rule;
+        }
+
+        return $found;
+    }
+
+    private function moderate(Profile $profile, array $snapshot): void
+    {
+        foreach ($this->matches($snapshot) as $rule) {
             Report::firstOrCreate(
                 ['profile_id' => $profile->id, 'status' => 'open', 'reason' => 'automatic'],
                 ['details' => 'Rule: '.$rule->term],

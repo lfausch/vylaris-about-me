@@ -68,6 +68,8 @@ abstract class TestCase extends BaseTestCase
 
     protected function guest(): static
     {
+        // A login made by a request lives in the session.
+        session()->flush();
         auth()->forgetGuards();
         Tenant::set(null);
 

@@ -17,6 +17,11 @@ class DashboardController extends Controller
     public function index(Analytics $analytics, Access $access)
     {
         $org = $this->org();
+        // Employees without rights have exactly one thing to do here: their page.
+        if (\App\Models\Employee::where(['organization_id' => $org->id, 'user_id' => auth()->id()])->exists()
+            && ! $access->permissions(auth()->user(), $org)) {
+            return redirect()->route('my-page');
+        }
         $can = fn (string $p) => $access->allows(auth()->user(), $org, $p);
 
         return view('dashboard', [

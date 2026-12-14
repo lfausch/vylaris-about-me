@@ -16,8 +16,9 @@
     @vite(['resources/css/public.css', 'resources/js/public.js'])
     @include('partials.theme', ['theme' => $theme, 'design' => $design])
 </head>
-<body class="font-{{ $theme['font'] }} card-{{ $theme['card'] }} btn-{{ $theme['button'] }} shadow-{{ $theme['shadow'] }}" data-slug="{{ $preview ? '' : $profile->slug }}">
+<body class="font-{{ $theme['font'] }} card-{{ $theme['card'] }} btn-{{ $theme['button'] }} shadow-{{ $theme['shadow'] }}" data-slug="{{ $preview ? '' : $profile->path() }}">
 @if($preview)<span class="badge-preview">{{ __('Vorschau') }}</span>@endif
+@if($pending)<span class="badge-preview">{{ __('Noch nicht öffentlich') }}</span>@endif
 <main class="wrap" style="max-width: {{ (int) $design['width'] + 32 }}px">
     @if(session('status'))<p class="card center" role="status">{{ session('status') }}</p>@endif
     @if($errors->any())<p class="card center" role="alert">{{ $errors->first() }}</p>@endif
@@ -41,7 +42,7 @@
     <footer>
         @if($brand['footer'])<p>{{ $brand['footer'] }}</p>@endif
         @unless($hidePlatform)<p>{{ __('Erstellt mit :name', ['name' => $brand['name']]) }}</p>@endunless
-        <a href="/legal/imprint">{{ __('Impressum') }}</a><a href="/legal/privacy">{{ __('Datenschutz') }}</a><a href="/{{ $profile->slug }}/report">{{ __('Melden') }}</a>
+        <a href="/legal/imprint">{{ __('Impressum') }}</a><a href="/legal/privacy">{{ __('Datenschutz') }}</a><a href="/{{ $profile->path() }}/report">{{ __('Melden') }}</a>
     </footer>
 </main>
 @unless($preview)@include('partials.consent')@endunless

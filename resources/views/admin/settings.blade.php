@@ -7,6 +7,7 @@
         <div class="space-y-4">
             <form method="post" action="/admin/settings" class="card">@csrf<h2 class="mb-3">{{ __('Sicherheit und Betrieb') }}</h2>
                 <x-field name="registration" type="checkbox" :label="__('Öffentliche Registrierung erlauben')" :value="$registration" />
+                <x-field name="company_approval" type="select" :label="__('Freischaltung neuer Unternehmen und Vereine')" :value="$approval" :options="['verify' => __('Mit bestätigter Domain oder durch dich'), 'open' => __('Sofort öffentlich')]" />
                 <x-field name="blocked_ips" type="textarea" :label="__('Gesperrte IP-Adressen (CIDR möglich)')" :value="$blocked" />
                 <x-field name="admin_ips" type="textarea" :label="__('Admin-Bereich nur von diesen IPs (leer = alle)')" :value="$admins" />
                 <x-field name="backup_schedule" type="select" :label="__('Automatische Backups')" :value="$schedule" :options="['off' => __('Aus'), 'daily' => __('Täglich'), 'weekly' => __('Wöchentlich')]" />

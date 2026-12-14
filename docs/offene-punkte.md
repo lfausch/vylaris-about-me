@@ -1,4 +1,4 @@
-# Offene Punkte zu 1.2.0
+# Offene Punkte zu 1.3.0
 
 Die Anforderungen wurden in der Breite umgesetzt. Folgendes fehlt, ist vereinfacht oder ungeprüft.
 
@@ -13,6 +13,12 @@ Die Anforderungen wurden in der Breite umgesetzt. Folgendes fehlt, ist vereinfac
 - Verlauf auf der Statusseite (sie zeigt nur den aktuellen Zustand).
 - Lokal ohne Schlüssel gebaute ZIPs sind unsigniert; der Updater nimmt nur Releases aus dem Workflow an.
 - Installation in einem Unterordner einer Domain.
+
+## Unternehmen und Vereine
+
+- Kein Abgleich mit Verzeichnisdiensten (Entra ID, Google Workspace); Aufnahme von Hand, per CSV, Link oder Domain.
+- Ob Firmenname und Adresse zur bestätigten Domain passen, wird nicht geprüft.
+- Ohne funktionierenden Mailversand müssen Einladungslinks von Hand weitergegeben werden.
 
 ## Abhängigkeiten
 

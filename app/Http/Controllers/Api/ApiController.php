@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\ProfileController;
 use App\Models\License;
 use App\Models\Media;
 use App\Models\Page;
@@ -47,7 +46,7 @@ class ApiController extends Controller
 
     private function presentProfile(Profile $p): array
     {
-        return $p->only('id', 'slug', 'title', 'kind', 'visibility') + ['url' => url($p->slug), 'published_at' => $p->published_at?->toIso8601String(), 'updated_at' => $p->updated_at->toIso8601String()];
+        return $p->only('id', 'slug', 'title', 'kind', 'visibility') + ['url' => url($p->path()), 'published_at' => $p->published_at?->toIso8601String(), 'updated_at' => $p->updated_at->toIso8601String()];
     }
 
     private function presentPage(Page $p): array
@@ -73,7 +72,7 @@ class ApiController extends Controller
     public function createProfile(Request $request, Profiles $profiles)
     {
         $data = $request->validate([
-            'title' => 'required|string|max:100', 'slug' => ProfileController::slugRules(),
+            'title' => 'required|string|max:100', 'slug' => app(\App\Services\Slugs::class)->profileRules(\App\Support\Tenant::get()),
             'kind' => ['nullable', Rule::in(array_keys(config('platform.kinds')))],
         ]);
         $this->limits()->ensureRoom($this->org(), 'profiles');

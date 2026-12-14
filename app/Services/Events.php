@@ -50,7 +50,9 @@ class Events
                 }
             }
 
-            $recipients = User::whereIn('id', Membership::whereIn('organization_id', $organization->lineage())->pluck('user_id'))->get();
+            // Employees without rights must not receive company wide events.
+            $recipients = User::whereIn('id', Membership::whereIn('organization_id', $organization->lineage())
+                ->whereHas('role', fn ($q) => $q->whereNull('key')->orWhere('key', '!=', 'member'))->pluck('user_id'))->get();
             foreach ($recipients as $user) {
                 $this->notifier->send($user, $event, $data);
             }

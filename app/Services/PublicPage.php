@@ -12,11 +12,13 @@ use Illuminate\Http\Request;
 /** Renders a profile snapshot for visitors and for the builder preview. */
 class PublicPage
 {
-    public function __construct(private Branding $branding, private PlanLimits $limits, private PluginRegistry $plugins, private Settings $settings) {}
+    public function __construct(private Branding $branding, private PlanLimits $limits, private PluginRegistry $plugins,
+        private Settings $settings, private Companies $companies) {}
 
     public function render(Request $request, Profile $profile, array $snapshot, bool $preview = false)
     {
         $organization = $profile->organization;
+        $snapshot = $this->companies->compose($profile, $snapshot);
         $now = now()->setTimezone('Europe/Zurich')->format('Y-m-d\TH:i');
         $inWindow = fn (array $i) => ($i['active'] ?? true)
             && (empty($i['starts_at']) || $i['starts_at'] <= $now)
@@ -41,7 +43,7 @@ class PublicPage
 
         $seo = $profile->seo ?? [];
         $header = collect($components)->firstWhere('type', 'header');
-        $noindex = $preview || $profile->visibility !== 'public' || ! empty($seo['noindex']) || $profile->visible_until;
+        $noindex = $preview || ! $organization->isLive() || $profile->visibility !== 'public' || ! empty($seo['noindex']) || $profile->visible_until;
 
         return response()->view('public.profile', [
             'profile' => $profile,
@@ -49,6 +51,7 @@ class PublicPage
             'theme' => ($snapshot['theme'] ?: []) + config('themes.default'),
             'components' => $components,
             'preview' => $preview,
+            'pending' => ! $preview && ! $organization->isLive(),
             'noindex' => (bool) $noindex,
             'brand' => $this->branding->for($organization),
             'hidePlatform' => $this->limits->has($organization, 'remove_branding'),
@@ -71,7 +74,7 @@ class PublicPage
     {
         $domain = $profile->domains()->withoutGlobalScope('tenant')->whereNotNull('verified_at')->first();
 
-        return $domain ? 'https://'.$domain->host : url($profile->slug);
+        return $domain ? 'https://'.$domain->host : url($profile->path());
     }
 
     private function extra(Profile $profile, array $component): array
