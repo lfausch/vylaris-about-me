@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 /** White label settings for the platform (scope 0) or a reseller. */
 class BrandForm
 {
-    public const FIELDS = ['name', 'primary', 'secondary', 'accent', 'font', 'footer', 'support_email', 'support_url', 'imprint', 'privacy', 'terms', 'default_theme', 'mail_from_name'];
+    public const FIELDS = ['name', 'primary', 'secondary', 'accent', 'font', 'footer', 'support_email', 'support_url', 'imprint', 'privacy', 'terms', 'dpa', 'default_theme', 'mail_from_name'];
 
     public function __construct(private Settings $settings) {}
 
@@ -19,7 +19,7 @@ class BrandForm
             'name' => 'required|string|max:60', 'primary' => $color, 'secondary' => $color, 'accent' => $color,
             'font' => 'required|in:sans,serif,mono,rounded', 'footer' => 'nullable|string|max:300',
             'support_email' => 'nullable|email', 'support_url' => 'nullable|url:http,https',
-            'imprint' => 'nullable|string|max:20000', 'privacy' => 'nullable|string|max:40000', 'terms' => 'nullable|string|max:40000',
+            'imprint' => 'nullable|string|max:20000', 'privacy' => 'nullable|string|max:40000', 'terms' => 'nullable|string|max:40000', 'dpa' => 'nullable|string|max:40000',
             'default_theme' => 'nullable|integer', 'mail_from_name' => 'nullable|string|max:60',
             'logo' => 'nullable|file|mimetypes:image/png,image/jpeg,image/webp|max:1024',
             'favicon' => 'nullable|file|mimetypes:image/png,image/x-icon,image/vnd.microsoft.icon|max:256',

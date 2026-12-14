@@ -1,5 +1,6 @@
 <x-layout :title="__('Meine Seite')">
     <x-slot:actions>
+        <a class="btn btn-sm" href="/my-page/share"><i class="bx bx-qr"></i> {{ __('Teilen') }}</a>
         <a class="btn btn-sm btn-primary" href="/{{ $profile->path() }}" target="_blank" rel="noopener"><i class="bx bx-link-external"></i> {{ __('Ansehen') }}</a>
     </x-slot:actions>
     @if(! $company->approved_at)<div class="card mb-4 !border-amber-400/50 text-sm"><i class="bx bx-time-five"></i> {{ __(':org ist noch nicht freigeschaltet. Deine Seite ist deshalb noch nicht öffentlich.', ['org' => $company->name]) }}</div>@endif

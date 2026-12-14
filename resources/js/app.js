@@ -225,3 +225,15 @@ document.addEventListener('submit', (event) => {
 
 window.Alpine = Alpine;
 Alpine.start();
+
+// Copies formatted content, e.g. an e-mail signature. The selection based way
+// also works where the clipboard API is missing (plain http).
+window.copyRich = (element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    document.execCommand('copy');
+    selection.removeAllRanges();
+};

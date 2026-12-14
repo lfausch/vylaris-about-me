@@ -15,6 +15,7 @@
                 <div class="mb-1 flex items-start justify-between gap-2"><h2 class="truncate">{{ $profile->title }}</h2><span class="badge {{ $profile->published_version_id ? 'badge-on' : '' }}">{{ $profile->suspended_at ? __('Gesperrt') : ($profile->published_version_id ? __('Live') : __('Entwurf')) }}</span></div>
                 <p class="mb-4 text-sm text-muted">/{{ $profile->path() }} · {{ __(config("platform.kinds.$profile->kind")) }}</p>
                 <div class="flex gap-2">
+                    <a class="btn btn-sm" href="/profiles/{{ $profile->id }}/share" aria-label="{{ __('Teilen') }}"><i class="bx bx-qr"></i></a>
                     <a class="btn btn-sm btn-primary" href="/profiles/{{ $profile->id }}/edit"><i class="bx bx-edit"></i> {{ __('Bearbeiten') }}</a>
                     @if($profile->published_version_id)<a class="btn btn-sm" href="/{{ $profile->path() }}" target="_blank" rel="noopener"><i class="bx bx-link-external"></i> {{ __('Öffnen') }}</a>@endif
                     <span class="ml-auto"><x-delete :action="'/profiles/'.$profile->id" /></span>

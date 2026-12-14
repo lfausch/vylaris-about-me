@@ -16,3 +16,9 @@
         </div>
     </div>
 @endif
+@if(! $company->dpa_accepted_at && app(\App\Services\Legal::class)->version('dpa') && (in_array('*', $permissions ?? [], true) || in_array('settings.manage', $permissions ?? [], true)))
+    <form method="post" action="/company/dpa" class="card mb-4 !border-amber-400">@csrf
+        <p class="mb-2 text-sm"><i class="bx bx-file"></i> {{ __('Für die Daten eurer Personen braucht es den Auftragsbearbeitungsvertrag.') }} <a class="text-primary" href="/legal/dpa" target="_blank" rel="noopener">{{ __('Vertrag lesen') }}</a></p>
+        <button class="btn btn-sm btn-primary">{{ __('Für die Organisation akzeptieren') }}</button>
+    </form>
+@endif

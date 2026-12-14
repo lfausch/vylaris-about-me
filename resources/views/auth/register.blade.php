@@ -18,6 +18,9 @@
         <x-field name="password" type="password" :label="__('Passwort (mindestens 10 Zeichen, mit Zahl)')" required autocomplete="new-password" />
         <x-field name="password_confirmation" type="password" :label="__('Passwort wiederholen')" required autocomplete="new-password" />
         <x-field name="consent" type="checkbox" :label="__('Ich akzeptiere Nutzungsbedingungen und Datenschutzerklärung.')" required />
+        @if(app(\App\Services\Legal::class)->version('dpa'))
+            <p class="mb-3 text-xs text-muted" x-show="type !== 'personal'" x-cloak>{{ __('Für ein Unternehmen oder einen Verein akzeptierst du damit auch den Auftragsbearbeitungsvertrag.') }} <a class="text-primary" href="/legal/dpa" target="_blank" rel="noopener">{{ __('Vertrag lesen') }}</a></p>
+        @endif
         <button class="btn btn-primary w-full">{{ __('Registrieren') }}</button>
     </form>
     <p class="mt-4 text-sm text-muted"><a href="/login">{{ __('Schon registriert? Anmelden') }}</a></p>

@@ -1,4 +1,4 @@
-# Offene Punkte zu 1.3.0
+# Offene Punkte zu 1.4.0
 
 Die Anforderungen wurden in der Breite umgesetzt. Folgendes fehlt, ist vereinfacht oder ungeprüft.
 
@@ -19,6 +19,12 @@ Die Anforderungen wurden in der Breite umgesetzt. Folgendes fehlt, ist vereinfac
 - Kein Abgleich mit Verzeichnisdiensten (Entra ID, Google Workspace); Aufnahme von Hand, per CSV, Link oder Domain.
 - Ob Firmenname und Adresse zur bestätigten Domain passen, wird nicht geprüft.
 - Ohne funktionierenden Mailversand müssen Einladungslinks von Hand weitergegeben werden.
+
+## Rechtstexte
+
+- Die Vorlagen sind nicht anwaltlich geprüft und nur auf Deutsch vorhanden.
+- Nach Änderungen an den Texten wird keine erneute Zustimmung eingeholt.
+- Keine Vertretung in der EU nach Art. 27 DSGVO benannt; ob eine nötig ist, muss geprüft werden.
 
 ## Abhängigkeiten
 

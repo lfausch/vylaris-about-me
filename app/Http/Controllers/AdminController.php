@@ -220,6 +220,8 @@ class AdminController extends Controller
     {
         return view('admin.settings', [
             'brand' => app(\App\Services\Branding::class)->for(),
+            'operator' => app(\App\Services\Legal::class)->operator(),
+            'legalReady' => app(\App\Services\Legal::class)->complete(),
             'registration' => $this->settings->get('registration', '1') === '1',
             'approval' => $this->settings->get('company_approval', 'verify'),
             'blocked' => $this->settings->get('security.blocked_ips'),
@@ -235,6 +237,22 @@ class AdminController extends Controller
                 'Redis' => config('cache.default') === 'redis',
             ],
         ]);
+    }
+
+    public function saveOperator(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:150', 'legal_form' => 'nullable|string|max:150', 'address' => 'required|string|max:300',
+            'representative' => 'nullable|string|max:200', 'email' => 'required|email|max:190', 'phone' => 'nullable|string|max:50',
+            'register' => 'nullable|string|max:100', 'vat' => 'nullable|string|max:100', 'hosting' => 'nullable|string|max:200',
+            'mail_provider' => 'nullable|string|max:200', 'date' => 'nullable|string|max:40',
+        ]);
+        foreach (\App\Services\Legal::FIELDS as $field) {
+            $this->settings->set("operator.$field", isset($data[$field]) ? (string) $data[$field] : null);
+        }
+        $this->audit('admin.operator', [], 'security');
+
+        return $this->ok('Gespeichert.');
     }
 
     public function saveBranding(Request $request, BrandForm $form)

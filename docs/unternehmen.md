@@ -37,6 +37,14 @@ Nach der Freischaltung bleibt die Adresse `/{firma}` fest, damit gedruckte Links
 
 Wird eine Person entfernt, werden ihre Seite und ihre hochgeladenen Fotos gelöscht. Ihre Adresse leitet auf die Firmenseite weiter. Ihr Konto bleibt bestehen.
 
+## Teilen und Auswertung
+
+Unter «Teilen» gibt es zu jeder Seite einen QR-Code, eine druckbare Visitenkarte (85 × 55 mm) und eine E-Mail-Signatur. Aufrufe über QR-Code und Signatur erscheinen in der Statistik als eigene Quellen. Die Firmenübersicht zeigt die meistbesuchten Personen; die Liste der Personen lässt sich als CSV exportieren.
+
+## Auftragsbearbeitungsvertrag
+
+Sind die Betreiberangaben erfasst, akzeptiert jede Organisation den Vertrag bei der Registrierung. Bestehende Organisationen werden in ihrer Übersicht dazu aufgefordert.
+
 ## Kosten
 
 Im Tarif «Free» sind 5 Personen enthalten, in «Pro» 50, in «Business» unbegrenzt viele. Ein Super-Admin kann das Limit pro Organisation überschreiben. Die Tarife lassen sich unter «Plattform → Tarife» ändern.

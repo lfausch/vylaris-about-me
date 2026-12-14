@@ -8,7 +8,6 @@ use App\Models\Profile;
 use App\Models\Submission;
 use App\Services\Access;
 use App\Services\Analytics;
-use App\Services\Branding;
 use App\Services\Monitoring;
 use Illuminate\Support\Str;
 
@@ -63,10 +62,10 @@ class DashboardController extends Controller
         return response('ok', 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
     }
 
-    public function legal(string $doc, Branding $branding)
+    public function legal(string $doc, \App\Services\Legal $legal)
     {
-        $text = $branding->for(\App\Support\Tenant::get())[$doc];
+        $text = $legal->text($doc, \App\Support\Tenant::get());
 
-        return view('legal', ['title' => ['imprint' => 'Impressum', 'privacy' => 'Datenschutz', 'terms' => 'Nutzungsbedingungen'][$doc], 'html' => Str::markdown($text, ['html_input' => 'strip', 'allow_unsafe_links' => false])]);
+        return view('legal', ['title' => \App\Services\Legal::DOCS[$doc], 'html' => Str::markdown($text, ['html_input' => 'strip', 'allow_unsafe_links' => false])]);
     }
 }

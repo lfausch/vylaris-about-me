@@ -34,7 +34,8 @@ class JoinController extends Controller
                 'password' => ['required', 'confirmed', Password::defaults()], 'consent' => 'accepted',
             ]);
             $user = $accounts->register(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'locale' => app()->getLocale()]);
-            $this->audit('consent.terms', ['user' => $user->id]);
+            app(\App\Services\Legal::class)->accept($user);
+        $this->audit('consent.terms', ['user' => $user->id]);
             event(new Registered($user));
             Auth::login($user);
             $request->session()->regenerate();

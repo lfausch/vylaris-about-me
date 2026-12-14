@@ -9,7 +9,7 @@ class Organization extends Model
     protected $guarded = ['id'];
 
     protected $casts = ['is_personal' => 'bool', 'is_reseller' => 'bool', 'domain_auto_join' => 'bool', 'domain_verified_at' => 'datetime', 'suspended_at' => 'datetime',
-        'approved_at' => 'datetime', 'rejected_at' => 'datetime', 'review_requested_at' => 'datetime', 'reported_at' => 'datetime', 'company' => 'array'];
+        'approved_at' => 'datetime', 'dpa_accepted_at' => 'datetime', 'rejected_at' => 'datetime', 'review_requested_at' => 'datetime', 'reported_at' => 'datetime', 'company' => 'array'];
 
     public const TYPES = ['personal', 'company', 'club'];
 

@@ -44,6 +44,7 @@ return [
         'imprint' => '',
         'privacy' => '',
         'terms' => '',
+        'dpa' => '',
         'logo' => '',
         'favicon' => '',
         'default_theme' => '',

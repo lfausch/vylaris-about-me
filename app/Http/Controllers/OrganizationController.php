@@ -188,6 +188,7 @@ class OrganizationController extends Controller
         if ($invitation->proves_email) {
             $user->forceFill(['email_verified_at' => now()])->save();
         }
+        app(\App\Services\Legal::class)->accept($user);
         $this->audit('consent.terms', ['user' => $user->id]);
         event(new Registered($user));
         Auth::login($user);

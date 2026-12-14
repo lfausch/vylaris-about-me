@@ -24,6 +24,14 @@
             <button type="button" class="btn btn-sm mt-3" @click="navigator.clipboard.writeText(@js(url($company->slug))); copied = true"><i class="bx bx-copy"></i> <span x-text="copied ? @js(__('Kopiert')) : @js(__('Adresse kopieren'))"></span></button>
         </div>
     </div>
+    @if($top->isNotEmpty())
+        <div class="card mt-4"><h2 class="mb-2">{{ __('Meistbesuchte Personen (30 Tage)') }}</h2>
+            <div class="overflow-x-auto"><table class="table">
+                <tr><th class="text-left">{{ __('Name') }}</th><th class="text-right">{{ __('Aufrufe') }}</th><th class="text-right">{{ __('Klicks') }}</th></tr>
+                @foreach($top as $row)<tr><td><a class="text-primary" href="/company/team/{{ $row['employee']->id }}">{{ $row['employee']->name }}</a></td><td class="text-right">{{ $row['views'] }}</td><td class="text-right">{{ $row['clicks'] }}</td></tr>@endforeach
+            </table></div>
+        </div>
+    @endif
     @if($report)
         <div class="card mt-4"><h2 class="mb-2">{{ __('Aufrufe der letzten 14 Tage') }}: {{ $report['views'] }}</h2><x-chart :days="$report['days']" /></div>
     @endif

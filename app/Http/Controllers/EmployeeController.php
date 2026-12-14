@@ -135,6 +135,27 @@ class EmployeeController extends Controller
         return $errors ? $done->withErrors($errors) : $done;
     }
 
+    /** The roster as a spreadsheet. */
+    public function export()
+    {
+        $company = $this->company();
+        // Cells starting like a formula would be executed by spreadsheet programs.
+        $cell = fn (?string $v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : (string) $v;
+        $rows = Employee::with('profile')->where('organization_id', $company->id)->where('status', '!=', 'offboarded')->orderBy('name')->get();
+        $this->audit('employee.exported', ['count' => $rows->count()]);
+
+        return response()->streamDownload(function () use ($rows, $company, $cell) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [__('Name'), __('E-Mail'), __('Funktion'), __('Telefon'), __('Abteilung'), __('Status'), __('Adresse')], ';', '"', '');
+            foreach ($rows as $e) {
+                fputcsv($out, [...array_map($cell, [$e->name, $e->email, $e->job_title, $e->phone, $e->department]), $e->status,
+                    $e->profile ? url($company->slug.'/'.$e->profile->slug) : ''], ';', '"', '');
+            }
+            fclose($out);
+        }, $company->slug.'-team.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
     /** The administrator's own page. */
     public function self(Request $request)
     {

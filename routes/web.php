@@ -19,6 +19,7 @@ use App\Http\Controllers\OrganizationController as Org;
 use App\Http\Controllers\ProfileController as Profiles;
 use App\Http\Controllers\PublicController as Visitor;
 use App\Http\Controllers\ResellerController as Reseller;
+use App\Http\Controllers\ShareController as Share;
 use App\Http\Controllers\SiteController as Site;
 use Illuminate\Support\Facades\Route;
 use Laragear\WebAuthn\Http\Requests\AssertedRequest;
@@ -37,7 +38,7 @@ Route::get('status', [DashboardController::class, 'status']);
 Route::get('storage/{path}', [DashboardController::class, 'brandFile'])->where('path', '.*');
 // Cron for hosts that can only call a URL.
 Route::get('cron/{token}', [DashboardController::class, 'cron'])->middleware('throttle:12,1');
-Route::get('legal/{doc}', [DashboardController::class, 'legal'])->whereIn('doc', ['imprint', 'privacy', 'terms']);
+Route::get('legal/{doc}', [DashboardController::class, 'legal'])->whereIn('doc', ['imprint', 'privacy', 'terms', 'dpa']);
 Route::get('media/{uuid}', [Visitor::class, 'media'])->whereUuid('uuid')->name('media.show');
 Route::get('developers', [Developer::class, 'index'])->name('developers');
 Route::post('payments/webhook/{provider}', [Billing::class, 'webhook'])->name('payments.webhook');
@@ -105,6 +106,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('my-page', [MyPage::class, 'show'])->name('my-page');
     Route::put('my-page', [MyPage::class, 'update'])->middleware('throttle:30,1');
+    Route::get('my-page/share', [Share::class, 'mine']);
 
     Route::prefix('company')->group(function () {
         Route::get('/', [Company::class, 'index'])->name('company');
@@ -115,9 +117,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('/', 'store')->middleware('throttle:30,1');
                 Route::post('import', 'import')->middleware('throttle:6,1');
                 Route::post('self', 'self');
+                Route::get('export', 'export');
                 Route::post('join-link', 'joinLink');
                 Route::delete('join-link', 'disableJoinLink');
                 Route::get('{employee}', 'edit')->name('company.employee');
+                Route::get('{employee}/share', [Share::class, 'employee']);
                 Route::put('{employee}', 'update');
                 Route::post('{employee}/invite', 'invite')->middleware('throttle:10,1');
                 Route::post('{employee}/approve', 'approve');
@@ -127,6 +131,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::middleware('perm:settings.manage')->group(function () {
             Route::get('setup', [Company::class, 'setup'])->name('company.setup');
             Route::post('setup/finish', [Company::class, 'finish']);
+            Route::post('dpa', [Company::class, 'acceptDpa']);
             Route::post('domain/verify', [Company::class, 'verifyDomain'])->middleware('throttle:10,1');
             Route::post('review', [Company::class, 'requestReview'])->middleware('throttle:3,1');
             Route::get('{section}', [Company::class, 'section'])->whereIn('section', ['basics', 'design', 'links', 'rules', 'domain'])->name('company.section');
@@ -140,6 +145,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::controller(Profiles::class)->prefix('profiles')->group(function () {
         Route::middleware('perm:profiles.view')->group(function () {
             Route::get('/', 'index')->name('profiles.index');
+            Route::get('{profile}/share', [Share::class, 'profile']);
         });
         Route::middleware('perm:profiles.edit')->group(function () {
             Route::post('/', 'store');
@@ -262,6 +268,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::controller(Admin::class)->prefix('admin')->middleware('super')->group(function () {
         Route::get('/', 'index')->name('admin');
         Route::get('users', 'users');
+        Route::post('operator', 'saveOperator');
         Route::put('users/{user}', 'updateUser');
         Route::get('organizations', 'organizations');
         Route::put('organizations/{organization}', 'updateOrganization');

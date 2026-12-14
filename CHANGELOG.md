@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## 1.4.0
+
+- Mitgelieferte Rechtstexte (Impressum, Datenschutz, Nutzungsbedingungen, Auftragsbearbeitungsvertrag), ausgefüllt mit den Betreiberangaben unter «Plattform → Einstellungen». Eigene Texte haben Vorrang.
+- Firmen und Vereine akzeptieren den Auftragsbearbeitungsvertrag; Zustimmungen werden mit Fassung und Zeitpunkt festgehalten.
+- QR-Code (PNG, SVG), druckbare Visitenkarte und E-Mail-Signatur für jede Seite.
+- Statistik pro Person und CSV-Export für Firmen und Vereine.
+- Neue Startseite mit den drei Kontotypen.
+
 ## 1.3.0
 
 - Neue Kontotypen: Privatperson, Unternehmen, Verein.

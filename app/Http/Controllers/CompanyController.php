@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AnalyticsEvent;
 use App\Models\Employee;
 use App\Models\Media;
 use App\Models\Theme;
@@ -10,6 +11,7 @@ use App\Services\Access;
 use App\Services\Analytics;
 use App\Services\Companies;
 use App\Services\Domains;
+use App\Services\Legal;
 use App\Services\MediaLibrary;
 use App\Services\Notifier;
 use App\Services\Profiles;
@@ -37,7 +39,19 @@ class CompanyController extends Controller
         $settings = $organization->companySettings();
         $employees = Employee::where('organization_id', $organization->id);
 
+        $top = collect();
+        if ($this->access->allows($request->user(), $organization, 'analytics.view')) {
+            $counts = AnalyticsEvent::where('created_at', '>=', now()->subDays(30))->whereIn('type', ['view', 'click'])
+                ->selectRaw('profile_id, type, count(*) as total')->groupBy('profile_id', 'type')->get()->groupBy('profile_id');
+            $top = (clone $employees)->whereIn('profile_id', $counts->keys()->filter())->get()->map(fn ($e) => [
+                'employee' => $e,
+                'views' => (int) ($counts[$e->profile_id]->firstWhere('type', 'view')?->total ?? 0),
+                'clicks' => (int) ($counts[$e->profile_id]->firstWhere('type', 'click')?->total ?? 0),
+            ])->sortByDesc('views')->take(10)->values();
+        }
+
         return view('company.index', [
+            'top' => $top,
             'company' => $organization,
             'settings' => $settings,
             'active' => (clone $employees)->where('status', 'active')->count(),
@@ -62,9 +76,10 @@ class CompanyController extends Controller
             'type' => 'required|in:company,club',
             'company_name' => ['required', 'string', 'min:2', 'max:100', 'not_regex:#://|www\.#i'],
             'company_slug' => $slugs->companyRules(),
-        ]);
+        ] + (app(Legal::class)->version('dpa') ? ['dpa' => 'accepted'] : []));
         abort_if($request->user()->memberships()->count() >= 10, 422, __('Du hast bereits sehr viele Organisationen.'));
         $organization = $this->companies->create($request->user(), $data['type'], $data['company_name'], $data['company_slug']);
+        app(Legal::class)->acceptDpa($organization, $request->user());
         $this->audit('organization.created', ['id' => $organization->id]);
         if (! $organization->approved_at) {
             foreach (User::where('is_super_admin', true)->get() as $admin) {
@@ -73,6 +88,14 @@ class CompanyController extends Controller
         }
 
         return redirect('/company/setup');
+    }
+
+    public function acceptDpa(Request $request)
+    {
+        app(Legal::class)->acceptDpa($this->company(), $request->user());
+        $this->audit('consent.dpa', ['version' => $this->org()->dpa_version], 'security');
+
+        return $this->ok('Gespeichert.');
     }
 
     private function company()

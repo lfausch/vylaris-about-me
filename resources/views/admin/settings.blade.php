@@ -5,6 +5,21 @@
             <x-field name="default_theme" type="select" :label="__('Standard-Theme neuer Profile')" :value="$brand['default_theme']" :options="['' => '–'] + $themes->pluck('name', 'id')->all()" />
             <button class="btn btn-primary">{{ __('Speichern') }}</button></form>
         <div class="space-y-4">
+            <form method="post" action="/admin/operator" class="card">@csrf<h2 class="mb-1">{{ __('Betreiberangaben und Rechtstexte') }}</h2>
+                <p class="mb-3 text-xs text-muted">{{ __('Damit werden Impressum, Datenschutz, Nutzungsbedingungen und Auftragsbearbeitungsvertrag ausgefüllt. Die Texte sind Vorlagen und ersetzen keine Rechtsberatung.') }}</p>
+                @unless($legalReady)<p class="mb-3 text-sm text-amber-400"><i class="bx bx-error"></i> {{ __('Ohne Name, Adresse und E-Mail werden keine Rechtstexte angezeigt.') }}</p>@endunless
+                <x-field name="name" :label="__('Name der Betreiberin')" :value="$operator['name']" required />
+                <x-field name="legal_form" :label="__('Rechtsform')" :value="$operator['legal_form']" />
+                <x-field name="address" type="textarea" rows="3" :label="__('Postadresse')" :value="$operator['address']" required />
+                <x-field name="representative" :label="__('Vertreten durch')" :value="$operator['representative']" />
+                <div class="grid gap-x-3 sm:grid-cols-2"><x-field name="email" type="email" :label="__('E-Mail')" :value="$operator['email']" required /><x-field name="phone" :label="__('Telefon')" :value="$operator['phone']" />
+                <x-field name="register" :label="__('Handelsregister')" :value="$operator['register']" /><x-field name="vat" :label="__('MWST / UID')" :value="$operator['vat']" /></div>
+                <x-field name="hosting" :label="__('Hosting-Anbieter und Serverstandort')" :value="$operator['hosting']" />
+                <x-field name="mail_provider" :label="__('E-Mail-Dienstleister')" :value="$operator['mail_provider']" />
+                <x-field name="date" :label="__('Stand der Texte')" :value="$operator['date']" placeholder="14. Dezember 2026" />
+                <button class="btn btn-primary">{{ __('Speichern') }}</button>
+                <p class="mt-3 text-xs">@foreach(\App\Services\Legal::DOCS as $doc => $label)<a class="mr-3 text-primary" href="/legal/{{ $doc }}" target="_blank" rel="noopener">{{ __($label) }}</a>@endforeach</p>
+            </form>
             <form method="post" action="/admin/settings" class="card">@csrf<h2 class="mb-3">{{ __('Sicherheit und Betrieb') }}</h2>
                 <x-field name="registration" type="checkbox" :label="__('Öffentliche Registrierung erlauben')" :value="$registration" />
                 <x-field name="company_approval" type="select" :label="__('Freischaltung neuer Unternehmen und Vereine')" :value="$approval" :options="['verify' => __('Mit bestätigter Domain oder durch dich'), 'open' => __('Sofort öffentlich')]" />

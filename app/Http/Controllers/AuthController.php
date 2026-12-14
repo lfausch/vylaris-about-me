@@ -119,19 +119,22 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', Password::defaults()],
             'consent' => 'accepted',
         ]);
+        $legal = app(\App\Services\Legal::class);
         // A reseller's panel domain assigns new customers to that reseller.
         $reseller = Organization::where('is_reseller', true)
             ->whereIn('id', \App\Models\Setting::where('key', 'panel_domain')->where('value', $request->getHost())->pluck('organization_id'))
             ->value('id');
-        $user = DB::transaction(function () use ($data, $reseller, $company, $companies, $type) {
+        $user = DB::transaction(function () use ($data, $reseller, $company, $companies, $type, $legal) {
             // The company claims its address first, so the private account cannot take it.
             $user = $this->accounts->register(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'locale' => app()->getLocale()], $reseller);
             if ($company) {
-                $companies->create($user, $type, $data['company_name'], $data['company_slug']);
+                // The single consent box of a company registration covers the agreement.
+                $legal->acceptDpa($companies->create($user, $type, $data['company_name'], $data['company_slug']), $user);
             }
 
             return $user;
         });
+        $legal->accept($user);
         $this->audit('consent.terms', ['user' => $user->id]);
         event(new Registered($user));
         Auth::login($user);

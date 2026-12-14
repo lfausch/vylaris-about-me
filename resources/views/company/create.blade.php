@@ -4,6 +4,10 @@
             <h2 class="mb-1">{{ __('Neu anlegen') }}</h2>
             <p class="mb-3 text-sm text-muted">{{ __('Eigene Adresse, Seiten für alle Mitarbeitenden und gemeinsame Links. Ein Assistent führt dich durch die Einrichtung.') }}</p>
             @include('company.partials.identity')
+            @if(app(\App\Services\Legal::class)->version('dpa'))
+                <x-field name="dpa" type="checkbox" :label="__('Ich akzeptiere für die Organisation den Auftragsbearbeitungsvertrag.')" required />
+                <p class="mb-3 text-xs"><a class="text-primary" href="/legal/dpa" target="_blank" rel="noopener">{{ __('Vertrag lesen') }}</a></p>
+            @endif
             <button class="btn btn-primary">{{ __('Anlegen und einrichten') }}</button>
         </form>
         @if($companies->isNotEmpty())

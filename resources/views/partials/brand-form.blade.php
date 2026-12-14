@@ -6,6 +6,8 @@
 <x-field name="footer" :label="__('Footer-Text')" :value="$brand['footer']" />
 <x-field name="support_email" type="email" :label="__('Support-E-Mail')" :value="$brand['support_email']" />
 <x-field name="support_url" type="url" :label="__('Support-URL')" :value="$brand['support_url']" />
+<p class="mb-2 text-xs text-muted">{{ __('Leer lassen, um die mitgelieferten Rechtstexte mit den Betreiberangaben zu verwenden.') }}</p>
 <x-field name="imprint" type="textarea" :label="__('Impressum (Markdown)')" :value="$brand['imprint']" />
 <x-field name="privacy" type="textarea" :label="__('Datenschutz (Markdown)')" :value="$brand['privacy']" />
 <x-field name="terms" type="textarea" :label="__('Nutzungsbedingungen (Markdown)')" :value="$brand['terms']" />
+<x-field name="dpa" type="textarea" :label="__('Auftragsbearbeitungsvertrag (Markdown)')" :value="$brand['dpa']" />
