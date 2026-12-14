@@ -63,6 +63,8 @@ class ShareController extends Controller
             'email' => $contact['email'] ?? '',
             'phone' => ($contact['phone'] ?? '') ?: ($employee?->phone ?? ''),
             'company' => $company,
+            // The original file, because mail programs do not all understand the WebP thumbnails.
+            'photo' => $profile->published_version_id && $profile->visibility !== 'private' && ! empty($header['avatar']) ? route('media.show', $header['avatar']) : null,
             'website' => $settings['website'] ?? '',
             'address' => $settings['address'] ?? '',
             'color' => preg_match('/^#[0-9a-f]{6}$/i', (string) ($settings['color'] ?? '')) ? $settings['color'] : '#111827',

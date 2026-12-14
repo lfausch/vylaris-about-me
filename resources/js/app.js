@@ -434,14 +434,38 @@ document.addEventListener('submit', (event) => {
 window.Alpine = Alpine;
 Alpine.start();
 
+// What the signature preview currently shows, without the parts switched off.
+const visibleCopy = (element) => {
+    const copy = element.cloneNode(true);
+    copy.querySelectorAll('[style*="display: none"]').forEach((el) => el.remove());
+    copy.querySelectorAll('template').forEach((el) => el.remove());
+    [copy, ...copy.querySelectorAll('*')].forEach((el) => [...el.attributes].forEach((a) => { if (/^(x-|:|@)/.test(a.name)) el.removeAttribute(a.name); }));
+    return copy;
+};
+
 // Copies formatted content, e.g. an e-mail signature. The selection based way
 // also works where the clipboard API is missing (plain http).
 window.copyRich = (element) => {
+    const holder = document.createElement('div');
+    holder.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff';
+    holder.append(visibleCopy(element));
+    document.body.append(holder);
     const range = document.createRange();
-    range.selectNodeContents(element);
+    range.selectNodeContents(holder);
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
     document.execCommand('copy');
     selection.removeAllRanges();
+    holder.remove();
+};
+
+// The source, for programs that take HTML (Thunderbird, many webmailers).
+window.copyHtml = (element) => {
+    const area = document.createElement('textarea');
+    area.value = visibleCopy(element).innerHTML.replace(/\n\s*\n/g, '\n').trim();
+    document.body.append(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
 };

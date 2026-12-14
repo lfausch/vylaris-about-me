@@ -1144,5 +1144,16 @@
  "Client-ID (Anwendungs-ID)": "Client ID (application ID)",
  "Verbindung testen": "Test connection",
  "Weitere Optionen": "More options",
- "Nötig für Microsoft Entra ID. Nur einschalten, wenn ihr das Verzeichnis selbst verwaltet: Wer dort eine Adresse vergeben kann, kann sich damit anmelden. Administratorkonten sind ausgenommen.": "Needed for Microsoft Entra ID. Only switch on if you manage the directory yourselves: whoever can assign an address there can sign in with it. Administrator accounts are excluded."
+ "Nötig für Microsoft Entra ID. Nur einschalten, wenn ihr das Verzeichnis selbst verwaltet: Wer dort eine Adresse vergeben kann, kann sich damit anmelden. Administratorkonten sind ausgenommen.": "Needed for Microsoft Entra ID. Only switch on if you manage the directory yourselves: whoever can assign an address there can sign in with it. Administrator accounts are excluded.",
+ "Kompakt": "Compact",
+ "Mit Logo oben": "Logo on top",
+ "Foto": "Photo",
+ "Anschrift": "Address",
+ "Als HTML kopieren": "Copy as HTML",
+ "So fügst du sie ein": "How to add it",
+ "Einstellungen, E-Mail, Verfassen und antworten: neue Signatur anlegen und einfügen.": "Settings, Mail, Compose and reply: create a new signature and paste.",
+ "Einstellungen, Allgemein, Signatur: neu erstellen und einfügen.": "Settings, General, Signature: create new and paste.",
+ "Einstellungen, Signaturen: hinzufügen, einfügen und «Immer meine Standardschrift» abwählen.": "Settings, Signatures: add, paste and untick “Always match my default message font”.",
+ "«Als HTML kopieren», in den Konto-Einstellungen «Signatur als HTML» aktivieren und einfügen.": "Use “Copy as HTML”, enable “Use HTML” for the signature in account settings and paste.",
+ "Ein Foto erscheint, sobald deine Seite eines hat und veröffentlicht ist.": "A photo appears once your page has one and is published."
 }
