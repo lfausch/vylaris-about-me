@@ -3,7 +3,7 @@
 /*
  * Builds the one archive for Docker (install.sh) and shared hosting.
  *   composer install --no-dev && npm ci && npm run build
- *   php scripts/release.php [stable|beta|staging]
+ *   php scripts/release.php [stable|beta]
  * With UPDATE_PRIVATE_KEY set the archive is signed for the built-in updater.
  */
 

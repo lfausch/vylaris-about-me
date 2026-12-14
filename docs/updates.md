@@ -5,7 +5,7 @@ Die Plattform sucht neue Versionen in den [GitHub-Releases](https://github.com/l
 - Geprüft wird einmal täglich ab 03:00 Uhr (Cron), ausserdem beim Öffnen der Seite und mit «Jetzt suchen».
 - Automatisches Installieren ist eingeschaltet und dort abschaltbar.
 - Installiert wird nur ein Paket mit gültiger Signatur. Vorher entsteht ein Backup; schlägt etwas fehl, werden Code und Datenbank zurückgerollt. Eine fehlgeschlagene Version wird nicht von selbst erneut versucht.
-- Der Kanal «Stable» ignoriert Vorabversionen. «Beta» und «Staging» verhalten sich gleich und erhalten auch Vorabversionen. Vorabversionen entstehen mit dem Workflow «Beta-Release» (zum Beispiel `1.11.0-beta.1`), Stable-Versionen mit «Stable-Release», siehe [releases.md](releases.md). Der Kanal einer Installation wählt nur, welche Releases sie nimmt.
+- Der Kanal «Stable» nimmt nur Releases, «Beta» nur Vorabversionen (GitHub «Pre-release»). Eine Beta-Installation bleibt auf der letzten Vorabversion, bis die nächste erscheint; ein Release, das ohne Beta veröffentlicht wurde (Beta-Bypass), erhält sie mit der nächsten Vorabversion. Vorabversionen entstehen mit dem Workflow «Beta-Release» (zum Beispiel `1.11.0-beta.1`), Stable-Versionen mit «Stable-Release», siehe [releases.md](releases.md). Der Kanal einer Installation wählt nur, welche Releases sie nimmt.
 
 ## Einmalige Einrichtung: der Signierschlüssel
 

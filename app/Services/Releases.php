@@ -16,9 +16,11 @@ class Releases
 
     public function __construct(private Settings $settings, private Updater $updater) {}
 
+    /** «stable» takes releases, «beta» takes pre-releases. */
     public function channel(): string
     {
-        return $this->settings->get('update.channel', 'stable');
+        // Installations that still have the removed «staging» channel stay on pre-releases.
+        return $this->settings->get('update.channel', 'stable') === 'stable' ? 'stable' : 'beta';
     }
 
     public function automatic(): bool
@@ -39,7 +41,7 @@ class Releases
         $this->settings->set('update.checked_at', now()->toIso8601String());
         try {
             $releases = $this->client()->timeout(10)
-                ->get(rtrim(config('platform.update_api'), '/').'/repos/'.config('platform.update_repository').'/releases', ['per_page' => 30])
+                ->get(rtrim(config('platform.update_api'), '/').'/repos/'.config('platform.update_repository').'/releases', ['per_page' => 100])
                 ->throw()->json();
         } catch (\Throwable $e) {
             $this->settings->set('update.error', Str::limit($e->getMessage(), 300));
@@ -52,7 +54,7 @@ class Releases
         foreach ($releases ?? [] as $release) {
             $version = ltrim((string) ($release['tag_name'] ?? ''), 'v');
             $asset = collect($release['assets'] ?? [])->first(fn ($a) => preg_match(self::ASSET, $a['name'] ?? ''));
-            if (! $asset || ($release['draft'] ?? false) || (($release['prerelease'] ?? false) && $this->channel() === 'stable')
+            if (! $asset || ($release['draft'] ?? false) || (bool) ($release['prerelease'] ?? false) !== ($this->channel() === 'beta')
                 || ! preg_match('/^\d+\.\d+\.\d+(-[\w.]+)?$/', $version)
                 || ! version_compare($version, $best['version'] ?? config('platform.version'), '>')) {
                 continue;

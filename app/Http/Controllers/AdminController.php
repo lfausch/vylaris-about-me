@@ -562,13 +562,15 @@ class AdminController extends Controller
     {
         $data = $request->validate([
             'action' => 'required|in:settings,check,install,upload',
-            'channel' => 'required_if:action,settings|in:stable,beta,staging',
+            'channel' => 'required_if:action,settings|in:stable,beta',
             'package' => 'required_if:action,upload|file|mimes:zip|max:204800',
         ]);
         if ($data['action'] === 'settings') {
             $this->settings->set('update.channel', $data['channel']);
             $this->settings->set('update.auto', $request->boolean('auto') ? '1' : '0');
             $this->settings->set('update.checked_at', null);
+            // What the other channel had found no longer applies.
+            $this->settings->set('update.available', null);
 
             return $this->ok('Gespeichert.');
         }

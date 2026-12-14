@@ -1228,5 +1228,8 @@
  "QR-Code und Teilen": "QR code and sharing",
  "So wird deine Seite fertig": "How to finish your page",
  "Kurze Beschreibung": "Short description",
- "Erster Link": "First link"
+ "Erster Link": "First link",
+ "Stable (Releases)": "Stable (releases)",
+ "Beta (Vorabversionen)": "Beta (pre-releases)",
+ "Stable installiert nur fertige Releases, Beta nur Vorabversionen.": "Stable installs finished releases only, beta installs pre-releases only."
 }
