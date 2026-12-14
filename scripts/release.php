@@ -25,6 +25,13 @@ $channel = $argv[1] ?? 'stable';
 $zip = new ZipArchive;
 $zip->open("$root/dist/vylaris-about-me-$version.zip", ZipArchive::CREATE | ZipArchive::OVERWRITE) === true || exit("Cannot write archive\n");
 
+// Installations verify later updates with this key.
+if ($signed) {
+    file_put_contents("$root/resources/update.pub", base64_encode(sodium_crypto_sign_publickey_from_secretkey($key))."\n");
+} else {
+    @unlink("$root/resources/update.pub");
+}
+
 $include = ['app', 'bootstrap/app.php', 'bootstrap/providers.php', 'config', 'database/migrations', 'database/seeders', 'docs', 'lang', 'public', 'resources', 'routes', 'vendor',
     'artisan', 'composer.json', 'composer.lock', '.env.example', 'VERSION', 'CHANGELOG.md', 'LICENSE', 'README.md',
     // Shared hosting without a configurable document root.
@@ -49,7 +56,9 @@ foreach ($include as $path) {
     }
 }
 
-$release = json_encode(['version' => $version, 'channel' => $channel, 'requires' => ['php' => '8.3'], 'files' => $files], JSON_UNESCAPED_SLASHES);
+// Raised in the Dockerfile when an update needs a rebuilt image.
+preg_match('/^ENV VAM_RUNTIME=(\d+)$/m', file_get_contents("$root/Dockerfile"), $runtime) || exit("VAM_RUNTIME missing in Dockerfile\n");
+$release = json_encode(['version' => $version, 'channel' => $channel, 'requires' => ['php' => '8.3', 'runtime' => (int) $runtime[1]], 'files' => $files], JSON_UNESCAPED_SLASHES);
 $zip->addFromString('release.json', $release);
 if ($signed) {
     $zip->addFromString('release.sig', base64_encode(sodium_crypto_sign_detached($release, $key)));

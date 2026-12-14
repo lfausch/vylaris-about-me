@@ -21,12 +21,17 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 COPY docker/php.ini /usr/local/etc/php/conf.d/app.ini
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
-WORKDIR /var/www/html
+# Raise when a release needs a new image (extensions, PHP or entrypoint changes).
+ENV VAM_RUNTIME=2
+# The code is copied into the "code" volume on start, so that updates survive restarts.
+WORKDIR /usr/src/app
 COPY --from=vendor /app ./
 COPY --from=assets /app/public/build ./public/build
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint
 RUN chmod +x /usr/local/bin/entrypoint \
  && php artisan package:discover --ansi \
- && chown -R www-data:www-data storage bootstrap/cache
+ && rm -rf storage public/storage \
+ && date +%s%N > .build-id
+WORKDIR /var/www/html
 ENTRYPOINT ["entrypoint"]
 CMD ["apache2-foreground"]

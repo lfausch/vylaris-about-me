@@ -16,6 +16,7 @@ x-app: &app
     QUEUE_WORKER: 1
     LOG_CHANNEL: stderr
   volumes:
+    - code:/var/www/html
     - storage:/var/www/html/storage
   depends_on:
     db:
@@ -61,5 +62,6 @@ services:
       retries: 10
 
 volumes:
+  code:
   storage:
   db:

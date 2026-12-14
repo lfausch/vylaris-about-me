@@ -1,4 +1,4 @@
-# Offene Punkte zu 1.1.0
+# Offene Punkte zu 1.2.0
 
 Die Anforderungen wurden in der Breite umgesetzt. Folgendes fehlt, ist vereinfacht oder ungeprüft.
 
@@ -11,7 +11,7 @@ Die Anforderungen wurden in der Breite umgesetzt. Folgendes fehlt, ist vereinfac
 - Kostenpflichtige Plugins und Auszahlungen an Entwickler.
 - Mehrwertsteuer auf Rechnungen, anteilige Verrechnung beim Tarifwechsel, automatischer Einzug für Reseller-Kunden.
 - Verlauf auf der Statusseite (sie zeigt nur den aktuellen Zustand).
-- Signierte Release-Pakete: die ZIP ist ohne Schlüssel unsigniert, der Updater nimmt sie dann nicht an.
+- Lokal ohne Schlüssel gebaute ZIPs sind unsigniert; der Updater nimmt nur Releases aus dem Workflow an.
 - Installation in einem Unterordner einer Domain.
 
 ## Abhängigkeiten
@@ -33,7 +33,7 @@ Die Anforderungen wurden in der Breite umgesetzt. Folgendes fehlt, ist vereinfac
 - Stripe (nur Signatur und Ablauf mit simulierten Antworten), PayPal, Mollie, echter E-Mail-Versand, GitHub-, Google- und OIDC-Anmeldung.
 - Passkeys mit einem echten Authenticator.
 - Verifizierung eigener Domains und SSL-Prüfung gegen echtes DNS.
-- Update-Installation auf einem echten Server (getestet ist die Paketprüfung).
+- Ein Update aus einem echten GitHub-Release (getestet gegen eine nachgebildete GitHub-Schnittstelle in Docker), und Updates auf Shared Hosting.
 - Echte Shared-Hosting-Panels (Plesk, cPanel, HestiaCP) und LiteSpeed. Getestet ist die entpackte ZIP auf Apache ohne angepassten Document Root, mit MySQL 8 und ohne `proc_open`.
 - `install.sh` mit einer echten Domain und öffentlichem Zertifikat (getestet mit `localhost`).
 - Last- und Performance-Tests, Penetrationstest, formale Prüfung nach WCAG 2.2 AA.

@@ -1,15 +1,45 @@
 # Updates
 
+Die Plattform sucht neue Versionen in den [GitHub-Releases](https://github.com/lfausch/vylaris-about-me/releases) und installiert sie. Unter «Plattform > Updates» steht die installierte und die verfügbare Version.
+
+- Geprüft wird einmal täglich ab 03:00 Uhr (Cron), ausserdem beim Öffnen der Seite und mit «Jetzt suchen».
+- Automatisches Installieren ist eingeschaltet und dort abschaltbar.
+- Installiert wird nur ein Paket mit gültiger Signatur. Vorher entsteht ein Backup; schlägt etwas fehl, werden Code und Datenbank zurückgerollt. Eine fehlgeschlagene Version wird nicht von selbst erneut versucht.
+- Der Kanal «Stable» ignoriert Vorabversionen.
+
+## Einmalige Einrichtung: der Signierschlüssel
+
+Einen privaten Schlüssel erzeugen (braucht nur Docker):
+
+```sh
+docker run --rm php:8.3-cli php -r 'echo base64_encode(sodium_crypto_sign_secretkey(sodium_crypto_sign_keypair())), PHP_EOL;'
+```
+
+Im Repository unter «Settings > Secrets and variables > Actions > New repository secret» als `UPDATE_PRIVATE_KEY` speichern. Zusätzlich sicher aufbewahren (Passwortmanager), nie ins Repository legen. Mehr ist nicht nötig: der öffentliche Schlüssel wird beim Release daraus abgeleitet und liegt in der ZIP (`resources/update.pub`).
+
+Geht der Schlüssel verloren, nehmen bestehende Installationen keine Updates mehr an. Dann die nächste ZIP einmal von Hand darüber entpacken.
+
+## Eine Version veröffentlichen
+
+1. `VERSION` erhöhen und in `CHANGELOG.md` einen Abschnitt `## <Version>` schreiben, beides nach `main` pushen.
+2. GitHub: «Actions > Release > Run workflow». Mit «Testlauf» wird nur gebaut, nichts veröffentlicht.
+
+Der Workflow prüft Version, Changelog und Secret, führt die komplette CI aus, baut die ZIP, signiert sie und legt das Release `v<Version>` mit ZIP und Prüfsumme an.
+
+## Erstinstallation
+
+Die ZIP aus dem Release installieren (nicht den Quellcode-Download von GitHub). Nur sie enthält den öffentlichen Schlüssel. Eine ältere Installation einmal von Hand auf das Release bringen: ZIP darüber entpacken, unter Docker `sh install.sh`, sonst `php artisan migrate --force`.
+
 ## Docker
 
-Unter «Backups» sichern, die neue ZIP über den bestehenden Ordner entpacken (die `.env` bleibt, sie ist nicht im Paket) und `sh install.sh` ausführen. Bei einem Git-Klon: `git pull && sh install.sh`. Migrationen laufen beim Start. In Docker nicht unter «Plattform > Updates» aktualisieren, das ginge beim Neuerstellen des Containers verloren.
+Updates aus der Oberfläche landen im Volume `code`, das alle Container teilen, und bleiben bei Neustarts erhalten. Braucht eine Version ein neues Image (PHP, Erweiterungen, Startskript), lehnt der Updater sie mit einem Hinweis ab; dann die neue ZIP entpacken und `sh install.sh` ausführen. Wird das Image neu gebaut, gewinnt jeweils die höhere Version. Ein Zurückgehen auf eine ältere Version geht so nicht.
 
-## Ohne Docker: signierte Pakete
+## Grenzen
 
-1. Einmalig `php artisan platform keys`. Den privaten Schlüssel nur dort aufbewahren, wo Releases gebaut werden; `UPDATE_PUBLIC_KEY` in die `.env` der Installationen.
-2. `VERSION` und `config/platform.php` anheben, `CHANGELOG.md` ergänzen.
-3. `composer install --no-dev && npm ci && npm run build`
-4. `UPDATE_PRIVATE_KEY=... php scripts/release.php stable` (ohne Schlüssel entsteht eine unsignierte ZIP, die sich nur für Neuinstallationen und manuelles Entpacken eignet)
-5. ZIP unter «Plattform > Updates» hochladen. Version 1.0.0 lehnt echte Pakete ab (Fehler in der Pfadprüfung); von dort einmal manuell über den Ordner entpacken und `php artisan migrate --force` ausführen.
+- Ein Git-Klon ohne Docker (mit `.git`) aktualisiert sich nicht automatisch: `git pull`, `composer install --no-dev`, `npm ci && npm run build`, `php artisan migrate --force`.
+- Die Dateien im Docker-Ordner auf dem Server (`docker-compose*.yml`, `install.sh`) ändert ein Update aus der Oberfläche nicht.
+- Wird der PHP-Prozess mitten im Update beendet, bleibt der Wartungsmodus an: `php artisan up` (Docker: `docker compose exec app php artisan up`) und das Paket erneut installieren.
 
-Geprüft werden Signatur, Prüfsumme jeder Datei, Version, PHP-Version, Kanal und Pfade. Vor dem Einspielen entsteht ein Backup; schlägt etwas fehl, werden Dateien und Datenbank zurückgesetzt. Sehr grosse Uploads brauchen passende `upload_max_filesize` und `post_max_size`. Versionierung nach SemVer.
+## Eigenes Repository
+
+`UPDATE_REPOSITORY=besitzer/name` in der `.env`; bei einem privaten Repository zusätzlich `UPDATE_GITHUB_TOKEN` mit Leserecht auf den Inhalt.

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Carbon\Carbon;
 use App\Models\Backup;
 use App\Models\Invoice;
 use App\Models\License;
@@ -26,6 +27,7 @@ use App\Services\Moderation;
 use App\Services\Monitoring;
 use App\Services\PlanForm;
 use App\Services\Settings;
+use App\Services\Releases;
 use App\Services\Updater;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +46,7 @@ class AdminController extends Controller
 
         return view('admin.index', [
             'metrics' => $now,
+            'update' => app(Releases::class)->available(),
             'cronUrl' => url('cron/'.DashboardController::cronToken()),
             'alerts' => $monitoring->alerts($now),
             'history' => Metric::latest('created_at')->limit(96)->get()->reverse()->values(),
@@ -369,26 +372,50 @@ class AdminController extends Controller
         return $this->ok('Gespeichert.');
     }
 
-    public function updates()
+    public function updates(Releases $releases)
     {
+        // Look again when the last check is more than an hour old.
+        $checked = $this->settings->get('update.checked_at');
+        if (! $checked || Carbon::parse($checked)->lt(now()->subHour())) {
+            $releases->check();
+        }
+
         return view('admin.updates', [
             'history' => UpdateRecord::latest('id')->get(),
-            'channel' => $this->settings->get('update.channel', 'stable'),
-            'available' => json_decode($this->settings->get('update.available', 'null'), true),
+            'channel' => $releases->channel(),
+            'automatic' => $releases->automatic(),
+            'available' => $releases->available(),
+            'checked' => $this->settings->get('update.checked_at'),
+            'error' => $this->settings->get('update.error'),
             'configured' => (bool) config('platform.update_public_key'),
+            'repository' => config('platform.update_repository'),
             'changelog' => Str::markdown((string) @file_get_contents(base_path('CHANGELOG.md')), ['html_input' => 'strip']),
         ]);
     }
 
-    public function update(Request $request, Updater $updater)
+    public function update(Request $request, Updater $updater, Releases $releases)
     {
-        $data = $request->validate(['channel' => 'required|in:stable,beta,staging', 'package' => 'nullable|file|mimes:zip|max:204800']);
-        $this->settings->set('update.channel', $data['channel']);
-        if (! $request->hasFile('package')) {
+        $data = $request->validate([
+            'action' => 'required|in:settings,check,install,upload',
+            'channel' => 'required_if:action,settings|in:stable,beta,staging',
+            'package' => 'required_if:action,upload|file|mimes:zip|max:204800',
+        ]);
+        if ($data['action'] === 'settings') {
+            $this->settings->set('update.channel', $data['channel']);
+            $this->settings->set('update.auto', $request->boolean('auto') ? '1' : '0');
+            $this->settings->set('update.checked_at', null);
+
             return $this->ok('Gespeichert.');
         }
+        if ($data['action'] === 'check') {
+            $releases->check();
+
+            return back();
+        }
         try {
-            $record = $updater->install($request->file('package')->getRealPath(), $data['channel']);
+            $record = $data['action'] === 'install'
+                ? $releases->install()
+                : $updater->install($request->file('package')->getRealPath(), $releases->channel());
         } catch (Throwable $e) {
             report($e);
 

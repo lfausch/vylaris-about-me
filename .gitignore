@@ -29,3 +29,4 @@ Thumbs.db
 /storage/app/.install-key
 /database/database.sqlite
 /bootstrap/cache/*.php
+/resources/update.pub

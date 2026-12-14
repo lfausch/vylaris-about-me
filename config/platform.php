@@ -18,8 +18,12 @@ return [
     'license_private_key' => env('LICENSE_PRIVATE_KEY'), // only on the vendor's licence server
     'license_server' => env('LICENSE_SERVER'),
     'license_grace_days' => 14,
-    'update_public_key' => env('UPDATE_PUBLIC_KEY'),
-    'update_feed' => env('UPDATE_FEED'),
+    // Releases are fetched from GitHub and must be signed. The release workflow ships the public key.
+    'update_public_key' => env('UPDATE_PUBLIC_KEY') ?: trim((string) @file_get_contents(__DIR__.'/../resources/update.pub')),
+    'update_repository' => env('UPDATE_REPOSITORY') ?: 'lfausch/vylaris-about-me',
+    'update_api' => env('UPDATE_API') ?: 'https://api.github.com',
+    'update_token' => env('UPDATE_GITHUB_TOKEN'), // only for a private repository
+    'runtime' => (int) env('VAM_RUNTIME'), // set by the Docker image
 
     'sso' => [
         'issuer' => env('OIDC_ISSUER'),

@@ -7,6 +7,7 @@ use App\Services\Billing;
 use App\Services\Licensing;
 use App\Services\Moderation;
 use App\Services\Monitoring;
+use App\Services\Releases;
 use App\Services\Settings;
 use App\Jobs\DeliverWebhook;
 use App\Jobs\RunAutomation;
@@ -24,7 +25,6 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use Laravel\Sanctum\PersonalAccessToken;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 
 /** php artisan platform {task} – everything the cron job drives. */
 class PlatformCommands extends Command
@@ -74,6 +74,8 @@ class PlatformCommands extends Command
                 // Not `sanctum:prune-expired`: package commands are unknown to web requests.
                 PersonalAccessToken::where('expires_at', '<', now()->subDay())->delete();
                 Artisan::call('auth:clear-resets');
+                // Last, because it may replace the code this process runs.
+                rescue(fn () => app(Releases::class)->auto());
             }
         } finally {
             $lock->release();
@@ -119,12 +121,6 @@ class PlatformCommands extends Command
             app(Backups::class)->create();
         }
         app(Backups::class)->prune((int) $settings->get('backup.keep_days', 14));
-
-        if ($feed = config('platform.update_feed')) {
-            $release = rescue(fn () => Http::timeout(8)->get($feed, ['channel' => $settings->get('update.channel', 'stable')])->throw()->json(), null, false);
-            $newer = isset($release['version']) && version_compare($release['version'], config('platform.version'), '>');
-            $settings->set('update.available', $newer ? json_encode(['version' => $release['version'], 'url' => $release['url'] ?? null]) : null);
-        }
     }
 
     private function keys(): void

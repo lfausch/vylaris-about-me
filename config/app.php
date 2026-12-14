@@ -97,7 +97,8 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
-    'key' => env('APP_KEY'),
+    // Docker keeps the key in the storage volume; `docker compose exec` has no APP_KEY set.
+    'key' => env('APP_KEY') ?: trim((string) @file_get_contents(__DIR__.'/../storage/app/.app-key')),
 
     'previous_keys' => [
         ...array_filter(
