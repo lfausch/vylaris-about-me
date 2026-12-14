@@ -314,9 +314,10 @@ class CompanyTest extends TestCase
         $employee = $this->add($boss);
         foreach (['/company', '/company/team', "/company/team/{$employee->id}", '/company/basics', '/company/design', '/company/links', '/company/rules', '/company/domain',
             '/company/setup?step=basics', '/company/setup?step=design', '/company/setup?step=links', '/company/setup?step=rules', '/company/setup?step=domain', '/company/setup?step=team',
-            '/dashboard', '/profiles', '/muster', '/muster/report', "/profiles/{$employee->profile_id}/edit", "/profiles/{$employee->profile_id}/preview"] as $page) {
+            '/profiles', '/muster', '/muster/report', "/profiles/{$employee->profile_id}/edit", "/profiles/{$employee->profile_id}/preview"] as $page) {
             $this->actingAs($boss)->get($page)->assertOk();
         }
+        $this->actingAs($boss)->get('/dashboard')->assertRedirect('/company');
         $this->actingAs($boss)->post('/company/team/self')->assertRedirect('/my-page');
         $this->actingAs($boss)->get('/my-page')->assertOk();
         $this->assertTrue(Membership::where(['organization_id' => $company->id, 'user_id' => $boss->id])->whereHas('role', fn ($q) => $q->where('key', 'owner'))->exists());

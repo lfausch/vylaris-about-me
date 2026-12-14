@@ -16,16 +16,21 @@ class DashboardController extends Controller
     public function index(Analytics $analytics, Access $access)
     {
         $org = $this->org();
+        $menu = app(\App\Services\Navigation::class);
         // Employees without rights have exactly one thing to do here: their page.
-        if (\App\Models\Employee::where(['organization_id' => $org->id, 'user_id' => auth()->id()])->exists()
-            && ! $access->permissions(auth()->user(), $org)) {
+        if ($menu->employeeOnly(auth()->user(), $org)) {
             return redirect()->route('my-page');
+        }
+        // Who runs a company starts in its administration.
+        if ($menu->manages(auth()->user(), $org)) {
+            return redirect('/company');
         }
         $can = fn (string $p) => $access->allows(auth()->user(), $org, $p);
 
         return view('dashboard', [
             'report' => $can('analytics.view') ? $analytics->report(now()->subDays(13)->startOfDay(), now()->endOfDay()) : null,
             'profiles' => $can('profiles.view') ? Profile::latest('updated_at')->limit(6)->get() : collect(),
+            'canCreate' => $can('profiles.edit'),
             'submissions' => $can('profiles.edit') ? Submission::with('profile')->whereIn('kind', ['contact', 'booking'])->latest('id')->limit(5)->get() : collect(),
         ]);
     }

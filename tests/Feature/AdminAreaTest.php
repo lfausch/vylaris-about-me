@@ -15,12 +15,41 @@ class AdminAreaTest extends TestCase
         $boss = User::where('email', 'berta@muster.ch')->firstOrFail();
         $boss->forceFill(['email_verified_at' => now()])->save();
 
-        foreach (['/company', '/company/team', '/company/statistics', '/company/billing', '/company/access', '/company/setup'] as $path) {
-            $this->actingAs($boss)->get($path)->assertOk()->assertSee('Firmenverwaltung')->assertSee('Zurück zur Plattform')->assertDontSee('href="/themes"', false);
+        // The company sidebar replaces the private one and the start page leads there.
+        foreach (['/company', '/company/team', '/company/statistics', '/company/billing', '/company/access', '/company/setup', '/themes'] as $path) {
+            $this->actingAs($boss)->get($path)->assertOk()->assertSee('Firmenverwaltung')->assertDontSee('Zurück zur Plattform');
         }
-        $this->actingAs($boss)->get('/dashboard')->assertSee('href="/themes"', false)->assertDontSee('Zurück zur Plattform');
+        $this->actingAs($boss)->get('/dashboard')->assertRedirect('/company');
 
         $boss->forceFill(['is_super_admin' => true])->save();
-        $this->actingAs($boss)->get('/admin/updates')->assertOk()->assertSee('Plattform-Verwaltung')->assertDontSee('href="/themes"', false);
+        $this->actingAs($boss)->get('/admin/updates')->assertOk()->assertSee('Plattform-Verwaltung')->assertSee('Zurück zur Plattform')->assertDontSee('href="/themes"', false);
+    }
+
+    public function test_a_private_person_only_sees_what_applies(): void
+    {
+        $this->withHeader('Accept-Language', 'de-CH');
+        $user = $this->user('pia@example.com');
+
+        $page = $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee('Erstelle deine Seite');
+        foreach (['profiles', 'themes', 'company', 'analytics', 'inbox', 'organization', 'integrations', 'automations', 'developers', 'admin'] as $hidden) {
+            $page->assertDontSee('href="/'.$hidden.'"', false);
+        }
+
+        $this->profile($user, 'pia', [['type' => 'contact', 'config' => ['title' => 'Kontakt', 'form' => true]]]);
+        $this->actingAs($user)->get('/dashboard')->assertSee('href="/profiles"', false)->assertSee('href="/analytics"', false)->assertSee('href="/inbox"', false)->assertDontSee('Erstelle deine Seite');
+        $this->actingAs($user)->get('/company/new')->assertOk()->assertSee('Anlegen und einrichten');
+    }
+
+    public function test_the_operator_gets_a_to_do_list_and_settings_by_topic(): void
+    {
+        $this->withHeader('Accept-Language', 'de-CH');
+        $admin = $this->user('chef@example.com');
+        $admin->forceFill(['is_super_admin' => true])->save();
+
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Zu erledigen')->assertSee('Die Rechtstexte sind noch nicht hinterlegt.');
+        foreach (['', '/legal', '/access', '/mail'] as $tab) {
+            $this->actingAs($admin)->get("/admin/settings$tab")->assertOk();
+        }
+        $this->actingAs($admin)->post('/admin/testmail')->assertSessionHasNoErrors();
     }
 }

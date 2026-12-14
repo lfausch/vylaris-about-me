@@ -1,9 +1,10 @@
-<x-layout :title="__('Globale Einstellungen')">
-    <div class="grid gap-4 lg:grid-cols-2">
-        <form method="post" action="/admin/branding" enctype="multipart/form-data" class="card">@csrf<h2 class="mb-3">{{ __('White Label') }}</h2>@include('partials.brand-form')
+<x-layout :title="__(['appearance' => 'Aussehen', 'legal' => 'Rechtstexte', 'access' => 'Zugang und Backups', 'mail' => 'E-Mail und Dienste'][$tab])">
+    <div class="max-w-3xl space-y-4">
+        @if($tab === 'appearance')
+            <form method="post" action="/admin/branding" enctype="multipart/form-data" class="card">@csrf<h2 class="mb-3">{{ __('White Label') }}</h2>@include('partials.brand-form')
             <x-field name="default_theme" type="select" :label="__('Standard-Theme neuer Profile')" :value="$brand['default_theme']" :options="['' => '–'] + $themes->pluck('name', 'id')->all()" />
             <button class="btn btn-primary">{{ __('Speichern') }}</button></form>
-        <div class="space-y-4">
+        @elseif($tab === 'legal')
             <form method="post" action="/admin/operator" class="card">@csrf<h2 class="mb-1">{{ __('Betreiberangaben und Rechtstexte') }}</h2>
                 <p class="mb-3 text-xs text-muted">{{ __('Damit werden Impressum, Datenschutz, Nutzungsbedingungen und Auftragsbearbeitungsvertrag ausgefüllt. Die Texte sind Vorlagen und ersetzen keine Rechtsberatung.') }}</p>
                 @unless($legalReady)<p class="mb-3 text-sm text-amber-400"><i class="bx bx-error"></i> {{ __('Ohne Name, Adresse und E-Mail werden keine Rechtstexte angezeigt.') }}</p>@endunless
@@ -19,6 +20,7 @@
                 <button class="btn btn-primary">{{ __('Speichern') }}</button>
                 <p class="mt-3 text-xs">@foreach(\App\Services\Legal::DOCS as $doc => $label)<a class="mr-3 text-primary" href="/legal/{{ $doc }}" target="_blank" rel="noopener">{{ __($label) }}</a>@endforeach</p>
             </form>
+        @elseif($tab === 'access')
             <form method="post" action="/admin/settings" class="card">@csrf<h2 class="mb-3">{{ __('Sicherheit und Betrieb') }}</h2>
                 <x-field name="registration" type="checkbox" :label="__('Öffentliche Registrierung erlauben')" :value="$registration" />
                 <x-field name="company_approval" type="select" :label="__('Freischaltung neuer Unternehmen und Vereine')" :value="$approval" :options="['verify' => __('Mit bestätigter Domain oder durch dich'), 'open' => __('Sofort öffentlich')]" />
@@ -27,11 +29,17 @@
                 <x-field name="backup_schedule" type="select" :label="__('Automatische Backups')" :value="$schedule" :options="['off' => __('Aus'), 'daily' => __('Täglich'), 'weekly' => __('Wöchentlich')]" />
                 <x-field name="backup_keep_days" type="number" :label="__('Backups aufbewahren (Tage)')" :value="$keep" />
                 <button class="btn btn-primary">{{ __('Speichern') }}</button></form>
+        @else
+            <form method="post" action="/admin/testmail" class="card">@csrf<h2 class="mb-1">{{ __('E-Mail-Versand prüfen') }}</h2>
+                <p class="mb-3 text-sm text-muted">{{ __('Sendet eine Test-Nachricht an :email. Der Versand wird in der Datei .env eingerichtet.', ['email' => auth()->user()->email]) }}</p>
+                <button class="btn btn-primary"><i class="bx bx-send"></i> {{ __('Test-E-Mail senden') }}</button></form>
             <div class="card"><h2 class="mb-2">{{ __('Angebundene Dienste (Konfiguration in .env)') }}</h2>@foreach($integrations as $name => $on)<div class="flex justify-between text-sm"><span>{{ $name }}</span><span class="badge {{ $on ? 'badge-on' : '' }}">{{ $on ? __('Konfiguriert') : __('Nicht konfiguriert') }}</span></div>@endforeach</div>
-            <form method="post" action="/admin/templates" class="card">@csrf<h2 class="mb-2">{{ __('Benachrichtigungsvorlagen') }}</h2>
+            <details class="card"><summary class="cursor-pointer">{{ __('Benachrichtigungsvorlagen') }}</summary><div class="mt-3">
+            <form method="post" action="/admin/templates" >@csrf
                 @foreach($templates as $t)<div class="text-xs text-muted">{{ $t->event }} ({{ $t->locale }}): {{ $t->title }}</div>@endforeach
                 <x-field name="event" type="select" :label="__('Ereignis')" :options="array_map('__', config('platform.events'))" /><x-field name="locale" type="select" :label="__('Sprache')" :options="config('platform.locales')" />
                 <x-field name="title" :label="__('Titel (Platzhalter wie {name})')" required /><x-field name="body" type="textarea" :label="__('Text')" required /><button class="btn">{{ __('Speichern') }}</button></form>
-        </div>
+            </div></details>
+        @endif
     </div>
 </x-layout>

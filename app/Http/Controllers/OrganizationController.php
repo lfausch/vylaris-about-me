@@ -33,7 +33,7 @@ class OrganizationController extends Controller
         abort_unless($this->access->organizations($request->user())->contains('id', $id), 403);
         $request->user()->forceFill(['current_organization_id' => $id])->save();
 
-        return redirect($request->input('to') === 'company' ? '/company' : '/dashboard');
+        return redirect(match ($request->input('to')) { 'company' => '/company', 'profiles' => '/profiles', default => '/dashboard' });
     }
 
     public function show()
@@ -45,6 +45,7 @@ class OrganizationController extends Controller
 
         return view('organization', [
             'current' => $organization,
+            'advanced' => $this->limits()->has($organization, 'organizations'),
             'members' => Membership::with('user', 'role')->where('organization_id', $organization->id)->get(),
             'roles' => $this->roles(),
             'invitations' => Invitation::with('role')->where('organization_id', $organization->id)->latest('id')->limit(30)->get(),
@@ -90,8 +91,13 @@ class OrganizationController extends Controller
             'tracking.matomo_url' => 'nullable|url:https',
             'tracking.matomo_site' => 'nullable|integer|min:1',
         ]);
-        app(Domains::class)->setOrganizationDomain($organization, $data['email_domain'] ?? null);
-        $organization->fill(['name' => $data['name'], 'retention_days' => $data['retention_days'], 'domain_auto_join' => $request->boolean('domain_auto_join')])->save();
+        $organization->fill(['name' => $data['name'], 'retention_days' => $data['retention_days']]);
+        // Companies set their domain in the company administration, so the form may leave it out.
+        if ($request->has('email_domain')) {
+            app(Domains::class)->setOrganizationDomain($organization, $data['email_domain'] ?? null);
+            $organization->domain_auto_join = $request->boolean('domain_auto_join');
+        }
+        $organization->save();
         foreach (['ga4', 'gtm', 'matomo_url', 'matomo_site'] as $key) {
             $this->settings->set("tracking.$key", $data['tracking'][$key] ?? null, $organization->id);
         }

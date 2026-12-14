@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## 1.6.0
+
+- Jede Person sieht nur, was auf sie zutrifft. Selten gebrauchte Werkzeuge liegen unter «Erweitert», Statistik und Nachrichten erscheinen erst, wenn es etwas zu zeigen gibt.
+- Neue Privatpersonen starten mit einem einzigen Formular: Name und Adresse.
+- Wer eine Firma oder einen Verein führt, landet direkt in der Verwaltung.
+- Betreiber: Übersicht mit «Zu erledigen», Zahlen im Menü, Einstellungen nach Themen getrennt und eine Test-E-Mail.
+
 ## 1.5.0
 
 - Firmen- und Vereinsverwaltung als eigene Oberfläche mit eigener Seitenleiste, inklusive Statistik, Abrechnung sowie Rollen und Zugriffen.

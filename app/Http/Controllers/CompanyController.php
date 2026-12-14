@@ -33,7 +33,7 @@ class CompanyController extends Controller
     {
         $organization = $this->org();
         if (! $organization->isCompany()) {
-            return view('company.create', ['companies' => $this->access->organizations($request->user())->filter->isCompany()]);
+            return $this->create($request);
         }
         abort_unless($this->access->allows($request->user(), $organization, 'members.manage'), 403);
         $settings = $organization->companySettings();
@@ -67,6 +67,11 @@ class CompanyController extends Controller
                 ['team', 'Erste Person eingeladen', (clone $employees)->where('status', '!=', 'offboarded')->exists()],
             ],
         ]);
+    }
+
+    public function create(Request $request)
+    {
+        return view('company.create', ['companies' => $this->access->organizations($request->user())->filter->isCompany()]);
     }
 
     /** Creates a company for somebody who already has an account. */

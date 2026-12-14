@@ -46,17 +46,65 @@ class AdminController extends Controller
     {
         $now = $monitoring->measure();
 
+        $alerts = $monitoring->alerts($now);
+
         return view('admin.index', [
+            'todos' => $this->todos($now, $alerts),
             'metrics' => $now,
-            'update' => app(Releases::class)->available(),
             'cronUrl' => url('cron/'.DashboardController::cronToken()),
-            'alerts' => $monitoring->alerts($now),
             'history' => Metric::latest('created_at')->limit(96)->get()->reverse()->values(),
             'counts' => [
                 'Benutzer' => User::count(), 'Organisationen' => Organization::count(), 'Profile' => Profile::count(),
                 'Offene Meldungen' => Report::whereIn('status', ['open', 'escalated'])->count(),
             ],
         ]);
+    }
+
+    /** What the operator should act on, most urgent first. */
+    private function todos(array $metrics, array $alerts): array
+    {
+        $tasks = app(\App\Services\Navigation::class)->platformTasks();
+        $problems = [
+            'database' => 'Die Datenbank ist nicht erreichbar.', 'disk' => 'Der Speicher ist fast voll.', 'memory' => 'Der Arbeitsspeicher ist fast voll.',
+            'cron' => 'Die Hintergrundaufgaben laufen nicht (Cron).', 'jobs' => 'Hintergrundaufträge sind fehlgeschlagen.',
+            'errors' => 'Viele Aufrufe enden mit einem Fehler.', 'license' => 'Die Lizenz ist nicht gültig.',
+        ];
+        $todos = [];
+        foreach ($alerts as $alert) {
+            $todos[] = ['bx-error', __($problems[$alert]), $alert === 'license' ? '/admin/licenses' : ($alert === 'cron' ? '#technik' : '/admin/logs'), __('Ansehen')];
+        }
+        if ($tasks['companies']) {
+            $todos[] = ['bx-buildings', __('Unternehmen oder Vereine warten auf Freischaltung: :n', ['n' => $tasks['companies']]), '/admin/organizations?filter=waiting', __('Prüfen')];
+        }
+        if ($tasks['reports']) {
+            $todos[] = ['bx-flag', __('Offene Meldungen: :n', ['n' => $tasks['reports']]), '/admin/moderation', __('Ansehen')];
+        }
+        if (! app(\App\Services\Legal::class)->complete()) {
+            $todos[] = ['bx-file', __('Die Rechtstexte sind noch nicht hinterlegt.'), '/admin/settings/legal', __('Ausfüllen')];
+        }
+        if (in_array(config('mail.default'), ['log', 'array', null], true)) {
+            $todos[] = ['bx-envelope', __('Der E-Mail-Versand ist nicht eingerichtet. Niemand erhält Bestätigungen.'), '/admin/settings/mail', __('Ansehen')];
+        }
+        if ($update = app(Releases::class)->available()) {
+            $todos[] = ['bx-download', __('Version :version ist verfügbar.', ['version' => $update['version']]), '/admin/updates', __('Zu den Updates')];
+        }
+        if (! $metrics['last_backup']) {
+            $todos[] = ['bx-data', __('Es gibt noch kein Backup.'), '/admin/backups', __('Erstellen')];
+        }
+
+        return $todos;
+    }
+
+    public function testMail(Request $request)
+    {
+        $to = $request->user()->email;
+        try {
+            \Illuminate\Support\Facades\Mail::raw(__('Diese Test-Nachricht zeigt, dass der E-Mail-Versand funktioniert.'), fn ($m) => $m->to($to)->subject(__('Test-E-Mail')));
+        } catch (Throwable $e) {
+            return back()->withErrors(['mail' => __('Versand fehlgeschlagen: :error', ['error' => Str::limit($e->getMessage(), 300)])]);
+        }
+
+        return $this->ok('Test-E-Mail versendet.');
     }
 
     public function users(Request $request)
@@ -219,6 +267,7 @@ class AdminController extends Controller
     public function settings(Request $request)
     {
         return view('admin.settings', [
+            'tab' => $request->route('tab') ?? 'appearance',
             'brand' => app(\App\Services\Branding::class)->for(),
             'operator' => app(\App\Services\Legal::class)->operator(),
             'legalReady' => app(\App\Services\Legal::class)->complete(),

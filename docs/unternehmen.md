@@ -4,7 +4,7 @@ Bei der Registrierung wählt man zwischen Privatperson, Unternehmen und Verein. 
 
 ## Einrichtung
 
-Die Verwaltung ist eine eigene Oberfläche mit eigener Seitenleiste. Man erreicht sie über den Menüpunkt «Unternehmen» bzw. «Verein», über «Zurück zur Plattform» geht es zurück.
+Die Verwaltung ist eine eigene Oberfläche mit eigener Seitenleiste. Wer eine Firma oder einen Verein führt, landet direkt dort. Gibt es auch private Seiten, wechselt man oben in der Seitenleiste. Eine neue Organisation legt man unter «Mein Konto» an.
 
 Nach der Bestätigung der E-Mail-Adresse führt der Assistent durch sechs Schritte: Angaben, Design (Logo, Farbe), Firmen-Links, Vorgaben, Domain, Personen. Jeder Schritt lässt sich später unter «Unternehmen» bzw. «Verein» ändern.
 

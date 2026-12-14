@@ -41,6 +41,19 @@
             @foreach($sessions as $s)<div class="mb-1 truncate text-xs text-muted">{{ \App\Services\Audit::anonymise($s->ip_address) }} · {{ \Illuminate\Support\Str::limit($s->user_agent, 60) }} · {{ dt(\Carbon\Carbon::createFromTimestamp($s->last_activity)) }}</div>@endforeach
             <form method="post" action="/account/sessions" class="mt-3">@csrf<x-field name="current_password" type="password" :label="__('Aktuelles Passwort')" required /><button class="btn">{{ __('Andere Sitzungen beenden') }}</button></form>
         </div>
+        @php
+            $personal = ($organizations ?? collect())->firstWhere('is_personal', true);
+        @endphp
+        <div class="card">
+            <h2 class="mb-3">{{ __('Weitere Möglichkeiten') }}</h2>
+            <div class="space-y-1">
+                <a class="nav-link" href="/company/new"><i class="bx bx-buildings text-lg"></i>{{ __('Unternehmen oder Verein anlegen') }}</a>
+                @if($personal && $organization?->id !== $personal->id)
+                    <form method="post" action="/organizations/{{ $personal->id }}/switch">@csrf<input type="hidden" name="to" value="profiles"><button class="nav-link w-full cursor-pointer text-left"><i class="bx bx-user text-lg"></i>{{ __('Private Seite') }}</button></form>
+                @endif
+                <a class="nav-link" href="/developers"><i class="bx bx-code-alt text-lg"></i>{{ __('Entwicklerportal') }}</a>
+            </div>
+        </div>
         <div class="card">
             <h2 class="mb-3">{{ __('Deine Daten') }}</h2>
             <a class="btn mb-4" href="/account/export"><i class="bx bx-download"></i> {{ __('Daten exportieren (JSON)') }}</a>

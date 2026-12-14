@@ -111,6 +111,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('company')->group(function () {
         Route::get('/', [Company::class, 'index'])->name('company');
         Route::post('/', [Company::class, 'store'])->middleware('throttle:5,1');
+        Route::get('new', [Company::class, 'create']);
         // Pages of the normal interface, shown inside the company administration.
         Route::get('statistics', [Stats::class, 'index'])->middleware('perm:analytics.view');
         Route::get('billing', [Billing::class, 'index'])->middleware('perm:billing.manage');
@@ -286,7 +287,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('licenses/activate', 'activateLicense');
         Route::post('licenses/issue', 'issueLicense');
         Route::delete('licenses/{license}', 'revokeLicense');
-        Route::get('settings', 'settings');
+        Route::get('settings/{tab?}', 'settings')->whereIn('tab', ['legal', 'access', 'mail']);
+        Route::post('testmail', 'testMail')->middleware('throttle:5,1');
         Route::post('branding', 'saveBranding');
         Route::post('settings', 'saveSettings');
         Route::post('templates', 'saveTemplate');

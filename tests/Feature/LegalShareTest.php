@@ -60,7 +60,7 @@ class LegalShareTest extends TestCase
         $user->forceFill(['is_super_admin' => true])->save();
         $this->actingAs($user)->post('/admin/operator', $data)->assertSessionHasNoErrors();
         $this->assertTrue(app(Legal::class)->complete());
-        $this->actingAs($user)->get('/admin/settings')->assertOk()->assertSee('Beispiel Verein');
+        $this->actingAs($user)->get('/admin/settings/legal')->assertOk()->assertSee('Beispiel Verein');
     }
 
     public function test_companies_accept_the_processing_agreement(): void
