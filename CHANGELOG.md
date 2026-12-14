@@ -3,7 +3,7 @@
 ## 1.10.1
 
 - Neue Release-Pipeline mit den Branches `canary`, `beta` und `main` und drei manuell gestarteten Workflows (Beta, Stable, Beta-Bypass). 
-- Update-Kanäle: «Stable» installiert nur Releases, «Beta» nur Vorabversionen. Der Kanal «Staging» entfällt; wer ihn gewählt hatte, ist auf «Beta».
+- Update-Kanäle: «Stable» installiert nur Releases, «Beta» zusätzlich auch Vorabversionen. Der Kanal «Staging» entfällt; wer ihn gewählt hatte, ist auf «Beta».
 
 ## 1.10.0
 

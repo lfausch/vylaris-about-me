@@ -16,10 +16,10 @@ class Releases
 
     public function __construct(private Settings $settings, private Updater $updater) {}
 
-    /** «stable» takes releases, «beta» takes pre-releases. */
+    /** «stable» takes releases, «beta» takes releases and pre-releases. */
     public function channel(): string
     {
-        // Installations that still have the removed «staging» channel stay on pre-releases.
+        // Installations that still have the removed «staging» channel keep getting pre-releases.
         return $this->settings->get('update.channel', 'stable') === 'stable' ? 'stable' : 'beta';
     }
 
@@ -54,7 +54,7 @@ class Releases
         foreach ($releases ?? [] as $release) {
             $version = ltrim((string) ($release['tag_name'] ?? ''), 'v');
             $asset = collect($release['assets'] ?? [])->first(fn ($a) => preg_match(self::ASSET, $a['name'] ?? ''));
-            if (! $asset || ($release['draft'] ?? false) || (bool) ($release['prerelease'] ?? false) !== ($this->channel() === 'beta')
+            if (! $asset || ($release['draft'] ?? false) || (($release['prerelease'] ?? false) && $this->channel() === 'stable')
                 || ! preg_match('/^\d+\.\d+\.\d+(-[\w.]+)?$/', $version)
                 || ! version_compare($version, $best['version'] ?? config('platform.version'), '>')) {
                 continue;

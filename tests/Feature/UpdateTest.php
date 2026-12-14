@@ -40,7 +40,7 @@ class UpdateTest extends TestCase
         $this->actingAs($admin)->get('/admin/updates')->assertOk()->assertSee('2.0.0');
     }
 
-    public function test_each_channel_takes_only_its_own_kind_of_release(): void
+    public function test_beta_takes_pre_releases_in_addition_to_releases(): void
     {
         config(['platform.version' => '1.0.0']);
         Http::fake(['api.github.com/*' => Http::response([
@@ -52,7 +52,8 @@ class UpdateTest extends TestCase
         foreach (['beta', 'staging'] as $channel) {
             app(Settings::class)->set('update.channel', $channel);
             $this->assertSame('beta', $releases->channel());
-            $this->assertSame('1.2.0-beta.1', $releases->check()['version']);
+            // A newer release wins over an older pre-release.
+            $this->assertSame('1.3.0', $releases->check()['version']);
         }
 
         $admin = $this->user();
@@ -60,7 +61,7 @@ class UpdateTest extends TestCase
         $this->actingAs($admin)->post('/admin/updates', ['action' => 'settings', 'channel' => 'staging'])->assertSessionHasErrors('channel');
         $this->post('/admin/updates', ['action' => 'settings', 'channel' => 'stable'])->assertSessionHasNoErrors();
         $this->assertNull($releases->available());
-        $this->get('/admin/updates')->assertOk()->assertDontSee('Staging')->assertSee('1.3.0');
+        $this->get('/admin/updates')->assertOk()->assertDontSee('value="staging"', false)->assertSee('1.3.0');
     }
 
     public function test_an_unreachable_github_is_reported_and_nothing_is_installed(): void

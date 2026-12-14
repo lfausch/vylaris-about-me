@@ -23,8 +23,8 @@
         <form method="post" action="/admin/updates" class="card">@csrf<input type="hidden" name="action" value="settings">
             <label class="mb-3 flex items-center gap-2 text-sm"><input type="checkbox" name="auto" value="1" @checked($automatic)> {{ __('Neue Versionen automatisch installieren') }}</label>
             <p class="mb-3 text-xs text-muted">{{ __('Geprüft wird einmal täglich ab 03:00 Uhr über den Cron. Vor jedem Update wird ein Backup erstellt.') }}</p>
-            <x-field name="channel" type="select" :label="__('Update-Kanal')" :value="$channel" :options="['stable' => __('Stable (Releases)'), 'beta' => __('Beta (Vorabversionen)')]" />
-            <p class="mb-3 text-xs text-muted">{{ __('Stable installiert nur fertige Releases, Beta nur Vorabversionen.') }}</p>
+            <x-field name="channel" type="select" :label="__('Update-Kanal')" :value="$channel" :options="['stable' => __('Stable (Releases)'), 'beta' => __('Beta (Releases und Vorabversionen)')]" />
+            <p class="mb-3 text-xs text-muted">{{ __('Stable installiert nur fertige Releases, Beta zusätzlich auch Vorabversionen.') }}</p>
             <button class="btn btn-primary">{{ __('Speichern') }}</button>
         </form>
         @if($configured)

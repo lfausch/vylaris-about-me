@@ -1230,6 +1230,6 @@
  "Kurze Beschreibung": "Short description",
  "Erster Link": "First link",
  "Stable (Releases)": "Stable (releases)",
- "Beta (Vorabversionen)": "Beta (pre-releases)",
- "Stable installiert nur fertige Releases, Beta nur Vorabversionen.": "Stable installs finished releases only, beta installs pre-releases only."
+ "Stable installiert nur fertige Releases, Beta zusätzlich auch Vorabversionen.": "Stable installs finished releases only, beta additionally installs pre-releases.",
+ "Beta (Releases und Vorabversionen)": "Beta (releases and pre-releases)"
 }
