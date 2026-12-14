@@ -302,6 +302,56 @@ Alpine.data('preview', () => ({
     },
 }));
 
+// Turns the few things a provider shows into the address its sign-in needs.
+Alpine.data('sso', (initial) => ({
+    provider: initial.provider,
+    issuer: initial.issuer,
+    parts: { tenant: '', server: '', realm: '', domain: '', slug: '' },
+    label: initial.label,
+    trust: initial.trust,
+    copied: false,
+    testing: false,
+    result: null,
+
+    choose(provider, label) {
+        this.provider = provider;
+        if (!this.label || Object.values(initial.names).includes(this.label)) this.label = label;
+        this.trust = provider === 'entra';
+        this.result = null;
+        this.build();
+    },
+
+    build() {
+        const { tenant, server, realm, domain, slug } = this.parts;
+        const base = (url) => (url.includes('://') ? url : `https://${url}`).replace(/\/+$/, '');
+        const made = {
+            entra: () => tenant && `https://login.microsoftonline.com/${tenant.trim()}/v2.0`,
+            google: () => 'https://accounts.google.com',
+            keycloak: () => server && realm && `${base(server.trim())}/realms/${realm.trim()}`,
+            authentik: () => server && slug && `${base(server.trim())}/application/o/${slug.trim()}/`,
+            okta: () => domain && base(domain.trim()),
+        }[this.provider];
+        if (made) this.issuer = made() || (this.provider === initial.provider ? initial.issuer : '');
+    },
+
+    async test() {
+        this.testing = true;
+        this.result = null;
+        try {
+            const response = await fetch('/admin/sso/test', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf() },
+                body: JSON.stringify({ issuer: this.issuer }),
+            });
+            const data = await response.json();
+            this.result = { ok: response.ok && data.ok, message: data.message };
+        } catch (e) {
+            this.result = { ok: false, message: e.message };
+        }
+        this.testing = false;
+    },
+}));
+
 Alpine.data('workflow', (steps) => ({
     steps: steps ?? [],
     types: ['condition', 'delay', 'email', 'webhook', 'chat', 'notify'],

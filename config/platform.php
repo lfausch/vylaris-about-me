@@ -30,6 +30,7 @@ return [
         'client_id' => env('OIDC_CLIENT_ID'),
         'client_secret' => env('OIDC_CLIENT_SECRET'),
         'label' => env('OIDC_LABEL', 'SSO'),
+        'trust_email' => (bool) env('OIDC_TRUST_EMAIL', false),
     ],
 
     'branding' => [

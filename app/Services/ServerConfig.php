@@ -70,6 +70,7 @@ class ServerConfig
                     'OIDC_CLIENT_ID' => ['platform.sso.client_id', 'Client-ID', 'text'],
                     'OIDC_CLIENT_SECRET' => ['platform.sso.client_secret', 'Client-Secret', 'secret'],
                     'OIDC_LABEL' => ['platform.sso.label', 'Beschriftung des Knopfs', 'text'],
+                    'OIDC_TRUST_EMAIL' => ['platform.sso.trust_email', 'E-Mail-Adressen des Anbieters gelten als bestätigt', 'bool'],
                 ],
                 'Passkeys' => ['WEBAUTHN_NAME' => ['webauthn.relying_party.name', 'Angezeigter Name', 'text']],
             ],

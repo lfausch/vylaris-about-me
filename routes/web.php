@@ -287,6 +287,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('settings/{tab?}', 'settings')->whereIn('tab', ['legal', 'access', 'mail', 'services', 'server']);
         Route::post('config/{tab}', 'saveConfig')->whereIn('tab', ['mail', 'services', 'server'])->middleware('throttle:10,1');
         Route::post('testmail', 'testMail')->middleware('throttle:5,1');
+        Route::post('sso/test', 'testSso')->middleware('throttle:20,1');
         Route::post('branding', 'saveBranding');
         Route::post('settings', 'saveSettings');
         Route::post('templates', 'saveTemplate');

@@ -35,6 +35,7 @@ use App\Services\Updater;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Throwable;
@@ -106,6 +107,10 @@ class AdminController extends Controller
         if (($data['REQUIRE_EMAIL_VERIFICATION'] ?? null) === '1' && ! $request->user()->email_verified_at) {
             return back()->withErrors(['REQUIRE_EMAIL_VERIFICATION' => __('Bestätige zuerst deine eigene E-Mail-Adresse, sonst sperrst du dich aus.')]);
         }
+        $issuer = (string) ($data['OIDC_ISSUER'] ?? '');
+        if (($data['OIDC_TRUST_EMAIL'] ?? null) === '1' && preg_match('#login\.microsoftonline\.com/(common|organizations|consumers)(/|$)#i', $issuer)) {
+            return back()->withErrors(['OIDC_TRUST_EMAIL' => __('Vertrauen ist nur mit der eigenen Mandanten-ID möglich.')]);
+        }
         $changed = $config->save($tab, $data, $data['forget'] ?? []);
         if ($changed) {
             // A running worker still holds the old values.
@@ -114,6 +119,19 @@ class AdminController extends Controller
         }
 
         return $this->ok('Gespeichert.');
+    }
+
+    /** Reads the discovery document, so a typo shows up before anyone tries to sign in. */
+    public function testSso(Request $request)
+    {
+        $issuer = $request->validate(['issuer' => 'required|url:http,https|max:500'])['issuer'];
+        $meta = rescue(fn () => Http::timeout(8)->withOptions(['allow_redirects' => false])
+            ->get(rtrim($issuer, '/').'/.well-known/openid-configuration')->throw()->json(), null, false);
+        $complete = is_array($meta) && ! empty($meta['authorization_endpoint']) && ! empty($meta['token_endpoint']) && ! empty($meta['userinfo_endpoint']);
+
+        return response()->json(['ok' => $complete, 'message' => $complete
+            ? __('Verbindung steht. Der Anbieter antwortet mit allen nötigen Adressen.')
+            : __('Unter dieser Adresse antwortet kein OpenID-Connect-Anbieter. Bitte Angaben prüfen.')]);
     }
 
     public function testMail(Request $request)

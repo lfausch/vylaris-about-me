@@ -251,7 +251,16 @@ class AuthController extends Controller
         // Claims come from the userinfo endpoint over TLS with the fresh access token.
         $info = Http::withToken($token['access_token'])->timeout(8)->get($meta['userinfo_endpoint'])->throw()->json();
 
-        return ['id' => (string) $info['sub'], 'email' => (string) ($info['email'] ?? ''), 'name' => (string) ($info['name'] ?? $info['email']), 'verified' => (bool) ($info['email_verified'] ?? false)];
+        $email = (string) ($info['email'] ?? '');
+        $verified = (bool) ($info['email_verified'] ?? false);
+        // Some directories (Entra ID) never state it; the operator may vouch for their own.
+        if (! $verified && config('platform.sso.trust_email')) {
+            $email = $email ?: (filter_var($info['preferred_username'] ?? '', FILTER_VALIDATE_EMAIL) ?: '');
+            // That trust never reaches a platform administrator.
+            $verified = $email !== '' && ! User::where('email', $email)->where('is_super_admin', true)->exists();
+        }
+
+        return ['id' => (string) $info['sub'], 'email' => $email, 'name' => (string) ($info['name'] ?? $email), 'verified' => $verified];
     }
 
     public function callback(Request $request, string $provider)

@@ -41,6 +41,7 @@
                 <x-field name="title" :label="__('Titel (Platzhalter wie {name})')" required /><x-field name="body" type="textarea" :label="__('Text')" required /><button class="btn">{{ __('Speichern') }}</button></form>
             </div></details>
         @else
+            @if($tab === 'services')@include('partials.sso-wizard', ['sso' => $config['Single Sign-on (OpenID Connect)']])@endif
             @include('partials.server-config')
             @if($tab === 'server')
                 <details class="card"><summary class="cursor-pointer">{{ __('Nur in der .env') }}</summary><div class="mt-3 space-y-3">
