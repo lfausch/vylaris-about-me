@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## 1.10.3
+
+- Die automatische Prüfung (CI) installiert nicht mehr bei jedem Push mit Docker, sondern prüft das Release-Paket mit einem kurzen Smoke-Test.
+
 ## 1.10.2
 
 - Neue Installationen starten als «self-hosted»: keine Tarife, keine Zahlungen, keine Limits, keine Lizenz. Wer eine öffentliche Plattform mit Tarifen betreibt, stellt die Betriebsart im Admin unter «Server» auf «saas».
