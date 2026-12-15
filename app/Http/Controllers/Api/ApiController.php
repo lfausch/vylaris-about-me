@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\License;
 use App\Models\Media;
 use App\Models\Profile;
 use App\Services\Analytics;
@@ -143,20 +142,5 @@ class ApiController extends Controller
         $media = $library->store($this->org(), $request->file('file'));
 
         return $this->item($media->only('id', 'uuid', 'name', 'mime', 'size') + ['url' => $media->url()], 201);
-    }
-
-    /** Licence server endpoint for self hosted installations. */
-    public function licenseCheck(Request $request)
-    {
-        $data = $request->validate(['license' => 'required|uuid', 'installation' => 'required|uuid']);
-        $license = License::where('uuid', $data['license'])->first();
-        abort_unless($license, 404);
-        // First installation to check in claims an unbound licence.
-        if (! $license->installation_id) {
-            $license->update(['installation_id' => $data['installation']]);
-        }
-        $status = $license->revoked_at || $license->installation_id !== $data['installation'] ? 'revoked' : 'valid';
-
-        return $this->item(['status' => $status]);
     }
 }

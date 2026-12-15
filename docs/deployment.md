@@ -35,12 +35,7 @@ Cron wird auch mit Worker gebraucht (Wiederholungen, Aufbewahrungsfristen, Backu
 |---|---|---|
 | Gedacht für | Eigene Installation für sich, eine Firma oder einen Verein | Öffentliche Plattform, auf der sich Fremde registrieren und bezahlen |
 | Limits und Funktionen | Keine. Alles ist freigeschaltet | Aus dem Tarif der Organisation (Standard: «Free») |
-| Tarife, Zahlungen, Rechnungen | Ausgeblendet, `/billing` gibt 404 | Aktiv, mit Tarifwechsel und Zahlungsanbieter |
+| Tarife, Zahlungen, Rechnungen | Ausgeblendet, kein Kauf möglich | Aktiv, mit Tarifwechsel und Zahlungsanbieter |
 | Menü «Tarife» im Admin | Nicht sichtbar | Sichtbar |
-| Lizenz | Nicht nötig | Nicht verwendet |
 
 Die Betriebsart lässt sich im Admin unter «Server» ändern.
-
-## Optionale Lizenzen
-
-Nur wenn du Installationen mit Lizenz abgibst: Beim Anbieter `php artisan platform keys`, `LICENSE_PUBLIC_KEY` und `LICENSE_PRIVATE_KEY` setzen und unter «Plattform > Lizenzen» ausstellen. Beim Kunden `PLATFORM_MODE=self-hosted`, `LICENSE_PUBLIC_KEY` und optional `LICENSE_SERVER`. Eine aktive Lizenz bestimmt dann den Tarif; ohne Lizenz gilt keine Einschränkung. Ist der Lizenzserver nicht erreichbar, gilt die letzte Prüfung 14 Tage weiter.

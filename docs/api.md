@@ -27,7 +27,6 @@ Listen kennen `page`, `per_page` (max. 100) und `sort` (mit `-` absteigend).
 | `GET /media` | media:read | `mime`, `folder` |
 | `POST /media` | media:write | `file` (multipart) |
 
-`POST /licenses/check` ist der Endpunkt des Lizenzservers und braucht keinen Schlüssel.
 
 ## Webhooks
 

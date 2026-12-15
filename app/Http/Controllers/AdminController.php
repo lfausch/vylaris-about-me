@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use Carbon\Carbon;
 use App\Models\Backup;
 use App\Models\Invoice;
-use App\Models\License;
 use App\Models\LogEntry;
 use App\Models\Metric;
 use App\Models\ModerationAction;
@@ -24,7 +23,6 @@ use App\Services\Audit;
 use App\Services\Backups;
 use App\Services\Billing;
 use App\Services\BrandForm;
-use App\Services\Licensing;
 use App\Services\Moderation;
 use App\Services\Monitoring;
 use App\Services\PlanForm;
@@ -70,11 +68,11 @@ class AdminController extends Controller
         $problems = [
             'database' => 'Die Datenbank ist nicht erreichbar.', 'disk' => 'Der Speicher ist fast voll.', 'memory' => 'Der Arbeitsspeicher ist fast voll.',
             'cron' => 'Die Hintergrundaufgaben laufen nicht (Cron).', 'jobs' => 'Hintergrundaufträge sind fehlgeschlagen.',
-            'errors' => 'Viele Aufrufe enden mit einem Fehler.', 'license' => 'Die Lizenz ist nicht gültig.',
+            'errors' => 'Viele Aufrufe enden mit einem Fehler.',
         ];
         $todos = [];
         foreach ($alerts as $alert) {
-            $todos[] = ['bx-error', __($problems[$alert]), $alert === 'license' ? '/admin/licenses' : ($alert === 'cron' ? '#technik' : '/admin/logs'), __('Ansehen')];
+            $todos[] = ['bx-error', __($problems[$alert]), $alert === 'cron' ? '#technik' : '/admin/logs', __('Ansehen')];
         }
         if ($tasks['companies']) {
             $todos[] = ['bx-buildings', __('Unternehmen oder Vereine warten auf Freischaltung: :n', ['n' => $tasks['companies']]), '/admin/organizations?filter=waiting', __('Prüfen')];
@@ -275,55 +273,6 @@ class AdminController extends Controller
         $this->audit('admin.invoice', ['number' => $invoice->number, 'action' => $request->input('action')], 'billing');
 
         return $this->ok('Gespeichert.');
-    }
-
-    public function licenses(Licensing $licensing)
-    {
-        return view('admin.licenses', [
-            'status' => $licensing->status(),
-            'installation' => $licensing->installationId(),
-            'history' => json_decode($this->settings->get('license_history', '[]'), true),
-            'licenses' => License::latest('id')->get(),
-            'canIssue' => (bool) config('platform.license_private_key'),
-            'plans' => Plan::whereNull('reseller_id')->get(),
-        ]);
-    }
-
-    public function activateLicense(Request $request, Licensing $licensing)
-    {
-        $key = $request->validate(['key' => 'required|string|max:4000'])['key'];
-        if (! $licensing->activate($key)) {
-            return back()->withErrors(['key' => __('Der Lizenzschlüssel ist ungültig oder gehört zu einer anderen Installation.')]);
-        }
-        rescue(fn () => $licensing->check());
-        $this->audit('license.activated');
-
-        return $this->ok('Lizenz aktiviert.');
-    }
-
-    public function issueLicense(Request $request)
-    {
-        abort_unless($private = config('platform.license_private_key'), 404);
-        $data = $request->validate(['customer' => 'required|string|max:100', 'plan' => 'required|string|max:60', 'expires_at' => 'nullable|date|after:today', 'installation_id' => 'nullable|uuid', 'renew' => 'nullable|integer']);
-        $old = empty($data['renew']) ? null : License::findOrFail($data['renew']);
-        unset($data['renew']);
-        $uuid = $old?->uuid ?? (string) Str::uuid();
-        $key = Licensing::issue(array_filter([
-            'id' => $uuid, 'customer' => $data['customer'], 'plan' => $data['plan'],
-            'expires' => isset($data['expires_at']) ? substr($data['expires_at'], 0, 10) : null, 'installation' => $data['installation_id'] ?? null,
-        ]), $private);
-        $history = array_merge($old?->history ?? [], [['at' => now()->toDateString(), 'expires' => $data['expires_at'] ?? null, 'plan' => $data['plan']]]);
-        License::updateOrCreate(['uuid' => $uuid], $data + ['key' => $key, 'history' => $history, 'revoked_at' => null]);
-        $this->audit('license.issued', ['customer' => $data['customer']], 'billing');
-
-        return $this->ok('Lizenz ausgestellt.');
-    }
-
-    public function revokeLicense(License $license)
-    {
-        $license->update(['revoked_at' => now()]);
-
-        return $this->ok('Widerrufen.');
     }
 
     public function settings(Request $request)

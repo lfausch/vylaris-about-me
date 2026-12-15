@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Services\Backups;
 use App\Services\Billing;
-use App\Services\Licensing;
 use App\Services\Moderation;
 use App\Services\Monitoring;
 use App\Services\Releases;
@@ -114,7 +113,6 @@ class PlatformCommands extends Command
         \App\Models\AiRun::where('created_at', '<', now()->subDays(7))->update(['input' => null, 'result' => null]);
         \App\Models\AiRun::where('created_at', '<', now()->subDays(62))->delete();
         app(Billing::class)->maintain();
-        app(Licensing::class)->check();
         foreach (Domain::withoutGlobalScope('tenant')->whereNotNull('verified_at')->cursor() as $domain) {
             app(\App\Services\Domains::class)->checkSsl($domain);
         }
@@ -129,7 +127,7 @@ class PlatformCommands extends Command
 
     private function keys(): void
     {
-        foreach (['LICENSE', 'UPDATE'] as $name) {
+        foreach (['UPDATE'] as $name) {
             $pair = sodium_crypto_sign_keypair();
             $this->line("{$name}_PUBLIC_KEY=".base64_encode(sodium_crypto_sign_publickey($pair)));
             $this->line("{$name}_PRIVATE_KEY=".base64_encode(sodium_crypto_sign_secretkey($pair)));

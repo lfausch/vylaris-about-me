@@ -10,7 +10,6 @@ use App\Models\WebhookDelivery;
 use App\Services\Automations;
 use App\Services\Billing;
 use App\Services\Events;
-use App\Services\Licensing;
 use App\Support\Tenant;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -81,21 +80,7 @@ class IntegrationTest extends TestCase
         $this->assertSame(1, Invoice::count());
     }
 
-    public function test_license_keys_are_signed_and_grace_applies(): void
-    {
-        $pair = sodium_crypto_sign_keypair();
-        config(['platform.license_public_key' => base64_encode(sodium_crypto_sign_publickey($pair)), 'platform.mode' => 'self-hosted', 'platform.license_server' => null]);
-        $licensing = app(Licensing::class);
-        $key = Licensing::issue(['id' => 'x', 'customer' => 'c', 'plan' => 'business', 'expires' => now()->addDay()->toDateString()], base64_encode(sodium_crypto_sign_secretkey($pair)));
-
-        $this->assertFalse($licensing->activate(substr($key, 0, -4).'AAAA'));
-        $this->assertTrue($licensing->activate($key));
-        $this->assertSame('active', $licensing->status()['state']);
-        $this->travel(3)->days();
-        $this->assertSame('expired', $licensing->status()['state']);
-    }
-
-    public function test_self_hosted_without_licence_has_no_limits_and_no_checkout(): void
+    public function test_self_hosted_has_no_limits_and_no_checkout(): void
     {
         $user = $this->user('own@example.com');
         $org = $this->org($user);

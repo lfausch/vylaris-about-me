@@ -287,10 +287,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('plans/{plan}', 'savePlan');
         Route::get('billing', 'billing');
         Route::put('billing/{invoice}', 'invoiceAction');
-        Route::get('licenses', 'licenses');
-        Route::post('licenses/activate', 'activateLicense');
-        Route::post('licenses/issue', 'issueLicense');
-        Route::delete('licenses/{license}', 'revokeLicense');
         Route::get('settings/{tab?}', 'settings')->whereIn('tab', ['legal', 'access', 'mail', 'services', 'server', 'ai']);
         Route::post('config/{tab}', 'saveConfig')->whereIn('tab', ['mail', 'services', 'server', 'ai'])->middleware('throttle:10,1');
         Route::post('testmail', 'testMail')->middleware('throttle:5,1');

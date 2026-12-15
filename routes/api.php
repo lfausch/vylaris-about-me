@@ -5,7 +5,6 @@ use App\Http\Middleware\ApiTenant;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    Route::post('licenses/check', [ApiController::class, 'licenseCheck'])->middleware('throttle:30,1');
 
     Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         $t = fn (string $scope, string $permission) => ApiTenant::class.":$scope,$permission";

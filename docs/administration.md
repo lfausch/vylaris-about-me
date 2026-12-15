@@ -4,7 +4,7 @@ Der Bereich «Plattform» ist nur für Super-Admins und unabhängig von den Roll
 
 | Seite | Zweck |
 |---|---|
-| Monitoring | Datenbank, Last, Speicher, Warteschlange, Cron, Fehlerquote, Lizenz |
+| Monitoring | Datenbank, Last, Speicher, Warteschlange, Cron, Fehlerquote |
 | Benutzer | sperren, bestätigen, 2FA zurücksetzen, Super-Admin vergeben |
 | Organisationen | Tarif zuweisen, als Reseller freischalten, sperren |
 | Tarife | Preise, Limits und Funktionen frei definieren (leeres Limit = unbegrenzt) |

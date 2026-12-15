@@ -100,11 +100,6 @@ class ServerConfig
                     'TRUSTED_PROXIES' => ['platform.trusted_proxies', 'Vertrauenswürdige Proxys (IP-Adressen oder *)', 'proxies'],
                     'LOG_LEVEL' => ['logging.channels.daily.level', 'Protokollstufe', 'select', ['debug' => 'Alles (debug)', 'info' => 'Informationen', 'warning' => 'Warnungen', 'error' => 'Nur Fehler']],
                 ],
-                'Lizenzen' => [
-                    'LICENSE_SERVER' => ['platform.license_server', 'Lizenzserver', 'url'],
-                    'LICENSE_PUBLIC_KEY' => ['platform.license_public_key', 'Öffentlicher Schlüssel', 'text'],
-                    'LICENSE_PRIVATE_KEY' => ['platform.license_private_key', 'Privater Schlüssel (nur beim Aussteller)', 'secret'],
-                ],
                 'Updates' => [
                     'UPDATE_REPOSITORY' => ['platform.update_repository', 'GitHub-Repository (besitzer/name)', 'text'],
                     'UPDATE_GITHUB_TOKEN' => ['platform.update_token', 'GitHub-Token (nur bei privatem Repository)', 'secret'],

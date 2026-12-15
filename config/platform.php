@@ -14,10 +14,6 @@ return [
 
     // self-hosted (own installation, no tariffs, no billing) | saas (public platform with tariffs)
     'mode' => env('PLATFORM_MODE', 'self-hosted'),
-    'license_public_key' => env('LICENSE_PUBLIC_KEY'),
-    'license_private_key' => env('LICENSE_PRIVATE_KEY'), // only on the vendor's licence server
-    'license_server' => env('LICENSE_SERVER'),
-    'license_grace_days' => 14,
     // Releases are fetched from GitHub and must be signed. The release workflow ships the public key.
     'update_public_key' => env('UPDATE_PUBLIC_KEY') ?: trim((string) @file_get_contents(__DIR__.'/../resources/update.pub')),
     'update_repository' => env('UPDATE_REPOSITORY') ?: 'lfausch/vylaris-about-me',

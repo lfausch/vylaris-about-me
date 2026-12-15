@@ -13,7 +13,7 @@ use Throwable;
 
 class Monitoring
 {
-    public function __construct(private Licensing $licensing, private Notifier $notifier) {}
+    public function __construct(private Notifier $notifier) {}
 
     public function measure(): array
     {
@@ -47,7 +47,6 @@ class Monitoring
             'api_requests_24h' => $db ? LogEntry::where('channel', 'api')->where('created_at', '>', now()->subDay())->count() : 0,
             'mail_failed' => $db ? Notice::where('mail_status', 'failed')->count() : 0,
             'last_backup' => $db ? Backup::where('status', 'complete')->latest('id')->value('created_at')?->toDateTimeString() : null,
-            'license' => config('platform.mode') === 'self-hosted' ? $this->licensing->status()['state'] : 'n/a',
         ];
     }
 
@@ -61,7 +60,6 @@ class Monitoring
             'cron' => ! $m['cron_ok'],
             'jobs' => $m['failed_jobs'] > 0,
             'errors' => $m['error_rate'] > 5,
-            'license' => in_array($m['license'], ['expired', 'revoked', 'invalid'], true),
         ]));
     }
 

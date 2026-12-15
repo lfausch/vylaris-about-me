@@ -14,8 +14,6 @@ use Illuminate\Validation\ValidationException;
 /** Central, server side enforcement of plan restrictions. */
 class PlanLimits
 {
-    public function __construct(private Licensing $licensing) {}
-
     /** Sub organisations share the plan of their root. */
     public function root(Organization $organization): Organization
     {
@@ -28,10 +26,8 @@ class PlanLimits
     {
         $root = $this->root($organization);
         if (config('platform.mode') === 'self-hosted') {
-            $slug = $this->licensing->status()['plan'] ?? null;
-
-            // Without a licence the installation is unrestricted; a licence is optional.
-            return $slug ? Plan::whereNull('reseller_id')->where('slug', $slug)->first() : null;
+            // An own installation has no tariffs and no limits.
+            return null;
         }
 
         return $root->plan ?? $this->fallback($root->reseller_id);

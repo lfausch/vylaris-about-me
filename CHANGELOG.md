@@ -2,8 +2,8 @@
 
 ## 1.10.2
 
-- Neue Installationen starten als «self-hosted»: keine Tarife, keine Zahlungen, keine Limits. Wer eine öffentliche Plattform mit Tarifen betreibt, stellt die Betriebsart im Admin unter «Server» auf «saas».
-- Eine Lizenz ist nicht mehr nötig. Ohne Lizenz ist eine eigene Installation unbegrenzt; der Menüpunkt «Lizenzen» erscheint nur noch, wenn Lizenzschlüssel eingerichtet sind.
+- Neue Installationen starten als «self-hosted»: keine Tarife, keine Zahlungen, keine Limits, keine Lizenz. Wer eine öffentliche Plattform mit Tarifen betreibt, stellt die Betriebsart im Admin unter «Server» auf «saas».
+- Die Lizenzfunktion ist entfernt: keine Lizenzseite, keine Lizenzschlüssel, kein Lizenzserver. Die Tabelle `licenses` wird beim Update gelöscht.
 
 ## 1.10.1
 
