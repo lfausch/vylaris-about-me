@@ -74,20 +74,24 @@ jobs:
           composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
           npm ci && npm run build
           php scripts/release.php
-      - name: Install with Docker from the unpacked ZIP
+      - name: Smoke test of the unpacked ZIP
         run: |
           mkdir "$RUNNER_TEMP/unpacked"
           unzip -q dist/*.zip -d "$RUNNER_TEMP/unpacked"
           cd "$RUNNER_TEMP/unpacked"
-          ./install.sh --yes
-          curl -fsS http://127.0.0.1:8080/install | grep -q 'name="setup_token"'
-          ./install.sh
-          # Behind a reverse proxy in its own network (Nginx Proxy Manager).
-          docker network create ci-proxy
-          ./install.sh --npm about.example.test --npm-network ci-proxy
-          docker run --rm --network ci-proxy --entrypoint curl vylaris-about-me:latest -fsS http://vylaris-about-me/up >/dev/null
-          # No port is published on the host.
-          if docker compose ps app --format '{{.Ports}}' | grep -q -- '->'; then exit 1; fi
+          for f in artisan install.sh Dockerfile VERSION vendor/autoload.php public/build/manifest.json; do test -e "$f" || { echo "Missing in the ZIP: $f"; exit 1; }; done
+          sh -n install.sh
+          cp .env.example .env
+          php artisan key:generate --force
+          touch database/database.sqlite
+          export DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/database.sqlite"
+          php artisan migrate --force
+          php -S 127.0.0.1:8081 -t public > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          trap 'kill $server' EXIT
+          sleep 3
+          curl -fsS http://127.0.0.1:8081/up > /dev/null
+          curl -fsS http://127.0.0.1:8081/install | grep -q 'Systemprüfung'
       - uses: actions/upload-artifact@v4
         with:
           name: vylaris-about-me

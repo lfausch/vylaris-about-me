@@ -78,7 +78,7 @@ def number(version):
 
 
 def require_green_ci(sha):
-    """The tests of this very commit must have passed in CI (includes all databases and the Docker installation)."""
+    """The tests of this very commit must have passed in CI (all databases and a smoke test of the release package)."""
     workflow = env('CI_WORKFLOW', 'ci.yml')
     deadline = time.time() + int(env('CI_WAIT_SECONDS', '1500'))
     while True:
