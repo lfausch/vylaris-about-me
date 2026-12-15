@@ -29,12 +29,9 @@ class PlanLimits
         $root = $this->root($organization);
         if (config('platform.mode') === 'self-hosted') {
             $slug = $this->licensing->status()['plan'] ?? null;
-            $licensed = $slug ? Plan::whereNull('reseller_id')->where('slug', $slug)->first() : null;
-            if ($licensed) {
-                return $licensed;
-            }
 
-            return $this->fallback(null);
+            // Without a licence the installation is unrestricted; a licence is optional.
+            return $slug ? Plan::whereNull('reseller_id')->where('slug', $slug)->first() : null;
         }
 
         return $root->plan ?? $this->fallback($root->reseller_id);

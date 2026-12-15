@@ -979,7 +979,6 @@
  "Ersatzsprache": "Fallback language",
  "Betriebsart": "Mode",
  "Öffentliche Plattform mit Tarifen": "Public platform with plans",
- "Eigene Installation mit Lizenz": "Own installation with a licence",
  "Sicherheit": "Security",
  "E-Mail-Adresse muss bestätigt werden": "E-mail address has to be confirmed",
  "Abmelden nach Minuten ohne Aktivität": "Sign out after minutes of inactivity",
@@ -1231,5 +1230,6 @@
  "Erster Link": "First link",
  "Stable (Releases)": "Stable (releases)",
  "Stable installiert nur fertige Releases, Beta zusätzlich auch Vorabversionen.": "Stable installs finished releases only, beta additionally installs pre-releases.",
- "Beta (Releases und Vorabversionen)": "Beta (releases and pre-releases)"
+ "Beta (Releases und Vorabversionen)": "Beta (releases and pre-releases)",
+ "Eigene Installation ohne Tarife": "Own installation without tariffs"
 }

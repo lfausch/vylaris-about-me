@@ -233,9 +233,9 @@ class Navigation
                 ['admin/moderation', 'bx-flag', 'Moderation', $tasks['reports']],
             ],
             'Verkauf' => [
-                ['admin/plans', 'bx-package', 'Tarife'],
+                $selfHosted ? null : ['admin/plans', 'bx-package', 'Tarife'],
                 Invoice::exists() ? ['admin/billing', 'bx-credit-card', 'Zahlungen'] : null,
-                $selfHosted || config('platform.license_private_key') ? ['admin/licenses', 'bx-key', 'Lizenzen'] : null,
+                config('platform.license_private_key') || ($selfHosted && config('platform.license_public_key')) ? ['admin/licenses', 'bx-key', 'Lizenzen'] : null,
             ],
             'Einstellungen' => [
                 ['admin/themes', 'bx-brush', 'Themes'], ['admin/settings', 'bx-palette', 'Aussehen'],

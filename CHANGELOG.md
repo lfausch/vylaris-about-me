@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## 1.10.2
+
+- Neue Installationen starten als «self-hosted»: keine Tarife, keine Zahlungen, keine Limits. Wer eine öffentliche Plattform mit Tarifen betreibt, stellt die Betriebsart im Admin unter «Server» auf «saas».
+- Eine Lizenz ist nicht mehr nötig. Ohne Lizenz ist eine eigene Installation unbegrenzt; der Menüpunkt «Lizenzen» erscheint nur noch, wenn Lizenzschlüssel eingerichtet sind.
+
 ## 1.10.1
 
 - Neue Release-Pipeline mit den Branches `canary`, `beta` und `main` und drei manuell gestarteten Workflows (Beta, Stable, Beta-Bypass). 

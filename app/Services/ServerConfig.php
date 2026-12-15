@@ -92,7 +92,7 @@ class ServerConfig
                     'APP_URL' => ['app.url', 'Öffentliche Adresse', 'url'],
                     'APP_LOCALE' => ['app.locale', 'Standardsprache', 'select', ['de' => 'Deutsch', 'en' => 'English']],
                     'APP_FALLBACK_LOCALE' => ['app.fallback_locale', 'Ersatzsprache', 'select', ['de' => 'Deutsch', 'en' => 'English']],
-                    'PLATFORM_MODE' => ['platform.mode', 'Betriebsart', 'select', ['saas' => 'Öffentliche Plattform mit Tarifen', 'self-hosted' => 'Eigene Installation mit Lizenz']],
+                    'PLATFORM_MODE' => ['platform.mode', 'Betriebsart', 'select', ['saas' => 'Öffentliche Plattform mit Tarifen', 'self-hosted' => 'Eigene Installation ohne Tarife']],
                 ],
                 'Sicherheit' => [
                     'REQUIRE_EMAIL_VERIFICATION' => ['platform.require_verification', 'E-Mail-Adresse muss bestätigt werden', 'bool'],

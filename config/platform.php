@@ -12,8 +12,8 @@ return [
     'require_verification' => (bool) env('REQUIRE_EMAIL_VERIFICATION', true),
     'locales' => ['de' => 'Deutsch', 'en' => 'English'],
 
-    // self-hosted | saas
-    'mode' => env('PLATFORM_MODE', 'saas'),
+    // self-hosted (own installation, no tariffs, no billing) | saas (public platform with tariffs)
+    'mode' => env('PLATFORM_MODE', 'self-hosted'),
     'license_public_key' => env('LICENSE_PUBLIC_KEY'),
     'license_private_key' => env('LICENSE_PRIVATE_KEY'), // only on the vendor's licence server
     'license_server' => env('LICENSE_SERVER'),

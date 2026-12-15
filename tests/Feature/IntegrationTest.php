@@ -95,6 +95,24 @@ class IntegrationTest extends TestCase
         $this->assertSame('expired', $licensing->status()['state']);
     }
 
+    public function test_self_hosted_without_licence_has_no_limits_and_no_checkout(): void
+    {
+        $user = $this->user('own@example.com');
+        $org = $this->org($user);
+        $limits = app(\App\Services\PlanLimits::class);
+
+        // The public platform applies the default tariff.
+        $this->assertSame(3, $limits->limit($org, 'profiles'));
+        $this->assertFalse($limits->has($org, 'api'));
+
+        config(['platform.mode' => 'self-hosted']);
+        $this->assertNull($limits->plan($org));
+        $this->assertNull($limits->limit($org, 'profiles'));
+        $this->assertTrue($limits->has($org, 'api'));
+        $this->actingAs($user)->get('/billing')->assertOk()->assertSee('∞');
+        $this->actingAs($user)->post('/billing/subscribe', ['plan_id' => 1, 'interval' => 'month'])->assertNotFound();
+    }
+
     public function test_reseller_cannot_touch_foreign_customers(): void
     {
         $a = $this->user('a@example.com', 'business');
