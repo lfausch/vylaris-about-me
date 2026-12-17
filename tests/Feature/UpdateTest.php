@@ -133,4 +133,17 @@ class UpdateTest extends TestCase
         $this->expectExceptionMessage('Docker');
         app(Updater::class)->install($archive);
     }
+
+    public function test_changelog_is_split_into_versions_and_shown_on_the_page(): void
+    {
+        $entries = app(\App\Services\Changelog::class)->entries();
+        $this->assertSame(trim(file_get_contents(base_path('VERSION'))), $entries[0]['version']);
+        $this->assertNotEmpty($entries[0]['items']);
+        $this->assertSame('1.10.2', \App\Services\Changelog::base('1.10.2-beta.3'));
+
+        config(['platform.version' => $entries[0]['version']]);
+        $admin = $this->user();
+        $admin->forceFill(['is_super_admin' => true])->save();
+        $this->actingAs($admin)->get('/admin/updates')->assertOk()->assertSee('Installed')->assertSee($entries[0]['version']);
+    }
 }

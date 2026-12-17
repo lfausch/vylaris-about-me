@@ -1224,5 +1224,14 @@
  "Stable (Releases)": "Stable (releases)",
  "Stable installiert nur fertige Releases, Beta zusätzlich auch Vorabversionen.": "Stable installs finished releases only, beta additionally installs pre-releases.",
  "Beta (Releases und Vorabversionen)": "Beta (releases and pre-releases)",
- "Eigene Installation ohne Tarife": "Own installation without tariffs"
+ "Eigene Installation ohne Tarife": "Own installation without tariffs",
+ "Du bist auf dem neuesten Stand": "You are up to date",
+ "Version :version ist verfügbar": "Version :version is available",
+ "Release-Notizen": "Release notes",
+ "Neuigkeiten": "What's new",
+ "Installiert": "Installed",
+ "Noch keine Einträge.": "No entries yet.",
+ "Paket manuell installieren": "Install a package manually",
+ "1 Änderung": "1 change",
+ ":count Änderungen": ":count changes"
 }

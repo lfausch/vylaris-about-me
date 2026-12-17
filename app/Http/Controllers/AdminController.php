@@ -27,6 +27,7 @@ use App\Services\Moderation;
 use App\Services\Monitoring;
 use App\Services\PlanForm;
 use App\Services\Settings;
+use App\Services\Changelog;
 use App\Services\Releases;
 use App\Services\ServerConfig;
 use App\Services\Updater;
@@ -486,7 +487,7 @@ class AdminController extends Controller
         return $this->ok('Gespeichert.');
     }
 
-    public function updates(Releases $releases)
+    public function updates(Releases $releases, Changelog $changelog)
     {
         // Look again when the last check is more than an hour old.
         $checked = $this->settings->get('update.checked_at');
@@ -503,7 +504,9 @@ class AdminController extends Controller
             'error' => $this->settings->get('update.error'),
             'configured' => (bool) config('platform.update_public_key'),
             'repository' => config('platform.update_repository'),
-            'changelog' => Str::markdown((string) @file_get_contents(base_path('CHANGELOG.md')), ['html_input' => 'strip']),
+            'changelog' => $changelog->entries(),
+            'installed' => Changelog::base((string) config('platform.version')),
+            'notes' => ($releases->available()['notes'] ?? '') !== '' ? Str::markdown($releases->available()['notes'], ['html_input' => 'strip']) : '',
         ]);
     }
 
