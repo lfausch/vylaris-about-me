@@ -4,6 +4,7 @@
 
 - Die automatische Prüfung (CI) installiert nicht mehr bei jedem Push mit Docker, sondern prüft das Release-Paket mit einem kurzen Smoke-Test.
 - Die Update-Seite ist neu gestaltet: oben der Status mit Installieren-Knopf und den Release-Notizen der neuen Version, darunter die Neuigkeiten aller Versionen als aufklappbare Liste mit Markierung der installierten Version. Einstellungen, manuelles Paket und Verlauf stehen daneben.
+- Sicherheitsupdates für Abhängigkeiten (guzzle und mehrere Symfony-Pakete). Die Paketliste `composer.lock` ist wieder auf dem Stand von `composer.json`.
 
 ## 1.10.2
 
