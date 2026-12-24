@@ -1,7 +1,7 @@
 <x-layout :title="__('Mein Konto')">
     @include('partials.account-tabs')
     <div class="grid gap-4 lg:grid-cols-2">
-        <form method="post" action="/account" class="card">@csrf @method('PUT')
+        <form method="post" action="/account" class="card" data-guard>@csrf @method('PUT')
             <h2 class="mb-3">{{ __('Persönliche Angaben') }}</h2>
             <x-field name="name" :label="__('Name')" :value="$user->name" required />
             <x-field name="email" type="email" :label="__('E-Mail')" :value="$user->email" required />

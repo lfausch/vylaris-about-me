@@ -8,12 +8,12 @@
             {{ $notices->links() }}
         </div>
         <form method="post" action="/notifications/preferences" class="card self-start">@csrf @method('PUT')
-            <table class="table"><tr><th>{{ __('Ereignis') }}</th><th>App</th><th>E-Mail</th></tr>
+            <div class="table-wrap"><table class="table"><tr><th>{{ __('Ereignis') }}</th><th>App</th><th>E-Mail</th></tr>
                 @foreach(config('platform.events') as $event => $label)
                     @php $key = str_replace('.', '_', $event); $pref = auth()->user()->notification_prefs[$event] ?? ['app' => true, 'mail' => false]; @endphp
                     <tr><td>{{ __($label) }}</td><td><input type="checkbox" name="app_{{ $key }}" @checked($pref['app']) aria-label="{{ __($label) }} App"></td><td><input type="checkbox" name="mail_{{ $key }}" @checked($pref['mail']) aria-label="{{ __($label) }} E-Mail"></td></tr>
                 @endforeach
-            </table><button class="btn btn-primary mt-3">{{ __('Speichern') }}</button>
+            </table></div><button class="btn btn-primary mt-3">{{ __('Speichern') }}</button>
         </form>
     </div>
 </x-layout>

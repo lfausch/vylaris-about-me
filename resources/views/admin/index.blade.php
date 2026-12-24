@@ -9,11 +9,11 @@
     </div>
     <div class="grid gap-4 sm:grid-cols-3">@foreach(['Organisationen' => '/admin/organizations', 'Benutzer' => '/admin/users', 'Seiten' => null] as $label => $url)<{{ $url ? 'a' : 'div' }} class="card {{ $url ? 'card-hover' : '' }}" @if($url) href="{{ $url }}" @endif><div class="label">{{ __($label) }}</div><div class="text-3xl font-semibold">{{ $counts[$label] }}</div></{{ $url ? 'a' : 'div' }}>@endforeach</div>
     <details id="technik" class="mt-4" @if(! $metrics['cron_ok']) open @endif><summary class="cursor-pointer text-sm text-muted">{{ __('Technische Details') }}</summary>
-    <div class="card mt-4"><h2 class="mb-2">{{ __('Systemzustand') }}</h2><table class="table">
+    <div class="card mt-4"><h2 class="mb-2">{{ __('Systemzustand') }}</h2><div class="table-wrap"><table class="table">
         @foreach(['database' => 'Datenbank erreichbar', 'database_ms' => 'Datenbank (ms)', 'load' => 'CPU-Last (1 min)', 'memory_percent' => 'RAM belegt %', 'disk_percent' => 'Speicher belegt %', 'queued_jobs' => 'Wartende Jobs', 'failed_jobs' => 'Fehlgeschlagene Jobs', 'cron_ok' => 'Cron läuft', 'avg_response_ms' => 'Antwortzeit (ms)', 'error_rate' => 'Fehlerquote %', 'api_requests_24h' => 'API-Aufrufe 24 h', 'mail_failed' => 'Fehlgeschlagene E-Mails', 'last_backup' => 'Letztes Backup'] as $key => $label)
             <tr><td>{{ __($label) }}</td><td>{{ is_bool($metrics[$key]) ? ($metrics[$key] ? __('Ja') : __('Nein')) : ($metrics[$key] ?? '–') }}</td></tr>
         @endforeach
-    </table></div>
+    </table></div></div>
     @if($history->count() > 1)
         <div class="mt-4 grid gap-4 md:grid-cols-3">
             @foreach(['avg_response_ms' => 'Antwortzeit (ms)', 'memory_percent' => 'RAM belegt %', 'disk_percent' => 'Speicher belegt %'] as $key => $label)

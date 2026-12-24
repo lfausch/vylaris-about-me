@@ -1284,5 +1284,6 @@
  "Der Dienst wird gewartet oder ist überlastet. Das ist meist nach kurzer Zeit vorbei.": "The service is under maintenance or overloaded. This usually passes quickly.",
  "Seite neu laden": "Reload page",
  "Bitte warte :seconds Sekunden.": "Please wait :seconds seconds.",
- "Diese Seite prüft automatisch, ob der Dienst wieder erreichbar ist.": "This page checks automatically whether the service is back."
+ "Diese Seite prüft automatisch, ob der Dienst wieder erreichbar ist.": "This page checks automatically whether the service is back.",
+ "Live-Daten gerade nicht erreichbar. Neuer Versuch alle 10 Sekunden.": "Live data currently unreachable. Retrying every 10 seconds."
 }

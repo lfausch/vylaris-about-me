@@ -8,7 +8,7 @@
         $usage = collect($usage)->only(array_diff(array_keys($limitKeys), ['ai_runs']));
     @endphp
     <div class="card mb-4"><h2 class="mb-3">{{ __('Aktueller Tarif') }}: <span class="text-primary">{{ $plan?->name ?? __('Unbegrenzt') }}</span></h2>
-        <div class="grid gap-3 sm:grid-cols-4">@foreach($usage as $key => [$used, $limit])<div><div class="label">{{ __(config("platform.limits.$key")) }}</div><div class="text-lg">{{ $used }} / {{ $limit ?? '∞' }}</div><div class="h-1.5 rounded-full bg-panel2"><div class="h-1.5 rounded-full bg-primary" style="width: {{ $limit ? min(100, $used / max(1, $limit) * 100) : 0 }}%"></div></div></div>@endforeach</div>
+        <div class="grid gap-3 sm:grid-cols-4">@foreach($usage as $key => [$used, $limit])@php($limitLabel = __(config('platform.limits.'.$key)))<div><div class="label">{{ __(config("platform.limits.$key")) }}</div><div class="mb-1 text-lg">{{ $used }} / {{ $limit ?? '∞' }}</div>@if($limit)<x-progress :value="$used / max(1, $limit) * 100" :label="$limitLabel" class="[&>div:first-child]:sr-only" />@endif</div>@endforeach</div>
         @if($subscription && $subscription->interval !== 'custom' && $subscription->current_period_end)<div class="mt-3 text-sm text-muted">{{ __('Verlängert sich am :d', ['d' => dt($subscription->current_period_end, false)]) }} <x-delete :action="'/billing/subscriptions/'.$subscription->id" :label="__('Kündigen')" icon="bx-x" /></div>@endif
     </div>
     @if(config('platform.mode') !== 'self-hosted')

@@ -16,7 +16,7 @@
                 <div class="mb-3 grid grid-cols-2 gap-1 text-sm">@foreach(config('platform.permissions') as $key => $label)<label><input type="checkbox" name="permissions[]" value="{{ $key }}"> {{ __($label) }}</label>@endforeach</div>
                 <button class="btn">{{ __('Rolle erstellen') }}</button></form>@endif
         </div>
-        <form method="post" action="/organization" class="card">@csrf @method('PUT')
+        <form method="post" action="/organization" class="card" data-guard>@csrf @method('PUT')
             <h2 class="mb-3">{{ __('Einstellungen') }}</h2>
             <x-field name="name" :label="__('Name')" :value="$current->name" required />
             <x-field name="retention_days" type="number" :label="__('Aufbewahrung von Analytics und Anfragen (Tage)')" :value="$current->retention_days" min="7" max="1095" />

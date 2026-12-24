@@ -12,9 +12,9 @@
                 <span class="badge">SSL: {{ __($domain->ssl_status) }} {{ $domain->ssl_expires_at ? '· '.dt($domain->ssl_expires_at, false) : '' }}</span>
                 <span class="ml-auto"><x-delete :action="'/domains/'.$domain->id" /></span>
             </div>
-            <table class="table my-3"><tr><th>{{ __('Typ') }}</th><th>{{ __('Name') }}</th><th>{{ __('Wert') }}</th></tr>
+            <div class="table-wrap"><table class="table my-3"><tr><th>{{ __('Typ') }}</th><th>{{ __('Name') }}</th><th>{{ __('Wert') }}</th></tr>
                 <tr><td>TXT</td><td class="break-all">_vam-verify.{{ $domain->host }}</td><td class="break-all select-all">{{ $domain->token }}</td></tr>
-                <tr><td>CNAME</td><td>{{ $domain->host }}</td><td>{{ parse_url(config('app.url'), PHP_URL_HOST) }}</td></tr></table>
+                <tr><td>CNAME</td><td>{{ $domain->host }}</td><td>{{ parse_url(config('app.url'), PHP_URL_HOST) }}</td></tr></table></div>
             <div class="flex flex-wrap gap-2">
                 <form method="post" action="/domains/{{ $domain->id }}/verify">@csrf<button class="btn btn-sm"><i class="bx bx-refresh"></i> {{ __('DNS und SSL prüfen') }}</button></form>
                 <form method="post" action="/domains/{{ $domain->id }}" class="flex gap-2">@csrf @method('PUT')

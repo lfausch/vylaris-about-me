@@ -430,11 +430,15 @@ Alpine.data('notices', (initialCount) => ({
 Alpine.data('live', () => ({
     visitors: null,
     events: [],
+    failed: false,
     init() { this.load(); setInterval(() => this.load(), 10000); },
     async load() {
         if (document.hidden) return;
-        const response = await fetch('/analytics/live', { headers: { Accept: 'application/json' } });
-        if (response.ok) Object.assign(this, await response.json());
+        try {
+            const response = await fetch('/analytics/live', { headers: { Accept: 'application/json' } });
+            this.failed = ! response.ok;
+            if (response.ok) Object.assign(this, await response.json());
+        } catch (e) { this.failed = true; }
     },
 }));
 

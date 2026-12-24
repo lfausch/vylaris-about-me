@@ -18,7 +18,9 @@
     </div>
     <div class="mt-4 grid gap-4 lg:grid-cols-[1fr_18rem]">
         <div class="card"><x-chart :days="$report['days']" /></div>
-        <div class="card" x-data="live"><h2>{{ __('Live') }}</h2><div class="text-4xl font-semibold text-primary" x-text="visitors ?? '…'">…</div><p class="mb-2 text-xs text-muted">{{ __('Besucher in den letzten 5 Minuten') }}</p>
+        <div class="card" x-data="live"><h2>{{ __('Live') }}</h2><div x-show="visitors === null && ! failed"><x-skeleton variant="stat" /></div>
+            <p x-show="failed" x-cloak class="text-sm text-amber-400" role="alert"><i class="bx bx-wifi-off" aria-hidden="true"></i> {{ __('Live-Daten gerade nicht erreichbar. Neuer Versuch alle 10 Sekunden.') }}</p>
+            <div x-show="visitors !== null" x-cloak class="text-4xl font-semibold text-primary" x-text="visitors"></div><p class="mb-2 text-xs text-muted">{{ __('Besucher in den letzten 5 Minuten') }}</p>
             <template x-for="(e, i) in events" :key="i"><div class="flex justify-between text-xs"><span x-text="e.type + ' · ' + e.info"></span><span class="text-muted" x-text="e.ago"></span></div></template></div>
     </div>
     <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -27,7 +29,7 @@
         @endforeach
     </div>
     <div class="card mt-4"><h2 class="mb-2">{{ __('Conversion-Ziele') }}</h2>
-        <table class="table">@foreach($report['goals'] as $i => $goal)<tr><td>{{ $goal['name'] }}</td><td>{{ $goal['count'] }}</td><td>{{ $goal['rate'] }} %</td><td class="text-right"><x-delete :action="'/analytics/goals/'.$goals[$i]->id" /></td></tr>@endforeach</table>
+        <div class="table-wrap"><table class="table">@foreach($report['goals'] as $i => $goal)<tr><td>{{ $goal['name'] }}</td><td>{{ $goal['count'] }}</td><td>{{ $goal['rate'] }} %</td><td class="text-right"><x-delete :action="'/analytics/goals/'.$goals[$i]->id" /></td></tr>@endforeach</table></div>
         <form method="post" action="/analytics/goals" class="mt-3 grid gap-2 sm:grid-cols-4">@csrf
             <x-field name="name" :label="__('Name')" required /><x-field name="type" type="select" :label="__('Ereignis')" :options="['click' => __('Klick'), 'conversion' => __('Conversion'), 'custom' => __('Eigenes Event')]" />
             <x-field name="match" :label="__('Nur Event/Komponenten-ID (optional)')" /><button class="btn mb-3 self-end">{{ __('Ziel anlegen') }}</button></form>

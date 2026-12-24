@@ -170,3 +170,6 @@ body:has(#toasts > *) #to-top { bottom: 5.5rem; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
     @view-transition { navigation: none; }
 }
+
+/* Grid children may shrink below their content, so wide tables scroll instead of widening the page. */
+.grid > .card, .grid > form.card { min-width: 0; }
