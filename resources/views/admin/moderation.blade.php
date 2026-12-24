@@ -7,7 +7,7 @@
             <form method="post" action="/admin/moderation/reports/{{ $r->id }}" class="flex flex-wrap gap-2">@csrf<select class="input !w-52 !py-1" name="action" aria-label="{{ __('Aktion') }}">@foreach(['note' => 'Nur Notiz', 'dismiss' => 'Abweisen', 'escalate' => 'Eskalieren', 'restrict' => 'Temporär einschränken', 'suspend_profile' => 'Seite sperren', 'suspend_user' => 'Benutzer sperren'] as $a => $l)<option value="{{ $a }}">{{ __($l) }}</option>@endforeach</select>
                 <input class="input !w-24 !py-1" type="number" name="days" placeholder="{{ __('Tage') }}" aria-label="{{ __('Tage') }}"><input class="input !w-64 !py-1" name="note" placeholder="{{ __('Interne Notiz') }}" aria-label="{{ __('Interne Notiz') }}"><button class="btn btn-sm">{{ __('Ausführen') }}</button></form>
         </div>
-    @empty<p class="mb-3 text-muted">{{ __('Keine Meldungen.') }}</p>@endforelse
+    @empty<x-empty class="card mb-3" icon="bx-flag" :title="__('Keine Meldungen')">{{ __('Gemeldete Seiten erscheinen hier zur Prüfung.') }}</x-empty>@endforelse
     {{ $reports->links() }}
     <div class="mt-4 grid gap-4 lg:grid-cols-2">
         <div class="card"><h2 class="mb-2">{{ __('Moderationshistorie') }}</h2>@foreach($actions as $a)<div class="flex items-center gap-2 border-b border-line py-1 text-xs"><span class="flex-1">{{ dt($a->created_at) }} · {{ __($a->action) }} · {{ $a->profile?->title }} · {{ $a->moderator?->name }} {{ $a->note }}</span>

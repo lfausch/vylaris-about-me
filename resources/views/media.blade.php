@@ -48,7 +48,7 @@
                 @endunless
             </div>
         @empty
-            <p class="text-muted">{{ __('Keine Dateien gefunden.') }}</p>
+            <x-empty class="card sm:col-span-full" icon="bx-image" :title="__('Keine Dateien gefunden')">{{ __('Hochgeladene Bilder und Dateien erscheinen hier. Wenn du filterst, passe den Filter an.') }}</x-empty>
         @endforelse
     </div>
     <div class="mt-4">{{ $media->links() }}</div>

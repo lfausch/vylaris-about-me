@@ -26,7 +26,7 @@
                 <div class="flex flex-wrap gap-2">
                     <form method="post" action="/admin/updates">@csrf<input type="hidden" name="action" value="check"><button class="btn"><i class="bx bx-refresh"></i> {{ __('Jetzt suchen') }}</button></form>
                     @if($available && $configured)
-                        <form method="post" action="/admin/updates" data-confirm="{{ __('Vor dem Update wird automatisch ein Backup erstellt. Fortfahren?') }}">@csrf<input type="hidden" name="action" value="install"><button class="btn btn-primary"><i class="bx bx-download"></i> {{ __('Jetzt installieren') }}</button></form>
+                        <form method="post" action="/admin/updates" data-confirm="{{ __('Vor dem Update wird automatisch ein Backup erstellt. Fortfahren?') }}" data-confirm-title="{{ __('Update installieren?') }}" data-confirm-label="{{ __('Installieren') }}">@csrf<input type="hidden" name="action" value="install"><button class="btn btn-primary"><i class="bx bx-download"></i> {{ __('Jetzt installieren') }}</button></form>
                     @endif
                 </div>
             </div>
@@ -84,7 +84,7 @@
             @if($configured)
                 <details class="card group" @if($errors->has('package')) open @endif>
                     <summary class="flex cursor-pointer list-none items-center gap-2 text-base font-semibold"><i class="bx bx-upload text-primary"></i> {{ __('Paket manuell installieren') }}<i class="bx bx-chevron-down ml-auto text-muted transition group-open:rotate-180"></i></summary>
-                    <form method="post" action="/admin/updates" enctype="multipart/form-data" class="mt-3" data-confirm="{{ __('Vor dem Update wird automatisch ein Backup erstellt. Fortfahren?') }}">@csrf<input type="hidden" name="action" value="upload">
+                    <form method="post" action="/admin/updates" enctype="multipart/form-data" class="mt-3" data-confirm="{{ __('Vor dem Update wird automatisch ein Backup erstellt. Fortfahren?') }}" data-confirm-title="{{ __('Update installieren?') }}" data-confirm-label="{{ __('Installieren') }}">@csrf<input type="hidden" name="action" value="upload">
                         <x-field name="package" type="file" :label="__('Signiertes Release-Paket (ZIP)')" accept=".zip" />
                         <button class="btn">{{ __('Hochladen und installieren') }}</button>
                     </form>
@@ -95,7 +95,7 @@
                 <h2 class="mb-3 flex items-center gap-2 text-base font-semibold"><i class="bx bx-history text-primary"></i> {{ __('Update-Historie') }}</h2>
                 @forelse($history as $h)
                     <div class="flex items-center justify-between gap-2 border-t border-line py-2 text-sm first:border-t-0 first:pt-0">
-                        <div class="min-w-0"><b>{{ $h->from_version }} → {{ $h->to_version }}</b><div class="text-xs text-muted">{{ dt($h->created_at) }}</div></div>
+                        <div class="min-w-0"><b>{{ $h->from_version }} → {{ $h->to_version }}</b><div class="text-xs text-muted"><x-time :at="$h->created_at" /></div></div>
                         <span class="badge shrink-0">{{ __($h->status) }}</span>
                     </div>
                 @empty

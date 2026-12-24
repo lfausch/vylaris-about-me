@@ -15,8 +15,8 @@
     $current = collect($sections)->flatten(1)->merge($more)->pluck(0)->filter(fn ($p) => request()->is($p, "$p/*"))->sortByDesc(fn ($p) => strlen($p))->first();
 @endphp
 <x-html :title="$title">
-<div class="lg:flex" x-data="{ menu: false }">
-    <aside class="fixed inset-y-0 left-0 z-40 w-60 -translate-x-full overflow-y-auto border-r border-line bg-panel p-3 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0" :class="menu && '!translate-x-0'">
+<div class="lg:flex" x-data="{ menu: false }" @keydown.escape.window="menu = false">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-60 -translate-x-full overflow-y-auto border-r border-line bg-panel p-3 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0" :class="menu && '!translate-x-0'">
         @if($area === 'app')
             <a href="/dashboard" class="mb-4 block px-2 pt-2"><x-logo /></a>
         @else
@@ -71,15 +71,16 @@
     <div class="fixed inset-0 z-30 bg-black/50 lg:hidden" x-show="menu" x-cloak x-transition.opacity @click="menu = false"></div>
     <div class="min-w-0 flex-1">
         <header class="flex items-center gap-2 border-b border-line px-4 py-3">
-            <button type="button" class="btn btn-sm lg:hidden" @click="menu = true" aria-label="{{ __('Menü') }}"><i class="bx bx-menu text-lg"></i></button>
-            <div class="ml-auto flex items-center gap-2" x-data="notices({{ \App\Models\Notice::where('user_id', auth()->id())->whereNull('read_at')->count() }})">
+            <button type="button" class="btn btn-sm lg:hidden" @click="menu = true" aria-label="{{ __('Menü') }}" aria-controls="sidebar" :aria-expanded="menu"><i class="bx bx-menu text-lg"></i></button>
+            <button type="button" class="btn btn-sm ml-auto !text-muted" data-open-palette aria-label="{{ __('Suchen') }}" aria-keyshortcuts="Control+K Meta+K"><i class="bx bx-search text-lg"></i><span class="hidden sm:inline">{{ __('Suchen') }}</span><span class="kbd hidden md:inline" aria-hidden="true">Strg K</span></button>
+            <div class="flex items-center gap-2" x-data="notices({{ \App\Models\Notice::where('user_id', auth()->id())->whereNull('read_at')->count() }})">
                 <button type="button" class="btn btn-sm" data-mode-toggle aria-label="{{ __('Hell oder dunkel') }}"><i class="bx bx-adjust text-lg"></i></button>
                 <a class="btn btn-sm relative" href="/notifications" aria-label="{{ __('Benachrichtigungen') }}"><i class="bx bx-bell text-lg"></i><span x-show="count" x-cloak x-text="count" class="absolute -right-1 -top-1 rounded-full bg-primary px-1.5 text-[10px] font-bold text-black"></span></a>
                 <a class="btn btn-sm" href="/account"><i class="bx bx-user text-lg"></i><span class="hidden sm:inline">{{ auth()->user()->name }}</span></a>
                 <form method="post" action="/logout">@csrf<button class="btn btn-sm" aria-label="{{ __('Abmelden') }}"><i class="bx bx-log-out text-lg"></i></button></form>
             </div>
         </header>
-        <main class="page mx-auto max-w-7xl p-4 sm:p-6">
+        <main id="main" tabindex="-1" class="page mx-auto max-w-7xl p-4 outline-none sm:p-6">
             <div class="mb-5 flex flex-wrap items-center gap-3"><h1>{{ $title }}</h1><div class="ml-auto flex flex-wrap gap-2">{{ $actions ?? '' }}</div></div>
             <x-alerts />
             <div>{{ $slot }}</div>

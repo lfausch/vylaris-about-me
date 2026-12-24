@@ -62,7 +62,7 @@
                     </div></td>
                 </tr>
             @empty
-                <tr><td class="text-muted">{{ __('Noch niemand erfasst.') }}</td></tr>
+                <tr><td colspan="9"><x-empty icon="bx-group" :title="__('Noch niemand erfasst')">{{ __('Füge Mitarbeitende hinzu, damit sie ihre eigene Seite erhalten.') }}</x-empty></td></tr>
             @endforelse
         </table></div>
         {{ $employees->links() }}

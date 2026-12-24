@@ -6,7 +6,7 @@
     $color = preg_match('/^#[0-9a-f]{6}$/i', (string) ($settings['color'] ?? '')) ? $settings['color'] : null;
 @endphp
 <x-html :title="$title">
-<main class="page mx-auto flex min-h-screen {{ $wide ? 'max-w-2xl' : 'max-w-md' }} flex-col justify-center p-4">
+<main id="main" tabindex="-1" class="page mx-auto flex min-h-screen {{ $wide ? 'max-w-2xl' : 'max-w-md' }} flex-col justify-center p-4">
     @if($shown)
         <div class="mb-6 flex flex-col items-center gap-2 text-center">
             @if($settings['logo'] !== '')<img src="{{ route('media.show', $settings['logo']) }}" alt="" class="h-16 max-w-full object-contain">@else<i class="bx bx-buildings text-5xl text-primary"></i>@endif

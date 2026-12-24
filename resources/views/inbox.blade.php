@@ -6,7 +6,7 @@
             <p class="mt-2 whitespace-pre-line text-sm">{{ $s->data['message'] }}</p>
         </article>
     @empty
-        <p class="text-muted">{{ __('Keine Anfragen.') }}</p>
+        <x-empty class="card" icon="bx-envelope" :title="__('Noch keine Anfragen')">{{ __('Nachrichten und Buchungen, die über deine Seite eingehen, landen hier.') }}</x-empty>
     @endforelse
     {{ $submissions->links() }}
 </x-layout>

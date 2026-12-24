@@ -3,8 +3,8 @@
     <div class="card mb-4" x-data="notices(0)" x-show="permission === 'default'" x-cloak><p class="mb-2 text-sm">{{ __('Browser-Meldungen zeigen Neues an, solange die Plattform in einem Tab geöffnet ist.') }}</p><button type="button" class="btn btn-sm" @click="ask()">{{ __('Browser-Meldungen erlauben') }}</button></div>
     <div class="grid gap-4 lg:grid-cols-[1fr_22rem]">
         <div>
-            @forelse($notices as $n)<div class="card mb-2 !p-3 {{ $n->read_at ? 'opacity-60' : 'border-primary/50' }}"><b class="text-sm">{{ $n->title }}</b><p class="text-sm text-muted">{{ $n->body }}</p><span class="text-xs text-muted">{{ dt($n->created_at) }} @if($n->mail_status !== 'skipped') · E-Mail: {{ __($n->mail_status) }}@endif</span></div>
-            @empty<p class="text-muted">{{ __('Keine Benachrichtigungen.') }}</p>@endforelse
+            @forelse($notices as $n)<div class="card mb-2 !p-3 {{ $n->read_at ? 'opacity-60' : 'border-primary/50' }}"><b class="text-sm">{{ $n->title }}</b><p class="text-sm text-muted">{{ $n->body }}</p><span class="text-xs text-muted"><x-time :at="$n->created_at" /> @if($n->mail_status !== 'skipped') · E-Mail: {{ __($n->mail_status) }}@endif</span></div>
+            @empty<x-empty class="card" icon="bx-bell-off" :title="__('Keine Benachrichtigungen')">{{ __('Hinweise der Plattform erscheinen hier, sobald es etwas Neues gibt.') }}</x-empty>@endforelse
             {{ $notices->links() }}
         </div>
         <form method="post" action="/notifications/preferences" class="card self-start">@csrf @method('PUT')

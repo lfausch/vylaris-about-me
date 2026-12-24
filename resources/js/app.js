@@ -1,6 +1,7 @@
 import Alpine from 'alpinejs';
 import Sortable from 'sortablejs';
 import Webpass from '@laragear/webpass';
+import './ui';
 
 const csrf = () => document.querySelector('meta[name=csrf-token]')?.content;
 const uid = () => Math.random().toString(36).slice(2, 12).padEnd(10, '0');
@@ -436,19 +437,6 @@ Alpine.data('live', () => ({
         if (response.ok) Object.assign(this, await response.json());
     },
 }));
-
-document.addEventListener('submit', (event) => {
-    const message = event.target.dataset.confirm;
-    if (message && !window.confirm(message)) {
-        event.preventDefault();
-        return;
-    }
-    const button = event.submitter;
-    if (button && !event.defaultPrevented) {
-        button.insertAdjacentHTML('afterbegin', '<span class="spinner" aria-hidden="true"></span>');
-        setTimeout(() => button.querySelector('.spinner')?.remove(), 8000);
-    }
-});
 
 window.Alpine = Alpine;
 Alpine.start();

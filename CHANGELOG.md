@@ -2,6 +2,7 @@
 
 ## 1.10.3
 
+- Oberfläche überarbeitet: Toast-Meldungen statt fester Karten, Bestätigungsdialog statt Browser-Abfrage, Ladezustand und Doppelklick-Schutz bei Formularen, Seitenwechsel-Balken, Inline-Fehler an Feldern, einheitliche Leerzustände, neue Fehlerseiten mit Auswege-Knöpfen, Befehlspalette (Strg+K), Skip-Link und Tastenkürzel. Siehe `docs/ui.md`.
 - Die automatische Prüfung (CI) installiert nicht mehr bei jedem Push mit Docker, sondern prüft das Release-Paket mit einem kurzen Smoke-Test.
 - Die Update-Seite ist neu gestaltet: oben der Status mit Installieren-Knopf und den Release-Notizen der neuen Version, darunter die Neuigkeiten aller Versionen als aufklappbare Liste mit Markierung der installierten Version. Einstellungen, manuelles Paket und Verlauf stehen daneben.
 - Sicherheitsupdates für Abhängigkeiten (guzzle und mehrere Symfony-Pakete). Die Paketliste `composer.lock` ist wieder auf dem Stand von `composer.json`.

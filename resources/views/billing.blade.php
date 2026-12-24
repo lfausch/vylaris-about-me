@@ -28,6 +28,6 @@
     @endif
     <div class="card mt-4 overflow-x-auto"><h2 class="mb-2">{{ __('Rechnungen') }}</h2><table class="table">
         @forelse($invoices as $i)<tr><td>{{ $i->number }}</td><td>{{ $i->description }}</td><td>{{ money($i->amount, $i->currency) }}</td><td><span class="badge {{ $i->status === 'paid' ? 'badge-on' : '' }}">{{ __($i->status) }}</span></td><td>{{ dt($i->created_at, false) }}</td><td><a class="btn btn-sm" href="/billing/invoices/{{ $i->id }}"><i class="bx bx-download"></i> PDF</a></td></tr>
-        @empty<tr><td class="text-muted">{{ __('Keine Rechnungen.') }}</td></tr>@endforelse
+        @empty<tr><td colspan="9"><x-empty icon="bx-receipt" :title="__('Noch keine Rechnungen')">{{ __('Rechnungen erscheinen hier, sobald eine Zahlung verbucht wurde.') }}</x-empty></td></tr>@endforelse
     </table>{{ $invoices->links() }}</div>
 </x-layout>
